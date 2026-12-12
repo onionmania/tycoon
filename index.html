@@ -36,7 +36,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud .tm i{display:block;height:100%;background:linear-gradient(90deg,#ffcf5a,#ff8a3a);width:100%}
 #hud .money{font-family:Jua;font-size:16px;text-align:right;line-height:1.15;white-space:nowrap}
 #hud .money small{display:block;font-size:12px;opacity:.8;font-family:"Gowun Dodum"}
-#pause{width:40px;height:40px;border:0;border-radius:12px;background:#fff2;color:#fff;font-size:18px}
+#mute,#pause{width:40px;height:40px;border:0;border-radius:12px;background:#fff2;color:#fff;font-size:18px}
 #combo{position:absolute;left:12px;top:62px;z-index:4;background:#000a;color:#ffe05a;font-family:Jua;font-size:15px;padding:4px 12px;border-radius:14px;pointer-events:none}
 #street{position:relative;height:176px;padding:0 8px 34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
@@ -57,6 +57,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
   <div class="day" id="dayL">1일차</div>
   <div class="tm"><i id="tmBar"></i></div>
   <div class="money"><span id="earnL">0원</span><small id="goalL">목표 3,000원</small></div>
+  <button id="mute" aria-label="소리 켜기/끄기">🔊</button>
   <button id="pause" aria-label="일시정지">⏸</button>
 </div>
 <div id="combo" style="display:none"></div>
@@ -141,6 +142,8 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .up button:disabled{background:#ddd;box-shadow:none;color:#888}
 .wal{font-family:Jua;font-size:20px;color:#b36b00}
 .res{font-family:Jua;font-size:34px;margin:6px 0}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sg button{min-height:46px;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #cdb58a;font-family:Jua;font-size:16px;color:var(--ink)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
 .seg button{min-height:62px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #cdb58a;font-family:Jua;font-size:22px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .seg button small{font:13px/1 "Gowun Dodum",sans-serif;opacity:.7}
@@ -162,10 +165,12 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     <ol id="howList"></ol>
     <p style="font-size:14px">양쪽 다 <b>노랑</b>일 때 뒤집으면 황금 붕어빵 ✨ 더 비싸요. 너무 오래 두면 타요!</p>
     <button class="big" id="startBtn">가게 열기</button>
+    <button class="big sub" id="sfxBtn">🔊 효과음 듣기</button>
     <button class="big sub" id="resetBtn" hidden>처음부터 다시</button>
   </div>
 </div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
+<div class="ov" id="ovSfx" hidden><div class="card"><h2>효과음 듣기</h2><div class="sg" id="sfxList"></div><button class="big" id="sfxClose">닫기</button></div></div>
 <div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -231,10 +236,70 @@ const DOLLOP={
 KEYS.forEach(k=>{const u='assets/dollop_'+k+'.png',i=new Image();i.onload=()=>{DOLLOP[k]=u};i.src=u});
 const chip=f=>`<span class="chip"><img src="${IMG.fish_good}" alt=""><img class="bw" src="${IMG['fill_'+f]}" alt="${FILL[f].n}"></span>`;
 
-// ---- sound ----
-let ac=null;
-const snd=(f,d=.08,t='sine',v=.12)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
-const coin=()=>{snd(988,.08,'square',.06);setTimeout(()=>snd(1319,.15,'square',.06),70)};
+// ---- sound (웹오디오로 직접 만든 효과음. assets/sfx/이름.mp3 파일이 있으면 그걸 대신 써요) ----
+let ac=null,master=null,noiseBuf=null,muted=false,sizz=null;
+try{muted=localStorage.getItem('golmok-mute')==='1'}catch(e){}
+const EXT={};
+function actx(){
+  try{
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      master=ac.createGain();master.gain.value=muted?0:.85;
+      const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;
+      master.connect(comp);comp.connect(ac.destination);
+      noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      fetch('assets/sfx/list.json').then(r=>r.ok?r.json():[]).then(l=>l.forEach(n=>fetch('assets/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{EXT[n]=b}).catch(()=>{}))).catch(()=>{});
+    }
+    if(ac.state==='suspended')ac.resume();
+    return ac;
+  }catch(e){return null}
+}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function tone(o){
+  const t=ac.currentTime+(o.at||0),osc=ac.createOscillator(),g=ac.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f,t);if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.1,t+(o.atk||.005));g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
+  let n=osc;if(o.lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;osc.connect(f);n=f}
+  n.connect(g);g.connect(master);osc.start(t);osc.stop(t+o.dur+.05);
+}
+function noise(o){
+  const t=ac.currentTime+(o.at||0),src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=noiseBuf;src.loop=true;f.type=o.type||'bandpass';f.frequency.setValueAtTime(o.f||1000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);f.Q.value=o.q||1;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.1,t+(o.atk||.005));g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
+  src.connect(f);f.connect(g);g.connect(master);src.start(t,Math.random());src.stop(t+o.dur+.05);
+}
+const SX={
+  tap(){tone({f:900,f2:650,type:'triangle',dur:.05,vol:.09})},
+  pour(){noise({dur:.5,vol:.22,type:'bandpass',f:450,f2:1000,q:1.3,atk:.04});for(let i=0;i<6;i++){const f=rnd(280,520);tone({f,f2:f*1.7,dur:.07,vol:.09,at:.04+i*.065+rnd(0,.02)})}},
+  pour2(){noise({dur:.3,vol:.18,type:'bandpass',f:500,f2:900,q:1.3,atk:.03});for(let i=0;i<3;i++){const f=rnd(300,520);tone({f,f2:f*1.7,dur:.07,vol:.08,at:.03+i*.06})}},
+  plop(){tone({f:300,f2:85,dur:.16,vol:.32});noise({dur:.08,vol:.1,type:'lowpass',f:700,q:.7})},
+  flip(){noise({dur:.24,vol:.2,type:'bandpass',f:350,f2:2200,q:.9,atk:.08});tone({f:130,f2:55,dur:.16,vol:.34,at:.22});[523,1319,2105].forEach((f,i)=>tone({f,dur:.45-i*.1,vol:.11-i*.025,at:.22}));noise({dur:.04,vol:.16,type:'highpass',f:3000,at:.22})},
+  ding(i=0){const f=[784,880,988,1175,1319][i%5];tone({f,dur:.35,vol:.06});tone({f:f*2,dur:.2,vol:.02})},
+  warn(){tone({f:880,type:'square',dur:.06,vol:.04,lp:2500});tone({f:880,type:'square',dur:.06,vol:.04,at:.12,lp:2500})},
+  burnt(){for(let i=0;i<9;i++)noise({dur:.03,vol:.14,type:'highpass',f:2500,at:rnd(0,.45)});tone({f:150,f2:70,type:'sawtooth',dur:.4,vol:.08,lp:600})},
+  take(){tone({f:720,f2:520,type:'triangle',dur:.07,vol:.12});noise({dur:.05,vol:.06,type:'highpass',f:2000})},
+  gold(){[1568,2093,2637,3136].forEach((f,i)=>tone({f,dur:.3,vol:.09,at:i*.06}));noise({dur:.4,vol:.03,type:'highpass',f:6000,atk:.1})},
+  trash(){noise({dur:.18,vol:.12,type:'lowpass',f:900,f2:200});tone({f:160,f2:70,dur:.14,vol:.18})},
+  arrive(){[0,.11].forEach((a,i)=>{const f=i?2349:1760;tone({f,dur:.55,vol:.1,at:a});tone({f:f*2.76,dur:.2,vol:.025,at:a})})},
+  coin(){tone({f:1568,type:'square',dur:.09,vol:.05,lp:3500});tone({f:2093,type:'square',dur:.28,vol:.055,at:.08,lp:3500});tone({f:3136,dur:.35,vol:.03,at:.08});noise({dur:.03,vol:.08,type:'highpass',f:4000})},
+  combo(n=1){const sc=[523,587,659,784,880,1047,1175,1319],f=sc[Math.min(Math.max(n-1,0),7)];tone({f,type:'triangle',dur:.22,vol:.13});tone({f:f*1.5,type:'triangle',dur:.3,vol:.13,at:.09});tone({f:f*3,dur:.2,vol:.025,at:.09})},
+  angry(){tone({f:320,f2:170,type:'sawtooth',dur:.35,vol:.07,lp:1100});tone({f:240,f2:120,type:'sawtooth',dur:.4,vol:.07,at:.2,lp:900})},
+  bonk(){tone({f:150,f2:100,dur:.1,vol:.16});noise({dur:.05,vol:.07,type:'lowpass',f:400})},
+  dayStart(){[523,659,784].forEach((f,i)=>tone({f,type:'triangle',dur:.3,vol:.12,at:i*.1}))},
+  dayWin(){[523,659,784,1047].forEach((f,i)=>{tone({f,type:'triangle',dur:.4,vol:.12,at:i*.13});tone({f:f*2,dur:.3,vol:.03,at:i*.13})});[523,659,784,1047].forEach(f=>tone({f,type:'triangle',dur:.9,vol:.07,at:.55}))},
+  dayLose(){[392,349,311,262].forEach((f,i)=>tone({f,type:'sawtooth',dur:.35,vol:.07,at:i*.18,lp:900}))}
+};
+function sfx(name,...a){
+  if(!actx())return;
+  const b=EXT[name];
+  if(b){const s=ac.createBufferSource();s.buffer=b;s.connect(master);s.start();return}
+  try{SX[name]&&SX[name](...a)}catch(e){}
+}
+function sizzle(n){
+  if(!ac||!master)return;
+  if(!sizz){const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;src.loop=true;hp.type='highpass';hp.frequency.value=3200;lp.type='lowpass';lp.frequency.value=9000;g.gain.value=0;src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);src.start();sizz=g}
+  sizz.gain.setTargetAtTime(n?Math.min(.05,.014+n*.008)*(.75+Math.random()*.5):0,ac.currentTime,.08);
+}
 
 // ---- cook colour ----
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
@@ -289,26 +354,26 @@ function tapMold(i){
   if(paused)return;
   const m=G.molds[i],el=G.els[i].el;
   if(m.st==='empty'){
-    if(tool==='batter'){m.st='batter';snd(300,.12,'triangle')}
+    if(tool==='batter'){m.st='batter';sfx('pour')}
     else{hint('먼저 반죽을 골라 부어요');bump(el)}
   }else if(m.st==='batter'){
-    if(tool!=='batter'){m.f=tool;snd(520,.08,'triangle');if(DF.twice)m.st='filled';else{m.st='c1';m.p=0}}
+    if(tool!=='batter'){m.f=tool;sfx('plop');if(DF.twice)m.st='filled';else{m.st='c1';m.p=0}}
     else{hint('속재료(팥 등)를 골라 넣어요');bump(el)}
   }else if(m.st==='filled'){
-    if(tool==='batter'){m.st='c1';m.p=0;snd(300,.12,'triangle')}
+    if(tool==='batter'){m.st='c1';m.p=0;sfx('pour2')}
     else{hint('반죽을 한 번 더 부어 덮어요');bump(el)}
   }else if(m.st==='c1'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;snd(m.q1?880:620,.1,'triangle');
-    if(m.q1)pop(el,'좋아요!');
+    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;sfx('flip');
+    if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
     if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 손님께 팔아요');bump(el);return}
     const gold=m.q1&&m.p>=PF0&&m.p<=PF1;
     G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false});snd(gold?1175:760,.12,'triangle');renderTray();
+    Object.assign(m,{st:'empty',f:null,p:0,q1:false});sfx(gold?'gold':'take');renderTray();
   }else if(m.st==='burnt'){
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false});snd(140,.15,'sawtooth',.05);
+    Object.assign(m,{st:'empty',f:null,p:0,q1:false});sfx('trash');
   }
   drawMold(i);
 }
@@ -319,7 +384,7 @@ function buildTools(){
   $('tools').innerHTML=list.map(t=>`<button class="tool${t.k===tool?' on':''}${t.lock?' lock':''}" data-k="${t.k}"><img src="${t.k==='batter'?IMG.batter:IMG['fill_'+t.k]}" alt="">${t.lock?'🔒 '+t.n:t.n}</button>`).join('');
   $('tools').querySelectorAll('.tool').forEach(b=>b.addEventListener('pointerdown',()=>{
     const k=b.dataset.k;if(k!=='batter'&&!S.unlocked.includes(k)){hint('하루를 마치고 가게에서 살 수 있어요');return}
-    tool=k;snd(660,.05);buildTools();
+    tool=k;sfx('tap');buildTools();
   }));
 }
 
@@ -356,7 +421,7 @@ function spawn(){
   const el=G.cel[i];
   setFace(i,0);el.classList.remove('shake');
   el.querySelector('.bub').innerHTML=Object.entries(order).map(([f,n])=>`<span class="o">${chip(f)}${n}</span>`).join('');
-  el.classList.remove('off');snd(440,.06);
+  el.classList.remove('off');sfx('arrive');
 }
 function serve(i){
   const c=G.cust[i];if(paused||!c||c.leaving)return;
@@ -374,9 +439,9 @@ function serve(i){
   let bonus=0,broke=G.combo>=2&&!allGold;
   if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*Math.min(G.combo-1,5)*.1/10)*10;pay+=bonus;G.comboBonus+=bonus}
   else G.combo=0;
-  G.earned+=pay;S.wallet+=pay;G.served++;coin();
+  G.earned+=pay;S.wallet+=pay;G.served++;sfx('coin');
   float(G.cel[i],'+'+won(pay));
-  if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>snd(1319,.12,'square',.05),120)}
+  if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>sfx('combo',G.combo),150)}
   if(broke)hint('황금이 아니라서 콤보가 끊겼어요');
   leave(i,3);renderTray();hud();
 }
@@ -390,7 +455,7 @@ function leave(i,st){
 // ---- fx ----
 let hT=0;
 function hint(t){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),1400)}
-function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');snd(180,.08,'square',.04)}
+function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfx('bonk')}
 function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
 function pop(el,txt){float(el,txt)}
 
@@ -408,13 +473,16 @@ function hud(){
 function loop(now){
   raf=requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(paused)return;
+  if(paused){if(sizz)sizzle(0);return}
   G.t-=dt;
   const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*Math.max(.4,Math.pow(.98,S.day-1));
   G.molds.forEach((m,i)=>{
-    if(m.st==='c1'||m.st==='c2'){m.p+=dt/T;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;snd(120,.2,'sawtooth',.04)}}
+    if(m.st==='c1'||m.st==='c2'){m.p+=dt/T;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;sfx('burnt')}
+      if(m.p>=PF0&&!m.cy){m.cy=1;sfx('ding',i)}if(m.p<PF0*.9)m.cy=0;
+      if(m.p>=MAXP-.1&&m.st!=='burnt'&&!m.cw){m.cw=1;sfx('warn')}if(m.p<MAXP-.2)m.cw=0}
     drawMold(i);
   });
+  G._sz=(G._sz||0)-dt;if(G._sz<=0){G._sz=.12;sizzle(G.molds.filter(m=>m.st==='c1'||m.st==='c2').length)}
   G.spawn-=dt;
   if(G.spawn<=0&&G.t>6){spawn();G.spawn=(Math.max(2,5.5-S.day*.3)+Math.random()*3)*DF.spawn}
   G.cust.forEach((c,i)=>{
@@ -422,7 +490,7 @@ function loop(now){
     c.pat-=dt;const r=c.pat/c.max;
     const bar=G.cel[i].querySelector('.pat i');bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#6fd36f':r>.25?'#f5c542':'#ef5a4a';
     const st=r>.8?0:r>.3?1:2;if(st!==c.stage)setFace(i,st);
-    if(c.pat<=0){G.angry++;G.combo=0;leave(i,4);snd(150,.25,'sawtooth',.05)}
+    if(c.pat<=0){G.angry++;G.combo=0;leave(i,4);sfx('angry')}
   });
   hud();
   if(G.t<=0)endDay();
@@ -430,7 +498,7 @@ function loop(now){
 
 function endDay(){
   paused=true;
-  const ok=G.earned>=G.goal;
+  const ok=G.earned>=G.goal;sfx(ok?'dayWin':'dayLose');
   if(ok)S.day++;
   save();
   $('endCard').innerHTML=`<h2>${ok?'장사 성공!':'아쉬워요…'}</h2>
@@ -457,7 +525,7 @@ function renderShop(){
     const[t,k]=b.dataset.id.split('-');
     if(t==='u'){const c=UP[k].cost[S[k]];if(S.wallet<c)return;S.wallet-=c;S[k]++}
     else{const c=FILL[k].cost;if(S.wallet<c)return;S.wallet-=c;S.unlocked.push(k)}
-    coin();save();document.querySelector('#endCard .wal').textContent='💰 지갑 '+won(S.wallet);renderShop();
+    sfx('coin');save();document.querySelector('#endCard .wal').textContent='💰 지갑 '+won(S.wallet);renderShop();
   });
 }
 
@@ -479,11 +547,20 @@ function showDiff(){
     '반대쪽도 익으면 톡 → 진열대로',
     '손님을 톡 하면 주문대로 팔아요']).map(t=>'<li>'+t+'</li>').join('');
 }
-$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.diff=b.dataset.d;save();snd(660,.05);showDiff()});
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.diff=b.dataset.d;save();sfx('tap');showDiff()});
 showDiff();
-$('startBtn').onclick=()=>{$('ovStart').hidden=true;snd(660,.05);startDay()};
+$('startBtn').onclick=()=>{$('ovStart').hidden=true;sfx('dayStart');startDay()};
 $('resetBtn').onclick=()=>{S={day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:S.diff};save();$('resetBtn').hidden=true;$('startBtn').textContent='가게 열기'};
 if(S.day>1||S.wallet>0){$('startBtn').textContent=S.day+'일차 이어하기';$('resetBtn').hidden=false}
+const showMute=()=>{$('mute').textContent=muted?'🔇':'🔊'};
+$('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('golmok-mute',muted?'1':'0')}catch(e){}if(master)master.gain.value=muted?0:.85;showMute();if(!muted)sfx('tap')};
+showMute();
+const SFX_LIST=[['tap','버튼'],['pour','반죽 붓기'],['plop','속재료 올리기'],['pour2','반죽 덮기'],['flip','뒤집기'],['ding','노랑 구간 알림'],['warn','곧 탈 때 경고'],['burnt','탄 붕어빵'],['trash','탄 것 버리기'],['take','꺼내기'],['gold','황금 붕어빵'],['arrive','손님 도착'],['coin','판매 동전'],['combo','콤보 3연속',3],['angry','화난 손님'],['bonk','잘못 눌렀을 때'],['dayStart','하루 시작'],['dayWin','하루 성공'],['dayLose','하루 실패'],['sizzle','지글지글']];
+$('sfxList').innerHTML=SFX_LIST.map((x,i)=>`<button data-i="${i}">${x[1]}</button>`).join('');
+$('sfxList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=SFX_LIST[+b.dataset.i];
+  if(x[0]==='sizzle'){if(actx()){sizzle(3);setTimeout(()=>sizzle(0),2200)}}else sfx(x[0],x[2])});
+$('sfxBtn').onclick=()=>{if(muted){muted=false;try{localStorage.setItem('golmok-mute','0')}catch(e){}if(master)master.gain.value=.85;showMute()}actx();$('ovSfx').hidden=false};
+$('sfxClose').onclick=()=>{$('ovSfx').hidden=true};
 $('pause').onclick=()=>{if(!G||$('ovEnd').hidden===false)return;paused=true;$('ovPause').hidden=false};
 $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false;last=performance.now()};
 $('quitBtn').onclick=()=>{$('ovPause').hidden=true;$('ovStart').hidden=false;$('startBtn').textContent=S.day+'일차 이어하기';$('resetBtn').hidden=false};
