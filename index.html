@@ -32,6 +32,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud .money{font-family:Jua;font-size:16px;text-align:right;line-height:1.15;white-space:nowrap}
 #hud .money small{display:block;font-size:12px;opacity:.8;font-family:"Gowun Dodum"}
 #pause{width:40px;height:40px;border:0;border-radius:12px;background:#fff2;color:#fff;font-size:18px}
+#combo{position:absolute;left:12px;top:62px;z-index:4;background:#000a;color:#ffe05a;font-family:Jua;font-size:15px;padding:4px 12px;border-radius:14px;pointer-events:none}
 #street{position:relative;height:176px;padding:0 8px 34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
 .cust{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .35s,opacity .35s}
@@ -52,6 +53,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
   <div class="money"><span id="earnL">0원</span><small id="goalL">목표 3,000원</small></div>
   <button id="pause" aria-label="일시정지">⏸</button>
 </div>
+<div id="combo" style="display:none"></div>
 <div id="street"></div>
 
 <style>
@@ -131,6 +133,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     <div class="hero"><img src="assets/fish_gold.png" alt="" width="180"></div>
     <h1>골목 붕어빵</h1>
     <p>추운 겨울, 골목 포장마차를 열었어요!</p>
+    <p style="font-size:14px">🔥 한 손님의 주문을 <b>전부 황금</b>으로 연속해서 드리면 콤보 보너스!</p>
     <div class="seg" id="seg">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
       <button data-d="normal">보통<small>기본</small></button>
@@ -214,7 +217,7 @@ const goalOf=d=>3000+(d-1)*2200;
 const DAYLEN=100;
 
 function newDay(){
-  G={t:DAYLEN,earned:0,goal:goalOf(S.day),served:0,angry:0,gold:0,burnt:0,
+  G={t:DAYLEN,earned:0,goal:goalOf(S.day),served:0,angry:0,gold:0,burnt:0,combo:0,bestCombo:0,comboBonus:0,
      molds:Array.from({length:UP.molds.lv[S.molds]},()=>({st:'empty',f:null,p:0,q1:false})),
      cust:[null,null,null],spawn:1.5,tray:[]};
   tool='batter';
@@ -311,16 +314,21 @@ function serve(i){
   const have={};G.tray.forEach(x=>have[x.f]=(have[x.f]||0)+1);
   const miss=Object.entries(c.order).find(([f,n])=>(have[f]||0)<n);
   if(miss){hint(`${FILL[miss[0]].n} 붕어빵이 ${miss[1]-(have[miss[0]]||0)}개 더 필요해요`);bump(G.cel[i].querySelector('.bub'));return}
-  let pay=0,items=0;
+  let pay=0,items=0,allGold=true;
   for(const[f,n]of Object.entries(c.order)){
     for(let k=0;k<n;k++){
       let j=G.tray.findIndex(x=>x.f===f&&x.g);if(j<0)j=G.tray.findIndex(x=>x.f===f);
-      pay+=FILL[f].p+(G.tray[j].g?200:0);G.tray.splice(j,1);items++;
+      pay+=FILL[f].p+(G.tray[j].g?200:0);if(!G.tray[j].g)allGold=false;G.tray.splice(j,1);items++;
     }
   }
   const tip=Math.round(c.pat/c.max*items*120/10)*10;pay+=tip;
+  let bonus=0,broke=G.combo>=2&&!allGold;
+  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*Math.min(G.combo-1,5)*.1/10)*10;pay+=bonus;G.comboBonus+=bonus}
+  else G.combo=0;
   G.earned+=pay;S.wallet+=pay;G.served++;coin();
   float(G.cel[i],'+'+won(pay));
+  if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>snd(1319,.12,'square',.05),120)}
+  if(broke)hint('황금이 아니라서 콤보가 끊겼어요');
   leave(i,'😋');renderTray();hud();
 }
 function leave(i,face){
@@ -334,13 +342,15 @@ function leave(i,face){
 let hT=0;
 function hint(t){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),1400)}
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');snd(180,.08,'square',.04)}
-function float(el,txt){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=(r.left-a.left+r.width/2-40)+'px';d.style.top=(r.top-a.top+20)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width-150,r.left-a.left+r.width/2-40))+'px';d.style.top=(r.top-a.top+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
 function pop(el,txt){float(el,txt)}
 
 function hud(){
   $('dayL').textContent=S.day+'일차';
   $('earnL').textContent=won(G.earned);
   $('goalL').textContent='목표 '+won(G.goal);
+  const cb=$('combo');cb.style.display=G.combo>0?'block':'none';
+  if(G.combo>0)cb.textContent='🔥 황금 콤보 '+G.combo+' · 다음 +'+Math.min(G.combo,5)*10+'%';
   $('earnL').style.color=G.earned>=G.goal?'#8ff08f':'#fff';
   $('tmBar').style.width=Math.max(0,G.t/DAYLEN*100)+'%';
 }
@@ -363,7 +373,7 @@ function loop(now){
     c.pat-=dt;const r=c.pat/c.max;
     const bar=G.cel[i].querySelector('.pat i');bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#6fd36f':r>.25?'#f5c542':'#ef5a4a';
     if(r<.25&&!c.warn){c.warn=1;G.cel[i].querySelector('.face').textContent='😤'}
-    if(c.pat<=0){G.angry++;leave(i,'😠');snd(150,.25,'sawtooth',.05)}
+    if(c.pat<=0){G.angry++;G.combo=0;leave(i,'😠');snd(150,.25,'sawtooth',.05)}
   });
   hud();
   if(G.t<=0)endDay();
@@ -378,6 +388,7 @@ function endDay(){
    <div class="res" style="color:${ok?'#2f8f2f':'#c8322a'}">${won(G.earned)}</div>
    <p>목표 ${won(G.goal)}</p>
    <p>손님 ${G.served}명 · 황금 붕어빵 ${G.gold}개 · 화난 손님 ${G.angry}명 · 탄 것 ${G.burnt}개</p>
+   <p>🔥 최고 콤보 ${G.bestCombo} · 콤보 보너스 +${won(G.comboBonus)}</p>
    <p class="wal">💰 지갑 ${won(S.wallet)}</p>
    <div class="shop" id="shop"></div>
    <button class="big" id="nextBtn">${ok?S.day+'일차 시작':'다시 도전'}</button>`;
