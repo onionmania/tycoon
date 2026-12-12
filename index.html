@@ -200,9 +200,9 @@ const STOPS=[[0,'#f7ebc6'],[.8,'#ecc074'],[1.05,'#e09a45'],[1.35,'#c9772c'],[1.7
 const cookCol=p=>{for(let i=1;i<STOPS.length;i++)if(p<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];return mix(ca,cb,(p-a)/(b-a))}return'#2a1a12'};
 const OK=.8,PF0=1.0;let MAXP=1.7,PF1=1.35;
 const DIFF={
-  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요.',cook:1.6,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false},
-  normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true},
-  hard:{d:'빨리 익고 손님이 금방 가요. 노랑 구간이 짧아요. 반죽은 두 번 부어요.',cook:.8,pat:.75,spawn:.85,pf1:1.25,max:1.6,twice:true}
+  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false},
+  normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true},
+  hard:{d:'빨리 익고 손님이 금방 가요. 노랑 구간이 짧아요. 반죽은 두 번 부어요.',cook:.95,pat:.75,spawn:.85,pf1:1.25,max:1.6,twice:true}
 };
 let DF=DIFF.normal;
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
@@ -351,7 +351,7 @@ function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(paused)return;
   G.t-=dt;
-  const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook;
+  const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*Math.max(.4,Math.pow(.98,S.day-1));
   G.molds.forEach((m,i)=>{
     if(m.st==='c1'||m.st==='c2'){m.p+=dt/T;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;snd(120,.2,'sawtooth',.04)}}
     drawMold(i);
