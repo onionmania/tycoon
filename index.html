@@ -24,7 +24,7 @@
 html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);overflow:hidden;touch-action:manipulation}
 .j{font-family:"Jua",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative;background:linear-gradient(#1d2744,#34406a 30%,#5a3a3a)}
+#app{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#1d2744,#34406a 30%,#5a3a3a)}
 </style>
 </head>
 <body>
@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 <div id="street"></div>
 
 <style>
-#stall{flex:1;display:flex;flex-direction:column;background:var(--red);border-top:10px solid var(--red2);position:relative}
+#stall{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--red);border-top:10px solid var(--red2);position:relative}
 #stall::before{content:"";position:absolute;left:0;right:0;top:-34px;height:24px;background:repeating-linear-gradient(90deg,var(--red) 0 30px,#fff3d6 30px 60px);border-radius:0 0 14px 14px;box-shadow:0 4px 0 #0003}
 #tray{margin:10px 10px 6px;background:#e9c38b;border-radius:12px;box-shadow:inset 0 -4px 0 #c49860;padding:6px 8px;display:flex;gap:6px;align-items:center;min-height:52px;flex-wrap:wrap}
 #tray .lbl{font-family:Jua;font-size:13px;color:#7a4b22;margin-right:2px}
@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 
 #tray .it em{font-style:normal;color:#d18a00;font-size:12px}
 #tray .empty{font-size:13px;color:#7a4b22}
-#grill{flex:1;margin:0 10px;background:linear-gradient(var(--iron2),var(--iron));border-radius:18px;padding:10px;box-shadow:inset 0 3px 0 #fff1,0 6px 0 #0004;display:grid;gap:8px;align-content:center}
+#grill{flex:1;min-height:0;margin:0 10px;background:linear-gradient(var(--iron2),var(--iron));border-radius:18px;padding:10px;box-shadow:inset 0 3px 0 #fff1,0 6px 0 #0004;display:grid;gap:8px;align-content:center}
 .mold{position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
 .mold.s2::before{transform:scaleY(-1)}
@@ -115,7 +115,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 <style>
 .ov{position:absolute;inset:0;background:#0b0f1ecc;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
 .ov[hidden]{display:none}
-.card{background:var(--cream);border-radius:22px;padding:22px 20px;width:100%;max-height:100%;overflow:auto;box-shadow:0 8px 0 #0005;text-align:center}
+.card{background:var(--cream);border-radius:22px;padding:22px 20px;width:100%;max-width:460px;max-height:100%;overflow:auto;box-shadow:0 8px 0 #0005;text-align:center}
 .card h1{font-family:Jua;font-size:42px;line-height:1.05;margin:4px 0 6px;color:var(--red)}
 .card h2{font-family:Jua;font-size:28px;margin:0 0 8px;color:var(--red)}
 .card p{margin:6px 0;font-size:16px}
@@ -258,7 +258,7 @@ function newDay(){
 // ---- grill ----
 function buildGrill(){
   const n=G.molds.length,g=$('grill');
-  g.style.gridTemplateColumns=`repeat(${n>6?3:2},minmax(0,1fr))`;
+  layoutGrill();
   g.innerHTML=G.molds.map((m,i)=>`<div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke">💨</div>
    <img class="fi" alt="" hidden><img class="dot" alt="" hidden><div class="bar"><b></b></div></div>`).join('');
   G.els=[...g.children].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
@@ -375,7 +375,7 @@ function leave(i,st){
 let hT=0;
 function hint(t){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),1400)}
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');snd(180,.08,'square',.04)}
-function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect();const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width-150,r.left-a.left+r.width/2-40))+'px';d.style.top=(r.top-a.top+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
+function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1000)}
 function pop(el,txt){float(el,txt)}
 
 function hud(){
@@ -473,6 +473,21 @@ $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false;last=performan
 $('quitBtn').onclick=()=>{$('ovPause').hidden=true;$('ovStart').hidden=false;$('startBtn').textContent=S.day+'일차 이어하기';$('resetBtn').hidden=false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused&&$('ovEnd').hidden){paused=true;$('ovPause').hidden=false}});
 
+// ---- 화면 크기에 맞춰 키우기 (태블릿 세로 등) ----
+function layoutGrill(){
+  if(!G)return;const g=$('grill'),n=G.molds.length,cs=getComputedStyle(g);
+  const W=g.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),H=g.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),gap=8;
+  let best=null;
+  for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw}}
+  g.style.gridTemplateColumns='repeat('+best.c+','+Math.max(40,Math.floor(best.mw))+'px)';g.style.justifyContent='center';
+}
+function fit(){
+  const app=$('app'),vw=innerWidth,vh=innerHeight,k=Math.min(2,Math.max(1,Math.min(vw/480,vh/844))),w=Math.min(vw/k,720);
+  app.style.width=w+'px';app.style.height=(vh/k)+'px';app.style.left=((vw-w*k)/2)+'px';app.style.transform=k===1?'none':'scale('+k+')';
+  layoutGrill();
+}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+fit();
 newDay();
 requestAnimationFrame(t=>{last=t;loop(t)});
 }
