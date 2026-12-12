@@ -83,12 +83,12 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #grill{flex:1;min-height:0;margin:0 10px;background:linear-gradient(var(--iron2),var(--iron));border-radius:18px;padding:10px;box-shadow:inset 0 3px 0 #fff1,0 6px 0 #0004;display:grid;gap:8px;align-content:center}
 .mold{position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
-.mold.s2::before{transform:scaleY(-1)}
-.mold.s2 .fi{transform-origin:50% 55.1%;transform:scaleY(-1)}
+.mold.s2::before{transform:scaleX(-1)}
+.mold.s2 .fi{transform:scaleX(-1)}
 .mold .fi{position:absolute;width:80.3%;left:9.4%;top:14.6%;pointer-events:none;filter:drop-shadow(0 2px 2px #0006)}
 .mold .fi[hidden]{display:none}
 .mold.flipping{animation:flipTile .55s cubic-bezier(.4,.1,.3,1)}
-@keyframes flipTile{0%{transform:perspective(520px) rotateX(0) scale(1)}49%{transform:perspective(520px) rotateX(88deg) scale(1.06)}51%{transform:perspective(520px) rotateX(-88deg) scale(1.06)}100%{transform:perspective(520px) rotateX(0) scale(1)}}
+@keyframes flipTile{0%{transform:perspective(520px) rotateY(0) scale(1)}49%{transform:perspective(520px) rotateY(88deg) scale(1.06)}51%{transform:perspective(520px) rotateY(-88deg) scale(1.06)}100%{transform:perspective(520px) rotateY(0) scale(1)}}
 .mold .dot{position:absolute;left:46%;top:47%;width:34%;margin:-13.6% 0 0 -17%;pointer-events:none;animation:plop .3s ease-out;filter:drop-shadow(0 2px 2px #0005)}
 @keyframes plop{from{transform:scale(.2);opacity:0}}
 .mold .bar{position:absolute;left:10%;right:10%;bottom:5%;height:6px;border-radius:4px;background:var(--g,linear-gradient(90deg,#665 0 47%,#7fd17f 47% 59%,#ffd24a 59% 79%,#f39a3a 79% 100%));opacity:0}
@@ -144,7 +144,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .res{font-family:Jua;font-size:34px;margin:6px 0}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .sg button{min-height:46px;border:0;border-radius:12px;background:#fff;box-shadow:0 3px 0 #cdb58a;font-family:Jua;font-size:16px;color:var(--ink)}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
 .seg button{min-height:62px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #cdb58a;font-family:Jua;font-size:22px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .seg button small{font:13px/1 "Gowun Dodum",sans-serif;opacity:.7}
 .seg button.on{background:var(--gold);box-shadow:0 1px 0 #a8731a;transform:translateY(3px)}
@@ -159,7 +159,6 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     <div class="seg" id="seg">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
       <button data-d="normal">보통<small>기본</small></button>
-      <button data-d="hard">어려움<small>빠르게</small></button>
     </div>
     <p id="diffDesc"></p>
     <ol id="howList"></ol>
@@ -308,8 +307,7 @@ const cookCol=p=>{for(let i=1;i<STOPS.length;i++)if(p<=STOPS[i][0]){const[a,ca]=
 const OK=.8,PF0=1.0;let MAXP=1.7,PF1=1.35;
 const DIFF={
   easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 200초로 길어요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:200,goalMul:2},
-  normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1},
-  hard:{d:'빨리 익고 손님이 금방 가요. 노랑 구간이 짧아요. 반죽은 두 번 부어요.',cook:.95,pat:.75,spawn:.85,pf1:1.25,max:1.6,twice:true,day:100,goalMul:1}
+  normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
 let DF=DIFF.normal;
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
@@ -532,7 +530,7 @@ function renderShop(){
 function startDay(){newDay();paused=false;last=performance.now()}
 function showDiff(){
   applyDiff();
-  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d===(S.diff||'normal')));
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d===(DIFF[S.diff]?S.diff:'normal')));
   $('diffDesc').textContent=DF.d;
   $('howList').innerHTML=(DF.twice?[
     '아래에서 <b>반죽</b>을 고르고 빈 틀을 톡',
