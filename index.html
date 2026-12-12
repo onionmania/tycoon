@@ -70,7 +70,12 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .mold .fi{position:absolute;width:84%;left:7%;top:50%;transform:translateY(-48%);transition:transform .25s;pointer-events:none;filter:drop-shadow(0 2px 2px #0006)}
 .mold.s2 .fi{transform:translateY(-48%) scaleX(-1)}
 .mold .fi[hidden]{display:none}
-.mold .dot{position:absolute;left:50%;top:50%;width:30%;margin:-12% 0 0 -15%;pointer-events:none}
+.mold.flipping{animation:flipTile .55s cubic-bezier(.4,.1,.3,1)}
+@keyframes flipTile{0%{transform:perspective(520px) rotateY(0) scale(1)}49%{transform:perspective(520px) rotateY(88deg) scale(1.06)}51%{transform:perspective(520px) rotateY(-88deg) scale(1.06)}100%{transform:perspective(520px) rotateY(0) scale(1)}}
+.mold.flipping .fi{animation:fishTurn .55s steps(1) forwards}
+@keyframes fishTurn{0%{transform:translateY(-48%) scaleX(1)}50%,100%{transform:translateY(-48%) scaleX(-1)}}
+.mold .dot{position:absolute;left:50%;top:50%;width:34%;margin:-13% 0 0 -17%;pointer-events:none;animation:plop .3s ease-out;filter:drop-shadow(0 2px 2px #0005)}
+@keyframes plop{from{transform:scale(.2);opacity:0}}
 .mold .bar{position:absolute;left:10%;right:10%;bottom:5%;height:6px;border-radius:4px;background:var(--g,linear-gradient(90deg,#665 0 47%,#7fd17f 47% 59%,#ffd24a 59% 79%,#f39a3a 79% 100%));opacity:0}
 .mold .bar b{position:absolute;top:-3px;width:4px;height:12px;background:#fff;border-radius:2px;box-shadow:0 0 3px #000}
 .mold.cook .bar{opacity:1}
@@ -190,6 +195,17 @@ const won=n=>n.toLocaleString('ko-KR')+'원';
 const IMG={};['raw','under','good','gold','dark','burnt'].forEach(k=>IMG['fish_'+k]='assets/fish_'+k+'.png');
 KEYS.forEach(k=>IMG['fill_'+k]='assets/fill_'+k+'.png');IMG.batter='assets/tool_batter.png';IMG.mold='assets/mold_empty.png';
 Object.values(IMG).forEach(u=>{const i=new Image();i.src=u});
+const svgURI=b=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">'+b+'</svg>');
+const BLOB='M18 44C14 24 34 9 55 11C79 12 91 30 86 50C81 68 56 75 38 69C25 65 21 55 18 44Z';
+const HL='<ellipse cx="46" cy="25" rx="15" ry="6" fill="#fff" opacity=".2"/>';
+const dots=(a,r,c)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const DOLLOP={
+  red:svgURI(`<path d="${BLOB}" fill="#6d2b2b" stroke="#3a1414" stroke-width="3"/>`+[[35,30,-20],[55,24,30],[68,38,-10],[45,48,20],[60,55,-30],[30,50,10]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="4.2" transform="rotate(${r} ${x} ${y})" fill="#8c3d3d"/>`).join('')+HL),
+  cream:svgURI(`<path d="${BLOB}" fill="#f4d35e" stroke="#b8860b" stroke-width="3"/><path d="M35 42C40 28 63 26 67 38C70 49 52 53 48 45C45 38 56 36 57 41" fill="none" stroke="#fff6bf" stroke-width="4.5" stroke-linecap="round"/>`+HL),
+  sweet:svgURI(`<path d="${BLOB}" fill="#e2862f" stroke="#9a5212" stroke-width="3"/>`+dots([[38,30],[56,26],[66,42],[48,50],[34,46],[58,57]],4.5,'#c96d1c')+HL),
+  pizza:svgURI(`<path d="${BLOB}" fill="#d8452f" stroke="#84220f" stroke-width="3"/><path d="M30 34C40 28 52 30 60 26M32 46C45 40 58 44 70 38M38 58C48 52 60 56 68 50" stroke="#ffe48a" stroke-width="5" stroke-linecap="round" fill="none"/>`+dots([[44,30],[62,34],[36,52],[58,56]],3,'#ffd23a')+dots([[50,42],[70,48]],5,'#b5382a')+HL)
+};
+KEYS.forEach(k=>{const u='assets/dollop_'+k+'.png',i=new Image();i.onload=()=>{DOLLOP[k]=u};i.src=u});
 const chip=f=>`<span class="chip"><img src="${IMG.fish_good}" alt=""><img class="bw" src="${IMG['fill_'+f]}" alt="${FILL[f].n}"></span>`;
 
 // ---- sound ----
@@ -236,12 +252,13 @@ function buildGrill(){
 function drawMold(i){
   const m=G.molds[i],e=G.els[i],el=e.el;
   const cook=m.st==='c1'||m.st==='c2';
-  el.className='mold'+(cook?' cook':'')+(m.st==='c2'?' s2':'')+(m.st==='burnt'?' burnt':'')+(cook&&m.p>=OK?(m.p>=PF0&&m.p<=PF1?' perfect':' ready'):'');
+  el.className='mold'+(cook?' cook':'')+(m.st==='c2'?' s2':'')+(m.st==='burnt'?' burnt':'')+(cook&&m.p>=OK?(m.p>=PF0&&m.p<=PF1?' perfect':' ready'):'')+(performance.now()-(m.flipAt||0)<560?' flipping':'');
   const src=m.st==='empty'?'':(m.st==='batter'||m.st==='filled')?'raw':m.st==='burnt'?'burnt':m.p<.4?'raw':m.p<OK?'under':m.p<PF0?'good':m.p<=PF1?'gold':'dark';
-  if(src!==e.src){e.src=src;e.fi.hidden=!src;if(src)e.fi.src=IMG['fish_'+src]}
+  const fsrc=(performance.now()-(m.flipAt||0)<275&&m.prevSrc!=null)?m.prevSrc:src;
+  if(fsrc!==e.src){e.src=fsrc;e.fi.hidden=!fsrc;if(fsrc)e.fi.src=IMG['fish_'+fsrc]}
   const showDot=m.st==='filled'||(m.st==='c1'&&m.p<.35);
   e.dot.hidden=!showDot;
-  if(showDot){if(e.dot.dataset.f!==m.f){e.dot.dataset.f=m.f;e.dot.src=IMG['fill_'+m.f]}e.dot.style.opacity=m.st==='filled'?1:1-m.p/.35}
+  if(showDot){const ds=DOLLOP[m.f];if(e.dot.dataset.s!==ds){e.dot.dataset.s=ds;e.dot.src=ds}e.dot.style.opacity=m.st==='filled'?1:1-m.p/.35}
   e.b.style.left=Math.min(100,m.p/MAXP*100)+'%';
   e.tag.textContent=m.st==='batter'?'속을 넣어요':m.st==='filled'?'반죽으로 덮어요':m.st==='burnt'?'탔어요! 톡 버리기':cook&&m.p>=OK?(m.st==='c1'?'뒤집기!':'꺼내기!'):cook?FILL[m.f].n:'';
 }
@@ -259,7 +276,7 @@ function tapMold(i){
     else{hint('반죽을 한 번 더 부어 덮어요');bump(el)}
   }else if(m.st==='c1'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    m.q1=m.p>=PF0&&m.p<=PF1;m.st='c2';m.p=0;snd(m.q1?880:620,.1,'triangle');
+    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;snd(m.q1?880:620,.1,'triangle');
     if(m.q1)pop(el,'좋아요!');
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
