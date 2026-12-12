@@ -6,6 +6,11 @@
 <title>골목 붕어빵</title>
 <meta name="claude:search" content="모바일 세로 화면용 붕어빵 가게 경영 게임. 일러스트 붕어빵과 무쇠 틀, 재료 그릇 그림을 쓴다. 틀에 반죽을 붓고 속을 넣고 알맞게 익었을 때 뒤집어 꺼낸 뒤 손님 주문대로 팔아 하루 목표 매출을 채운다. 번 돈으로 틀 추가, 화력, 난로, 새 메뉴를 산다. 타이쿤 장르, 요리 게임.">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8322a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="붕어빵">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -471,6 +476,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused
 newDay();
 requestAnimationFrame(t=>{last=t;loop(t)});
 }
+</script>
+<script>
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
 </script>
 </body>
 </html>
