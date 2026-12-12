@@ -41,7 +41,8 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .bub::after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub .o{display:flex;align-items:center;gap:1px;font-family:Jua;font-size:15px}
 .chip{position:relative;display:inline-block;width:40px;height:28px;flex:none}.chip img{width:40px;height:auto;position:absolute;left:0;top:1px}.chip .bw{width:20px;left:auto;right:-4px;top:auto;bottom:-4px}
-.face{font-size:46px;line-height:1;filter:drop-shadow(0 4px 2px #0005)}
+.face{font-size:46px;line-height:1;filter:drop-shadow(0 4px 2px #0005);display:flex;justify-content:center}
+.face img{height:88px;width:auto;max-width:100%;object-fit:contain}
 .pat{width:70%;height:7px;background:#0005;border-radius:5px;overflow:hidden;margin-top:4px}
 .pat i{display:block;height:100%;background:#6fd36f}
 .shake{animation:sh .35s}
@@ -178,7 +179,16 @@ const FILL={
   pizza:{n:'피자',c:'#e0533a',p:900,cost:6500}
 };
 const KEYS=Object.keys(FILL);
-const FACES=['🧒','👧','👦','👩','👨','👵','👴','🧑‍🎓','👮','🧑‍🍳','👷','🧑‍🎄'];
+// 손님 5단계 표정: 0 도착 · 1 기다림 · 2 떠나기 직전 · 3 만족 · 4 화남  (그림: assets/cust_{이름}_{1~5}.png, 없으면 이모지)
+const CH=[{k:'boy',e:'🧒'},{k:'girl',e:'👧'},{k:'student',e:'🧑‍🎓'},{k:'office',e:'👨'},{k:'grandma',e:'👵'},{k:'rider',e:'👷'},{k:'santa',e:'🧑‍🎄'}];
+const EXP_EMO=[null,null,'😟','😋','😠'];
+CH.forEach(c=>{let n=0;for(let i=1;i<=5;i++){const im=new Image();im.onload=()=>{if(++n===5)c.ok=true};im.src='assets/cust_'+c.k+'_'+i+'.png'}});
+function setFace(i,st){
+  const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;
+  c.stage=st;
+  if(c.ch.ok)f.innerHTML='<img src="assets/cust_'+c.ch.k+'_'+(st+1)+'.png" alt="">';
+  else f.textContent=EXP_EMO[st]||c.ch.e;
+}
 const UP={
   molds:{n:'붕어빵 틀 추가',d:'한 번에 더 많이 구워요',lv:[4,6,9],cost:[3000,6000]},
   fire:{n:'화력 강화',d:'더 빨리 익어요',lv:[1,1.2,1.4,1.6],cost:[2500,4500,7000]},
@@ -320,9 +330,10 @@ function spawn(){
   const pool=S.unlocked,order={};
   for(let k=0;k<items;k++){const f=pool[Math.random()*pool.length|0];order[f]=(order[f]||0)+1}
   const max=(20+items*5)*UP.stove.lv[S.stove]*Math.max(.6,1-(S.day-1)*.05)*DF.pat;
-  G.cust[i]={face:FACES[Math.random()*FACES.length|0],order,pat:max,max,leaving:false};
+  const withImg=CH.filter(c=>c.ok),chs=withImg.length?withImg:CH;
+  G.cust[i]={ch:chs[Math.random()*chs.length|0],order,pat:max,max,leaving:false,stage:0};
   const el=G.cel[i];
-  el.querySelector('.face').textContent=G.cust[i].face;
+  setFace(i,0);el.classList.remove('shake');
   el.querySelector('.bub').innerHTML=Object.entries(order).map(([f,n])=>`<span class="o">${chip(f)}${n}</span>`).join('');
   el.classList.remove('off');snd(440,.06);
 }
@@ -346,11 +357,11 @@ function serve(i){
   float(G.cel[i],'+'+won(pay));
   if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>snd(1319,.12,'square',.05),120)}
   if(broke)hint('황금이 아니라서 콤보가 끊겼어요');
-  leave(i,'😋');renderTray();hud();
+  leave(i,3);renderTray();hud();
 }
-function leave(i,face){
+function leave(i,st){
   const c=G.cust[i];c.leaving=true;
-  const el=G.cel[i];el.querySelector('.face').textContent=face;
+  const el=G.cel[i];setFace(i,st);if(st===4){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
   setTimeout(()=>{el.classList.add('off')},450);
   setTimeout(()=>{G.cust[i]=null},800);
 }
@@ -389,8 +400,8 @@ function loop(now){
     if(!c||c.leaving)return;
     c.pat-=dt;const r=c.pat/c.max;
     const bar=G.cel[i].querySelector('.pat i');bar.style.width=Math.max(0,r*100)+'%';bar.style.background=r>.5?'#6fd36f':r>.25?'#f5c542':'#ef5a4a';
-    if(r<.25&&!c.warn){c.warn=1;G.cel[i].querySelector('.face').textContent='😤'}
-    if(c.pat<=0){G.angry++;G.combo=0;leave(i,'😠');snd(150,.25,'sawtooth',.05)}
+    const st=r>.8?0:r>.3?1:2;if(st!==c.stage)setFace(i,st);
+    if(c.pat<=0){G.angry++;G.combo=0;leave(i,4);snd(150,.25,'sawtooth',.05)}
   });
   hud();
   if(G.t<=0)endDay();
