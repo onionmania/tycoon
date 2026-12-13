@@ -103,8 +103,14 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #tray .empty{font-size:13px;color:#7a4b22;align-self:center}
-#grill{flex:1;min-height:0;margin:0 2px;background:url(assets/grill_base.png) center/100% 100% no-repeat;padding:10px;display:grid;gap:8px;align-content:center}
-.mold{position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
+#grill{position:relative;flex:1;min-height:0;margin:0 2px;background:url(assets/grill_base.png) center/100% 100% no-repeat;padding:10px;display:grid;gap:8px;align-content:center}
+.fire{position:absolute;pointer-events:none;z-index:0;opacity:0;animation:fireLife .62s ease-out forwards}
+@keyframes fireLife{0%{opacity:0;transform:scale(.75)}22%{opacity:1;transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
+.fire::before{content:'';position:absolute;inset:-8%;background:radial-gradient(ellipse at 50% 68%,#ffc04acc 0,#ff6a1a88 38%,#ff3b0000 70%)}
+.fire i{position:absolute;bottom:14%;width:17%;height:68%;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:linear-gradient(#fff6b0,#ffb42a 45%,#ff5a14 80%,#ff5a1400);transform-origin:50% 100%;animation:lick .17s infinite alternate ease-in-out}
+@keyframes lick{from{transform:scaleY(.78) skewX(-9deg)}to{transform:scaleY(1.15) skewX(9deg)}}
+.fire img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.mold{z-index:1;position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
 .mold.s2::before{transform:scaleX(-1)}
 .mold.s2 .fi{transform:scaleX(-1)}
@@ -379,6 +385,16 @@ function buildGrill(){
   G.els=[...g.children].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
   G.els.forEach(e=>e.el.addEventListener('pointerdown',()=>tapMold(+e.el.dataset.i)));
 }
+const FLAME=[];[1,2,3].forEach(n=>{const im=new Image();im.onload=()=>{FLAME[n-1]=im.src};im.src='assets/flame_'+n+'.png'});
+function flameAt(i){
+  const el=G.els[i].el,g=$('grill');if(!el||!g)return;
+  const w=el.offsetWidth,h=el.offsetHeight,f=document.createElement('div');f.className='fire';
+  f.style.cssText='left:'+(el.offsetLeft-w*.16)+'px;top:'+(el.offsetTop-h*.12)+'px;width:'+w*1.32+'px;height:'+h*1.15+'px';
+  const fr=FLAME.filter(Boolean);
+  if(fr.length){f.innerHTML='<img alt="" src="'+fr[0]+'">';let k=0;const t=setInterval(()=>{k=(k+1)%fr.length;const im=f.querySelector('img');if(im)im.src=fr[k]},90);setTimeout(()=>clearInterval(t),700)}
+  else f.innerHTML=[8,25,43,61,78].map((l,j)=>'<i style="left:'+l+'%;height:'+(56+(j%3)*12)+'%;animation-delay:-'+(j*.05)+'s"></i>').join('');
+  g.appendChild(f);setTimeout(()=>f.remove(),700);
+}
 function drawMold(i){
   const m=G.molds[i],e=G.els[i],el=e.el;
   const cook=m.st==='c1'||m.st==='c2';
@@ -406,7 +422,7 @@ function tapMold(i){
     else{hint('반죽을 한 번 더 부어 덮어요');bump(el)}
   }else if(m.st==='c1'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;sfx('flip');
+    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;sfx('flip');flameAt(i);
     if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
