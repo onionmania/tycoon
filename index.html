@@ -462,13 +462,13 @@ function serve(i){
     }
   }
   const tip=Math.round(c.pat/c.max*items*120/10)*10;pay+=tip;
-  let bonus=0,broke=G.combo>=2&&!allGold;
-  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*Math.min(G.combo-1,5)*.1/10)*10;pay+=bonus;G.comboBonus+=bonus}
+  let bonus=0,broke=G.combo>=2&&!allGold,prevC=G.combo;
+  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*(G.combo-1)*.03/10)*10;pay+=bonus;G.comboBonus+=bonus}
   else G.combo=0;
   G.earned+=pay;S.wallet+=pay;G.served++;sfx('coin');
   float(G.cel[i],'+'+won(pay));
   if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>sfx('combo',G.combo),150)}
-  if(broke)hint('황금이 아니라서 콤보가 끊겼어요');
+  if(broke)hint('황금이 아니라서 콤보 '+prevC+'가 끊겼어요');
   leave(i,3);renderTray();hud();
 }
 function leave(i,st){
@@ -490,8 +490,8 @@ function hud(){
   if(G.endless){const l=Math.max(0,G.lives);$('dayL').textContent='♥'.repeat(l)+'♡'.repeat(DF.lives-l);const t=Math.floor(G.el);$('goalL').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' · 속도 Lv.'+S.day}
   else{$('dayL').textContent=S.day+'일차';$('goalL').textContent='목표 '+won(G.goal)}
   const cb=$('combo'),cn=cb.querySelector('b');
-  cb.className=G.combo>=5?'hot':G.combo>0?'on':'c0';
-  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+Math.min(G.combo,5)*10+'%';
+  cb.className=G.combo>=10?'hot':G.combo>0?'on':'c0';
+  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+G.combo*3+'%';
   if(cb._n!==G.combo&&G.combo>0){cb.classList.remove('pulse');void cb.offsetWidth;cb.classList.add('pulse')}cb._n=G.combo;
   $('earnL').style.color=!G.endless&&G.earned>=G.goal?'#8ff08f':'#fff';
   $('tmBar').style.width=G.endless?Math.max(0,G.lives/DF.lives*100)+'%':Math.max(0,G.t/DF.day*100)+'%';
