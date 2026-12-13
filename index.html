@@ -20,8 +20,8 @@
    COLOUR and TYPE: 포장마차 빨강 + 구운 금빛 + 무쇠 검정 / Jua + Gowun Dodum
    LAYOUT: 위 손님 → 진열대 → 틀 → 아래 재료 버튼, 한 화면 고정 */
 :root{--red:#c8322a;--red2:#9e2019;--gold:#f2b23a;--cream:#fff3d6;--iron:#2a2421;--iron2:#3d3531;--ink:#3a2215;--sky:#24304f}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);overflow:hidden;touch-action:manipulation}
+*{touch-action:pan-y;box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--ink);overflow:hidden}
 .j{font-family:"Jua",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#1d2744,#34406a 30%,#5a3a3a)}
@@ -616,6 +616,11 @@ fit();
 newDay();
 requestAnimationFrame(t=>{last=t;loop(t)});
 }
+</script>
+<script>
+try{['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false})}catch(e){}
 </script>
 <script>
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
