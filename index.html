@@ -211,7 +211,7 @@ const FILL={
 };
 const KEYS=Object.keys(FILL);
 // 손님 5단계 표정: 0 도착 · 1 기다림 · 2 떠나기 직전 · 3 만족 · 4 화남  (그림: assets/cust_{이름}_{1~5}.png, 없으면 이모지)
-const CH=[{k:'boy',e:'🧒'},{k:'girl',e:'👧'},{k:'student',e:'🧑‍🎓'},{k:'office',e:'👨'},{k:'grandma',e:'👵'},{k:'rider',e:'👷'},{k:'santa',e:'🧑‍🎄'}];
+const CH=[{k:'boy',e:'🧒'},{k:'girl',e:'👧'},{k:'student',e:'🧑‍🎓'},{k:'office',e:'👨'},{k:'grandma',e:'👵'},{k:'rider',e:'👷'},{k:'santa',e:'🧑‍🎄'},{k:'mschool',e:'👧'},{k:'police',e:'👮'},{k:'courier',e:'📦'},{k:'nurse',e:'🧑‍⚕️'},{k:'grandpa',e:'👴'},{k:'tourist',e:'🧳'},{k:'dogmom',e:'🐶'},{k:'soldier',e:'🧑‍✈️'}];
 const EXP_EMO=[null,null,'😟','😋','😠'];
 CH.forEach(c=>{let n=0;for(let i=1;i<=5;i++){const im=new Image();im.onload=()=>{if(++n===5)c.ok=true};im.src='assets/cust_'+c.k+'_'+i+'.png'}});
 function setFace(i,st){
