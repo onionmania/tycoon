@@ -190,7 +190,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
       <button data-m="day">장사 모드<small>하루씩 목표 달성</small></button>
       <button data-m="endless">끝없이 모드<small>놓치면 하트가 줄어요</small></button>
     </div>
-    <div class="seg" id="seg">
+    <div class="seg" id="seg" hidden style="display:none">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
       <button data-d="normal">보통<small>기본</small></button>
     </div>
@@ -245,10 +245,10 @@ const UP={
   tray:{n:'진열대 넓히기',d:'진열대에 더 많이 놓아요',lv:[8,12,16],cost:[1500,3500]}
 };
 const LS='golmok-bungeo-v1';
-const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'normal',mode:'day',best:{easy:0,normal:0}});
+const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'easy',mode:'day',best:{easy:0,normal:0}});
 let S=BASE();
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&x.day)S=Object.assign(S,x)}catch(e){}
-let MAIN=S,ENDLESS=false;
+S.diff='easy';let MAIN=S,ENDLESS=false;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(MAIN))}catch(e){}};
 const lock=(el,ms)=>{el.classList.add('lock');setTimeout(()=>el.classList.remove('lock'),ms)};
 
@@ -353,9 +353,9 @@ const DIFF={
   normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
 DIFF.easy.lives=3;DIFF.easy.unl=[['cream',8],['sweet',14],['pizza',20]];DIFF.easy.e='하트 7개로 시작해요. 천천히 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',4],['sweet',8],['pizza',12]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
-let DF=DIFF.normal;
+let DF=DIFF.easy;
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
-function applyDiff(){DF=DIFF[MAIN.diff]||DIFF.normal;MAXP=DF.max;PF1=DF.pf1}
+function applyDiff(){DF=DIFF.easy;MAXP=DF.max;PF1=DF.pf1}
 
 // ---- day state ----
 let G=null,tool='batter',raf=0,last=0,paused=true;
@@ -646,7 +646,7 @@ function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{d
 function toStart(){$('ovStart').hidden=false;showDiff()}
 function showDiff(){
   applyDiff();const e=MAIN.mode==='endless';
-  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d===(DIFF[MAIN.diff]?MAIN.diff:'normal')));
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d==='easy'));
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
   $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'가게 열기';
