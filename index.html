@@ -33,10 +33,11 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;color:#fff}
 #hud .day{font-family:Jua;font-size:20px;background:var(--red);padding:2px 10px;border-radius:10px;box-shadow:0 3px 0 var(--red2)}
 #hud .tm{flex:1;display:flex;justify-content:center}
-#tmBar{position:relative;display:block;width:42px;height:47px;margin:-2px 0 -3px;--p:100;--a:360;--c:#ff7a00}
-#tmBar .pie{position:absolute;left:16%;top:26.8%;width:68%;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#fff 0)}
-#tmBar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#tmBar .hand{transform-origin:50px 64px;transform:rotate(calc(var(--a)*1deg))}
+#tmBar{position:relative;display:block;width:44px;height:51px;margin:-3px 0 -4px;--p:100;--a:360;--c:#ff8a1e}
+#tmBar .pie{position:absolute;left:11.5%;top:22.5%;width:77%;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#fbe9c6 0)}
+#tmBar .fr{position:absolute;inset:0;width:100%;height:100%}
+#tmBar svg{position:absolute;inset:0;width:100%;height:100%}
+#tmBar .hand{transform-origin:150px 196px;transform:rotate(calc(var(--a)*1deg))}
 #hud .tm.low #tmBar{--c:#ff3b30;animation:cpulse .6s infinite alternate}
 #hud .money{font-family:Jua;font-size:16px;text-align:right;line-height:1.15;white-space:nowrap}
 #earnL::before{content:'';display:inline-block;width:18px;height:18px;background:url(assets/icon_coin.png) center/contain no-repeat;margin-right:4px;vertical-align:-3px}
@@ -71,7 +72,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 </style>
 <div id="hud">
   <div class="day" id="dayL">1일차</div>
-  <div class="tm"><div id="tmBar"><div class="pie"></div><svg viewBox="0 0 100 112" aria-hidden="true"><rect x="37" y="1" width="26" height="11" rx="3" fill="#c9d3f5"/><rect x="12" y="14" width="12" height="12" rx="2.5" fill="#c9d3f5" transform="rotate(-42 18 20)"/><rect x="76" y="14" width="12" height="12" rx="2.5" fill="#c9d3f5" transform="rotate(42 82 20)"/><circle cx="50" cy="64" r="44" fill="none" stroke="#c9d3f5" stroke-width="7"/><circle cx="50" cy="64" r="37" fill="none" stroke="#fff" stroke-width="2"/><g stroke="#25315a" stroke-width="3" stroke-linecap="round"><path d="M50 36v6M50 86v6M22 64h6M72 64h6"/></g><g class="hand"><path d="M50 64V40" stroke="#25315a" stroke-width="4" stroke-linecap="round"/></g><circle cx="50" cy="64" r="5" fill="#25315a"/></svg></div></div>
+  <div class="tm"><div id="tmBar"><div class="pie"></div><img class="fr" src="assets/timer_frame.png" alt=""><svg viewBox="0 0 300 347" aria-hidden="true"><g stroke="#8a4a1f" stroke-width="7" stroke-linecap="round"><line x1="150" y1="98" x2="150" y2="116" transform="rotate(0 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(30 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(60 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(90 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(120 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(150 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(180 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(210 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(240 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(270 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(300 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(330 150 196)"/></g><g class="hand"><path d="M150 196V118" stroke="#6b3b1b" stroke-width="10" stroke-linecap="round"/></g><circle cx="150" cy="196" r="13" fill="#6b3b1b"/></svg></div></div>
   <div class="money"><span id="earnL">0원</span><small id="goalL">목표 3,000원</small></div>
   <div id="combo" class="c0" aria-label="황금 콤보"><b>0</b><span><small>콤보</small><em>+0%</em></span></div>
   <button id="pause" aria-label="일시정지">⏸</button>
