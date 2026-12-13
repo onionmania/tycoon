@@ -38,17 +38,17 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #earnL::before{content:'';display:inline-block;width:18px;height:18px;background:url(assets/icon_coin.png) center/contain no-repeat;margin-right:4px;vertical-align:-3px}
 #hud .money small{display:block;font-size:12px;opacity:.8;font-family:"Gowun Dodum"}
 #mute,#pause{width:40px;height:40px;border:0;border-radius:12px;background:#fff2;color:#fff;font-size:18px}
-#combo{position:absolute;left:50%;transform:translateX(-50%);top:-27px;white-space:nowrap;z-index:4;background:#000a;color:#ffe05a;font-family:Jua;font-size:15px;padding:4px 12px;border-radius:14px;pointer-events:none}
-@media(max-height:720px){#street{min-height:150px!important}}
-#street{position:relative;min-height:194px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
+#combo{position:absolute;left:50%;transform:translateX(-50%);top:62px;white-space:nowrap;z-index:4;background:#000a;color:#ffe05a;font-family:Jua;font-size:15px;padding:4px 12px;border-radius:14px;pointer-events:none}
+@media(max-height:720px){#street{min-height:215px!important}}
+#street{position:relative;min-height:224px;padding:30px 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 #street{background:url(assets/bg_street.jpg) center 38%/cover no-repeat}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
 .cust{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .35s,opacity .35s}
 .cust.off{opacity:0;transform:translateY(30px)}
-.bub{background:#fff;border-radius:14px;padding:5px 7px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;box-shadow:0 3px 0 #0003;position:relative;margin-bottom:4px;min-height:34px}
+.bub{background:#fff;border-radius:14px;padding:5px 7px;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;box-shadow:0 3px 0 #0003;position:relative;margin-bottom:4px;min-height:44px}
 .bub::after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
-.bub .o{display:flex;align-items:center;gap:1px;font-family:Jua;font-size:15px}
-.chip{position:relative;display:inline-block;width:40px;height:28px;flex:none}.chip img{width:40px;height:auto;position:absolute;left:0;top:1px}.chip .bw{width:20px;left:auto;right:-4px;top:auto;bottom:-4px}
+.bub .o{display:flex;align-items:center;gap:2px;font-family:Jua;font-size:18px}
+.chip{display:inline-block;width:40px;height:34px;flex:none}.chip img{width:40px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 1px 1px #0003)}
 .face{font-size:46px;line-height:1;filter:drop-shadow(0 4px 2px #0005);display:flex;justify-content:center}
 .face img{height:88px;width:auto;max-width:100%;object-fit:contain}
 .pat{width:70%;height:7px;background:#0005;border-radius:5px;overflow:hidden;margin-top:4px}
@@ -63,6 +63,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
   <button id="mute" aria-label="소리 켜기/끄기">🔊</button>
   <button id="pause" aria-label="일시정지">⏸</button>
 </div>
+<div id="combo" style="display:none"></div>
 <div id="street"></div>
 
 <style>
@@ -118,7 +119,6 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 @keyframes fl{to{transform:translateY(-40px);opacity:0}}
 </style>
 <div id="stall">
-<div id="combo" style="display:none"></div>
   <div id="hint"><span id="hintS"></span></div>
   <div id="tray"></div>
   <div id="grill"></div>
@@ -243,7 +243,7 @@ const DOLLOP={
   pizza:svgURI(`<path d="${BLOB}" fill="#d8452f" stroke="#84220f" stroke-width="3"/><path d="M30 34C40 28 52 30 60 26M32 46C45 40 58 44 70 38M38 58C48 52 60 56 68 50" stroke="#ffe48a" stroke-width="5" stroke-linecap="round" fill="none"/>`+dots([[44,30],[62,34],[36,52],[58,56]],3,'#ffd23a')+dots([[50,42],[70,48]],5,'#b5382a')+HL)
 };
 KEYS.forEach(k=>{const u='assets/dollop_'+k+'.png',i=new Image();i.onload=()=>{DOLLOP[k]=u};i.src=u});
-const chip=f=>`<span class="chip"><img src="${IMG.fish_good}" alt=""><img class="bw" src="${IMG['fill_'+f]}" alt="${FILL[f].n}"></span>`;
+const chip=f=>`<span class="chip"><img src="${IMG['fill_'+f]}" alt="${FILL[f].n}"></span>`;
 
 // ---- sound (웹오디오로 직접 만든 효과음. assets/sfx/이름.mp3 파일이 있으면 그걸 대신 써요) ----
 let ac=null,master=null,noiseBuf=null,muted=false,sizz=null;
@@ -614,9 +614,10 @@ function layoutGrill(){
   const W=FW-2*px,H=FH-2*py0;let best=null;
   for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw,r}}
   const mw=Math.max(40,Math.floor(best.mw)),mh=mw*268/320,content=best.r*mh+gap*(best.r-1);
-  const fh=Math.min(FH,Math.round(content/.78));
+  const fh=Math.min(FH,Math.round(content/.74));
   g.style.flex='none';g.style.height=fh+'px';g.style.margin='0 6px';sl.style.flex='none';st.style.height='';st.style.flex='1';
   g.style.padding=Math.round((fh-content)/2)+'px '+px+'px';
+  $('combo').style.top=(st.offsetTop+5)+'px';
   g.style.gridTemplateColumns='repeat('+best.c+','+mw+'px)';g.style.justifyContent='center';
 }
 function fit(){
