@@ -568,7 +568,7 @@ function renderShop(){
 }
 
 function startDay(){newDay();paused=false;last=performance.now()}
-function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{diff:MAIN.diff,molds:2}):MAIN;applyDiff();startDay()}
+function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{diff:MAIN.diff,molds:2,tray:1}):MAIN;applyDiff();startDay()}
 function toStart(){$('ovStart').hidden=false;showDiff()}
 function showDiff(){
   applyDiff();const e=MAIN.mode==='endless';
