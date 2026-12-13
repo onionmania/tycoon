@@ -313,7 +313,7 @@ const DIFF={
   easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 200초로 길어요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:200,goalMul:2},
   normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
-DIFF.easy.lives=7;DIFF.easy.e='하트 7개로 시작해요. 천천히 빨라져요.';DIFF.normal.lives=5;DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
+DIFF.easy.lives=3;DIFF.easy.unl=[['cream',8],['sweet',14],['pizza',20]];DIFF.easy.e='하트 7개로 시작해요. 천천히 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',4],['sweet',8],['pizza',12]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
 let DF=DIFF.normal;
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
 function applyDiff(){DF=DIFF[MAIN.diff]||DIFF.normal;MAXP=DF.max;PF1=DF.pf1}
@@ -480,7 +480,7 @@ function loop(now){
   G.t-=dt;
   if(G.endless){
     G.el+=dt;const nd=1+Math.floor(G.el/10);
-    if(nd!==S.day){S.day=nd;[['cream',4],['sweet',8],['pizza',12]].forEach(([k,d])=>{if(nd>=d&&!S.unlocked.includes(k)){S.unlocked.push(k);buildTools();renderTray();hint('새 메뉴! '+FILL[k].n+' 붕어빵')}})}
+    if(nd!==S.day){S.day=nd;DF.unl.forEach(([k,d])=>{if(nd>=d&&!S.unlocked.includes(k)){S.unlocked.push(k);buildTools();renderTray();hint('새 메뉴! '+FILL[k].n+' 붕어빵')}})}
   }
   const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*Math.max(.4,Math.pow(.98,S.day-1));
   G.molds.forEach((m,i)=>{
