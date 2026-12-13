@@ -107,7 +107,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #tray .empty{font-size:13px;color:#7a4b22;align-self:center}
-#grill{position:relative;flex:1;min-height:0;margin:0 2px;background:url(assets/grill_base.png) center/100% 100% no-repeat;padding:10px;display:grid;gap:8px;align-content:center}
+#grill{position:relative;flex:1;min-height:0;margin:0 2px;padding:10px;display:grid;gap:8px;align-content:center}
 .fire{position:absolute;pointer-events:none;z-index:0;opacity:0;animation:fireLife .62s ease-out forwards}
 @keyframes fireLife{0%{opacity:0;transform:scale(.75)}22%{opacity:1;transform:scale(1)}72%{opacity:1}100%{opacity:0;transform:scale(1.06)}}
 .fire::before{content:'';position:absolute;inset:-8%;background:radial-gradient(ellipse at 50% 68%,#ffc04acc 0,#ff6a1a88 38%,#ff3b0000 70%)}
@@ -115,9 +115,10 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 @keyframes lick{from{transform:scaleY(.78) skewX(-9deg)}to{transform:scaleY(1.15) skewX(9deg)}}
 .fire img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .cell{position:relative;aspect-ratio:320/268}
-.pit{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;filter:brightness(.8) saturate(.9)}
-.cell.heat .pit{animation:pitHeat .56s ease-out}
-@keyframes pitHeat{0%{filter:brightness(.8) saturate(.9)}35%,65%{filter:brightness(1.7) saturate(1.35) drop-shadow(0 0 9px #ff8a2acc) drop-shadow(0 0 14px #4aa8ff99)}100%{filter:brightness(.8) saturate(.9)}}
+.cell::before{content:'';position:absolute;left:-3%;right:-3%;top:-4%;bottom:-4%;border-radius:50%;background:radial-gradient(circle at 50% 52%,#e6f4ffee 0,#5fb4ffcc 14%,#ffb347cc 34%,#ff5a1a77 56%,#ff3b0000 74%);opacity:0;z-index:0;pointer-events:none}
+.cell.heat::before{animation:heatGlow .56s ease-out}
+@keyframes heatGlow{0%{opacity:0;transform:scale(.7)}35%,65%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
+#grill::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;border:22px solid transparent;border-image:url(assets/grill_fire.png) 15%/22px round;background:url(assets/grill_coal.png) center/100% 100% no-repeat;background-clip:padding-box;filter:brightness(.92)}
 .mold{z-index:1;position:relative;width:100%;height:100%;border-radius:12px;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
 .mold.s2::before{transform:scaleX(-1)}
@@ -408,7 +409,7 @@ function newDay(){
 function buildGrill(){
   const n=G.molds.length,g=$('grill');
   layoutGrill();
-  g.innerHTML=G.molds.map((m,i)=>`<div class="cell"><img class="pit" src="assets/tile_firepit.png" alt=""><div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
+  g.innerHTML=G.molds.map((m,i)=>`<div class="cell"><div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
    <img class="fi" alt="" hidden><img class="dot" alt="" hidden><div class="bar"><b></b></div></div></div>`).join('');
   G.els=[...g.querySelectorAll('.mold')].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
   G.els.forEach(e=>e.el.addEventListener('pointerdown',()=>tapMold(+e.el.dataset.i)));
