@@ -47,8 +47,8 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #combo.on em,#combo.hot em{color:#fff}
 #combo.pulse{animation:cpulse .35s ease-out}
 @keyframes cpulse{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
-@media(max-height:720px){#street{min-height:150px!important}}
-#street{position:relative;min-height:194px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
+@media(max-height:720px){#street{min-height:136px!important}}
+#street{position:relative;min-height:168px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 #street{background:url(assets/bg_street.jpg) center 38%/cover no-repeat}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
 .cust{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .35s,opacity .35s}
@@ -90,7 +90,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #tray .empty{font-size:13px;color:#7a4b22;align-self:center}
-#grill{flex:1;min-height:0;margin:0 6px;background:url(assets/grill_base.png) center/100% 100% no-repeat;padding:10px;display:grid;gap:8px;align-content:center}
+#grill{flex:1;min-height:0;margin:0 2px;background:url(assets/grill_base.png) center/100% 100% no-repeat;padding:10px;display:grid;gap:8px;align-content:center}
 .mold{position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
 .mold.s2::before{transform:scaleX(-1)}
@@ -618,13 +618,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused
 // ---- 화면 크기에 맞춰 키우기 (태블릿 세로 등) ----
 function layoutGrill(){
   if(!G)return;const g=$('grill'),n=G.molds.length,gap=8;
-  const st=$('street'),sl=$('stall');st.style.flex='none';st.style.height='';st.style.height=getComputedStyle(st).minHeight;sl.style.flex='1';g.style.flex='1';g.style.height='';g.style.margin='0 6px';
-  const FH=g.clientHeight,FW=g.clientWidth,px=Math.round(FW*.15),py0=Math.round(FH*.11);
+  const st=$('street'),sl=$('stall');st.style.flex='none';st.style.height='';st.style.height=getComputedStyle(st).minHeight;sl.style.flex='1';g.style.flex='1';g.style.height='';g.style.margin='0 2px';
+  const FH=g.clientHeight,FW=g.clientWidth,px=Math.round(FW*.085),py0=Math.round(FH*.08);
   const W=FW-2*px,H=FH-2*py0;let best=null;
   for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw,r}}
   const mw=Math.max(40,Math.floor(best.mw)),mh=mw*268/320,content=best.r*mh+gap*(best.r-1);
-  const fh=Math.min(FH,Math.round(content/.74));
-  g.style.flex='none';g.style.height=fh+'px';g.style.margin='0 6px';sl.style.flex='none';st.style.height='';st.style.flex='1';
+  const fh=Math.min(FH,Math.round(content/.82));
+  g.style.flex='none';g.style.height=fh+'px';g.style.margin='0 2px';sl.style.flex='none';st.style.height='';st.style.flex='1';
   g.style.padding=Math.round((fh-content)/2)+'px '+px+'px';
   g.style.gridTemplateColumns='repeat('+best.c+','+mw+'px)';g.style.justifyContent='center';
 }
