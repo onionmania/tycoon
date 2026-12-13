@@ -38,7 +38,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #eStat b{font-weight:400;color:#ffd36b;font-size:15px}
 #hud .tm.end #eStat{display:flex}#hud .tm.end #tmBar{display:none}
 #hud .day .hf{color:#ff5a6a;text-shadow:0 0 8px #ff5a6a88}#hud .day .he{color:#ffffff55}
-#hud .tm{flex:1;display:flex;justify-content:center}
+#hud .tm{flex:1;display:flex;justify-content:center;cursor:pointer}
 #tmBar{position:relative;display:block;width:40px;height:46px;margin:-2px 0 -3px;--p:100;--e:0;--a:0;--c:#ff8a1e}
 #tmBar .pie{position:absolute;left:11.5%;top:22.5%;width:77%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#fbe9c6 calc(var(--e)*1%),var(--c) 0)}
 #tmBar .fr{position:absolute;inset:0;width:100%;height:100%}
@@ -436,6 +436,10 @@ $('tray').addEventListener('pointerdown',e=>{
   const k=im.dataset.k;let j=-1;for(let q=G.tray.length-1;q>=0;q--)if(G.tray[q].f===k&&!G.tray[q].g){j=q;break}
   if(j<0)return;G.tray.splice(j,1);sfx('trash');float(im,'버림',-14);renderTray();hud();
 });
+$('tmBar').parentNode.addEventListener('pointerdown',()=>{
+  if(!G||G.endless||paused)return;const f=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초'};
+  hint('⏱ 남은 시간 '+f(G.t)+' / 전체 '+f(DF.day),3000);sfx('tap');
+});
 function renderTray(){
   const cap=UP.tray.lv[S.tray],n=G.tray.length,tr=$('tray');
     const rows=KEYS.filter(k=>G.tray.some(x=>x.f===k)).map(k=>{
@@ -504,7 +508,7 @@ function leave(i,st){
 
 // ---- fx ----
 let hT=0;
-function hint(t){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),1400)}
+function hint(t,ms=1400){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),ms)}
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfx('bonk')}
 function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),2600)}
 function pop(el,txt){float(el,txt)}
@@ -555,14 +559,20 @@ function loop(now){
 
 function endDay(){
   paused=true;
-  const ok=G.earned>=G.goal;sfx(ok?'dayWin':'dayLose');
+  const ok=G.earned>=G.goal,dn=S.day;sfx(ok?'dayWin':'dayLose');
   if(ok)S.day++;
   save();
-  $('endCard').innerHTML=`<h2>${ok?'장사 성공!':'아쉬워요…'}</h2>
+  $('endCard').innerHTML=`<h2>${dn}일차 ${ok?'장사 성공!':'아쉬워요…'}</h2>
    <div class="res" style="color:${ok?'#2f8f2f':'#c8322a'}">${won(G.earned)}</div>
-   <p>목표 ${won(G.goal)}</p>
-   <p>손님 ${G.served}명 · 황금 붕어빵 ${G.gold}개 · 화난 손님 ${G.angry}명 · 탄 것 ${G.burnt}개</p>
-   <p>🔥 최고 콤보 ${G.bestCombo} · 콤보 보너스 +${won(G.comboBonus)}</p>
+   <p>목표 ${won(G.goal)} ${ok?'달성 🎉':''}</p>
+   <div class="stats">
+    <div><small>받은 손님 수</small><b>${G.served}명</b></div>
+    <div><small>황금 붕어빵 판매</small><b>${G.goldSold}개</b></div>
+    <div><small>최고 콤보</small><b>${G.bestCombo}</b></div>
+    <div><small>콤보 추가 수익</small><b>${won(G.comboBonus)}</b></div>
+    <div><small>화난 손님</small><b>${G.angry}명</b></div>
+    <div><small>탄 붕어빵</small><b>${G.burnt}개</b></div>
+   </div>
    <button class="big" id="nextBtn">가게 정비하러 가기 ▶</button>`;
   lock($('nextBtn'),1400);
   $('nextBtn').onclick=()=>{sfx('tap');shopStage(ok)};
