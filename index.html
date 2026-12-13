@@ -540,7 +540,7 @@ function serve(i){
   if(c.gold)pay*=2;
   const tip=Math.round(c.pat/c.max*items*120/10)*10;pay+=tip;
   let bonus=0,broke=G.combo>=2&&!allGold,prevC=G.combo;
-  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*(G.combo-1)*.03/10)*10;pay+=bonus;G.comboBonus+=bonus}
+  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*(G.combo-1)*.01/10)*10;pay+=bonus;G.comboBonus+=bonus}
   else G.combo=0;
   G.earned+=pay;S.wallet+=pay;G.served++;sfx('coin');
   float(G.cel[i].querySelector('.face'),'+'+won(pay),44,'inc');
@@ -569,7 +569,7 @@ function hud(){
   $('dayL').classList.toggle('hearts',!!G.endless);$('tmBar').parentNode.classList.toggle('end',!!G.endless);
   const cb=$('combo'),cn=cb.querySelector('b');
   cb.className=G.combo>=10?'hot':G.combo>0?'on':'c0';
-  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+G.combo*3+'%';
+  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+G.combo+'%';
   if(cb._n!==G.combo&&G.combo>0){cb.classList.remove('pulse');void cb.offsetWidth;cb.classList.add('pulse')}cb._n=G.combo;
   $('earnL').style.color=!G.endless&&G.earned>=G.goal?'#8ff08f':'#fff';
   {const pc=Math.max(0,G.t/DF.day*100);$('tmBar').style.setProperty('--p',pc);$('tmBar').style.setProperty('--e',100-pc);$('tmBar').style.setProperty('--a',(100-pc)*3.6);$('tmBar').parentNode.classList.toggle('low',!G.endless&&pc<20)}
