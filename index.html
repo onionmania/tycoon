@@ -145,7 +145,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hint{position:absolute;left:0;right:0;top:-30px;text-align:center;pointer-events:none;z-index:3}
 #hint span{display:inline-block;background:#000b;color:#fff;font-size:14px;padding:4px 12px;border-radius:20px;opacity:0;transition:opacity .25s}
 #hint span.on{opacity:1}
-.float.inc{transform:translateX(-50%);animation:incUp 2.6s ease-out forwards;font-size:24px;color:#fff3a8;text-shadow:0 2px 0 #7a3b00,0 0 8px #ffb21e99}
+.float.inc{font-size:28px;line-height:1;color:#fff;transform:translateX(-50%);letter-spacing:-1px;-webkit-text-stroke:5px #c8321a;paint-order:stroke fill;text-shadow:0 4px 0 #7a1a0a,0 0 14px #ff9a2e;animation:cbPop 2.6s ease-out forwards}
 .float.cb{font-size:34px;line-height:1;color:#fff;transform:translateX(-50%);letter-spacing:-1px;-webkit-text-stroke:5px #c8321a;paint-order:stroke fill;text-shadow:0 4px 0 #7a1a0a,0 0 14px #ff9a2e;animation:cbPop 2.6s ease-out forwards}
 .float.cb.hot{font-size:40px;-webkit-text-stroke:5px #8a0f3c;color:#ffe45a;text-shadow:0 4px 0 #4a0720,0 0 18px #ff4a8a}
 @keyframes incUp{0%{transform:translateX(-50%) translateY(0);opacity:1}70%{opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
