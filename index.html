@@ -101,7 +101,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr{display:flex;align-items:center;min-height:30px;flex-wrap:nowrap;flex:none}
 #tray .tr .ic{width:calc(var(--fw,34px)*.85);height:26px;object-fit:contain;margin-right:4px;flex:none;filter:drop-shadow(0 1px 1px #0003)}
 #tray .tr .fs:not(.g){cursor:pointer}
-#tray .tr .fs{transform:rotate(60deg);width:var(--fw,34px);height:auto;margin-left:calc(var(--fw,34px)*var(--ovr,-.53));flex:none;filter:drop-shadow(0 1px 1px #0004)}
+#tray .tr .fs{transform:scaleX(-1) rotate(60deg);width:var(--fw,34px);height:auto;margin-left:calc(var(--fw,34px)*var(--ovr,-.53));flex:none;filter:drop-shadow(0 1px 1px #0004)}
 #tray .tr .ic+.fs{margin-left:0}
 #tray .tr .fs.g{filter:drop-shadow(0 0 3px #fff3a0) drop-shadow(0 1px 1px #0004) saturate(1.25)}
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
@@ -115,6 +115,14 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 @keyframes lick{from{transform:scaleY(.78) skewX(-9deg)}to{transform:scaleY(1.15) skewX(9deg)}}
 .fire img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .cell{position:relative;aspect-ratio:320/268}
+.emb{position:absolute;inset:22px;z-index:0;pointer-events:none;background:url(assets/grill_coal.png) center/100% 100% no-repeat;filter:brightness(2.1) saturate(1.7);opacity:0;mix-blend-mode:screen;animation:embPulse 4s ease-in-out infinite}
+.emb.a{-webkit-mask-image:radial-gradient(ellipse 55% 45% at 28% 32%,#000 0,transparent 100%);mask-image:radial-gradient(ellipse 55% 45% at 28% 32%,#000 0,transparent 100%);animation-duration:3.7s}
+.emb.b{-webkit-mask-image:radial-gradient(ellipse 50% 45% at 72% 38%,#000 0,transparent 100%);mask-image:radial-gradient(ellipse 50% 45% at 72% 38%,#000 0,transparent 100%);animation-duration:5.3s;animation-delay:-1.8s}
+.emb.c{-webkit-mask-image:radial-gradient(ellipse 60% 40% at 50% 78%,#000 0,transparent 100%);mask-image:radial-gradient(ellipse 60% 40% at 50% 78%,#000 0,transparent 100%);animation-duration:4.6s;animation-delay:-3s}
+@keyframes embPulse{0%,100%{opacity:.05}50%{opacity:.62}}
+.ash{position:absolute;z-index:3;pointer-events:none;border-radius:50%;background:#d8d2ca;opacity:0;animation:ashFly var(--t,4s) ease-out forwards}
+.ash.sp{background:#ffb35a;box-shadow:0 0 4px #ff8a2a}
+@keyframes ashFly{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 .cell::before{content:'';position:absolute;left:-3%;right:-3%;top:-4%;bottom:-4%;border-radius:50%;background:radial-gradient(circle at 50% 52%,#e6f4ffee 0,#5fb4ffcc 14%,#ffb347cc 34%,#ff5a1a77 56%,#ff3b0000 74%);opacity:0;z-index:0;pointer-events:none}
 .cell.heat::before{animation:heatGlow .56s ease-out}
 @keyframes heatGlow{0%{opacity:0;transform:scale(.7)}35%,65%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
@@ -409,12 +417,18 @@ function newDay(){
 function buildGrill(){
   const n=G.molds.length,g=$('grill');
   layoutGrill();
-  g.innerHTML=G.molds.map((m,i)=>`<div class="cell"><div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
+  g.innerHTML='<i class="emb a"></i><i class="emb b"></i><i class="emb c"></i>'+G.molds.map((m,i)=>`<div class="cell"><div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
    <img class="fi" alt="" hidden><img class="dot" alt="" hidden><div class="bar"><b></b></div></div></div>`).join('');
   G.els=[...g.querySelectorAll('.mold')].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
   G.els.forEach(e=>e.el.addEventListener('pointerdown',()=>tapMold(+e.el.dataset.i)));
 }
 const FLAME=[];[1,2,3].forEach(n=>{const im=new Image();im.onload=()=>{FLAME[n-1]=im.src};im.src='assets/flame_'+n+'.png'});
+function ashPuff(){
+  const g=$('grill');if(!g||!G)return;const W=g.clientWidth,H=g.clientHeight,n=3+(Math.random()*4|0),x0=W*(.15+Math.random()*.7),y0=H*(.45+Math.random()*.4);
+  for(let k=0;k<n;k++){const a=document.createElement('i'),sp=Math.random()<.3,z=sp?2:2+Math.random()*2.5;
+    a.className='ash'+(sp?' sp':'');a.style.cssText=`left:${x0+(Math.random()-.5)*50}px;top:${y0+(Math.random()-.5)*30}px;width:${z}px;height:${z}px;--dx:${(Math.random()-.3)*60}px;--dy:${-60-Math.random()*90}px;--t:${3.2+Math.random()*2.6}s;animation-delay:${Math.random()*.6}s`;
+    g.appendChild(a);setTimeout(()=>a.remove(),7000)}
+}
 function flameAt(i){
   const el=G.els[i].el,g=$('grill');if(!el||!g)return;
   const w=el.offsetWidth,h=el.offsetHeight,f=document.createElement('div');f.className='fire';
@@ -597,6 +611,7 @@ function loop(now){
     drawMold(i);
   });
   G._sz=(G._sz||0)-dt;if(G._sz<=0){G._sz=.12;sizzle(G.molds.filter(m=>m.st==='c1'||m.st==='c2').length)}
+  G._ash=(G._ash==null?3:G._ash)-dt;if(G._ash<=0){G._ash=3+Math.random()*6;ashPuff()}
   G.spawn-=dt;
   const eld=DF.day-G.t;let rushing=false;
   if(G.ev){const E=G.ev;if(E.ri<E.rush.length&&eld>=E.rush[E.ri]){E.ri++;E.until=eld+15;hint('🔔 몰림 시간! 손님이 몰려와요',2800);sfx('arrive')}rushing=eld<E.until}
