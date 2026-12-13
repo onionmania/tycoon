@@ -204,17 +204,17 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
   <div class="card">
     <div class="hero"><img src="assets/logo.png" alt="골목 붕어빵" width="300"></div>
     <div class="seg" id="modeSeg">
-      <button data-m="day">10일 미션<small>10일 동안 목표 달성</small></button>
-      <button data-m="endless">끝없이 모드<small>놓치면 하트가 줄어요</small></button>
+      <button data-m="day">10일 도전<small>10일 동안 목표 달성</small></button>
+      <button data-m="endless">무한 도전<small>놓치면 하트가 줄어요</small></button>
     </div>
     <div class="seg" id="seg" hidden style="display:none">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
       <button data-d="normal">보통<small>기본</small></button>
     </div>
-    <p id="bestL" style="font-family:Jua;color:#a8731a"></p>
+    <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
     <button class="big sub" id="sfxBtn">🔊 효과음 듣기</button>
-    <button class="big sub" id="resetBtn" hidden>처음부터 다시</button>
+    <button class="big sub" id="resetBtn" style="visibility:hidden">처음부터 다시</button>
   </div>
 </div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
@@ -636,7 +636,7 @@ function ending(){
   const sc=ratio-rt*.03,rank=sc>=1.25?3:sc>=1.08?2:1,R=[null,['🥉','동메달','골목 장사꾼'],['🥈','은메달','동네 맛집 사장님'],['🥇','금메달','전설의 붕어빵 명인']][rank],T=S.tot;
   if((MAIN.bestRank||0)<rank)MAIN.bestRank=rank;
   sfx('dayWin');setTimeout(()=>sfx('gold'),500);
-  $('endCard').innerHTML=`<h2>10일 미션 완료!</h2>
+  $('endCard').innerHTML=`<h2>10일 도전 완료!</h2>
    <div class="medal">${R[0]}</div><div class="res" style="color:#c8322a">${R[1]}</div><p>${R[2]}</p>
    <div class="stats">
     <div><small>총 수입</small><b>${won(tot)}</b></div>
@@ -671,7 +671,7 @@ async function shareResult(d){
     const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d6392e');g.addColorStop(1,'#a92219');x.fillStyle=g;x.fillRect(0,0,W,H);
     x.fillStyle='#fff3d6';rr(36,36,W-72,H-72,36);x.fill();
     x.textAlign='center';x.textBaseline='alphabetic';
-    x.fillStyle='#8a6a3a';x.font='30px '+F;x.fillText('🐟 골목 붕어빵 · 끝없이 모드',W/2,110);
+    x.fillStyle='#8a6a3a';x.font='30px '+F;x.fillText('🐟 골목 붕어빵 · 무한 도전',W/2,110);
     x.fillStyle='#c8322a';x.font='72px '+F;x.fillText('게임 끝!',W/2,196);
     x.font='96px '+F;x.fillText(won(d.earned),W/2,310);
     x.fillStyle='#3a2410';x.font='32px '+F;x.fillText(d.rec?'🏆 새 최고 기록!':'🏆 최고 기록 '+won(d.best),W/2,370);
@@ -735,9 +735,9 @@ function showDiff(){
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d==='easy'));
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
-  $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'미션 시작';
-  $('resetBtn').hidden=e||!had;
-  $('bestL').textContent=e?'🏆 최고 기록 '+won(MAIN.best[MAIN.diff]||0):(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:'');
+  $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
+  $('resetBtn').style.visibility=(e||!had)?'hidden':'visible';
+  $('bestL').textContent=(e?'🏆 최고 기록 '+won(MAIN.best[MAIN.diff]||0):(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:''))||'\u00a0';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
