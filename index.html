@@ -114,7 +114,11 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .fire i{position:absolute;bottom:14%;width:17%;height:68%;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:linear-gradient(#fff6b0,#ffb42a 45%,#ff5a14 80%,#ff5a1400);transform-origin:50% 100%;animation:lick .17s infinite alternate ease-in-out}
 @keyframes lick{from{transform:scaleY(.78) skewX(-9deg)}to{transform:scaleY(1.15) skewX(9deg)}}
 .fire img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-.mold{z-index:1;position:relative;aspect-ratio:320/268;border-radius:12px;border:2px solid transparent;cursor:pointer}
+.cell{position:relative;aspect-ratio:320/268}
+.pit{position:absolute;left:50%;top:50%;width:94%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:0;pointer-events:none;filter:brightness(.8) saturate(.9)}
+.cell.heat .pit{animation:pitHeat .56s ease-out}
+@keyframes pitHeat{0%{filter:brightness(.8) saturate(.9)}35%,65%{filter:brightness(1.7) saturate(1.35) drop-shadow(0 0 9px #ff8a2acc) drop-shadow(0 0 14px #4aa8ff99)}100%{filter:brightness(.8) saturate(.9)}}
+.mold{z-index:1;position:relative;width:100%;height:100%;border-radius:12px;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
 .mold::before{content:"";position:absolute;inset:-2px;border-radius:12px;background:url(assets/mold_empty.png) center/100% 100% no-repeat}
 .mold.s2::before{transform:scaleX(-1)}
 .mold.s2 .fi{transform:scaleX(-1)}
@@ -404,9 +408,9 @@ function newDay(){
 function buildGrill(){
   const n=G.molds.length,g=$('grill');
   layoutGrill();
-  g.innerHTML=G.molds.map((m,i)=>`<div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
-   <img class="fi" alt="" hidden><img class="dot" alt="" hidden><div class="bar"><b></b></div></div>`).join('');
-  G.els=[...g.children].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
+  g.innerHTML=G.molds.map((m,i)=>`<div class="cell"><img class="pit" src="assets/tile_firepit.png" alt=""><div class="mold" data-i="${i}" style="--g:${barGrad()}"><div class="tag"></div><div class="steam"></div><div class="smoke"><img src="assets/icon_smoke.png" alt=""></div>
+   <img class="fi" alt="" hidden><img class="dot" alt="" hidden><div class="bar"><b></b></div></div></div>`).join('');
+  G.els=[...g.querySelectorAll('.mold')].map(el=>({el,fi:el.querySelector('.fi'),dot:el.querySelector('.dot'),tag:el.querySelector('.tag'),b:el.querySelector('.bar b'),src:''}));
   G.els.forEach(e=>e.el.addEventListener('pointerdown',()=>tapMold(+e.el.dataset.i)));
 }
 const FLAME=[];[1,2,3].forEach(n=>{const im=new Image();im.onload=()=>{FLAME[n-1]=im.src};im.src='assets/flame_'+n+'.png'});
@@ -422,6 +426,7 @@ function flameAt(i){
 function drawMold(i){
   const m=G.molds[i],e=G.els[i],el=e.el;
   const cook=m.st==='c1'||m.st==='c2';
+  el.parentNode.classList.toggle('heat',performance.now()-(m.flipAt||0)<560);
   el.className='mold'+(cook?' cook':'')+(m.st==='c2'&&performance.now()-(m.flipAt||0)>=275?' s2':'')+(m.st==='burnt'?' burnt':'')+(cook&&m.p>=OK?(m.p>=PF0&&m.p<=PF1?' perfect':' ready'):'')+(performance.now()-(m.flipAt||0)<560?' flipping':'');
   const src=m.st==='empty'?'':(m.st==='batter'||m.st==='filled')?'raw':m.st==='burnt'?'burnt':m.p<.4?'raw':m.p<OK?'under':m.p<PF0?'good':m.p<=PF1?'gold':'dark';
   const fsrc=(performance.now()-(m.flipAt||0)<275&&m.prevSrc!=null)?m.prevSrc:src;
@@ -446,7 +451,7 @@ function tapMold(i){
     else{hint('반죽을 한 번 더 부어 덮어요');bump(el)}
   }else if(m.st==='c1'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;sfx('flip');flameAt(i);
+    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.st='c2';m.p=0;sfx('flip');
     if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
