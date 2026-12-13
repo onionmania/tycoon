@@ -141,6 +141,11 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hint{position:absolute;left:0;right:0;top:-30px;text-align:center;pointer-events:none;z-index:3}
 #hint span{display:inline-block;background:#000b;color:#fff;font-size:14px;padding:4px 12px;border-radius:20px;opacity:0;transition:opacity .25s}
 #hint span.on{opacity:1}
+.float.inc{transform:translateX(-50%);animation:incUp 2.6s ease-out forwards;font-size:24px;color:#fff3a8;text-shadow:0 2px 0 #7a3b00,0 0 8px #ffb21e99}
+.float.cb{font-size:34px;line-height:1;color:#fff;transform:translateX(-50%);letter-spacing:-1px;-webkit-text-stroke:5px #c8321a;paint-order:stroke fill;text-shadow:0 4px 0 #7a1a0a,0 0 14px #ff9a2e;animation:cbPop 2.6s ease-out forwards}
+.float.cb.hot{font-size:40px;-webkit-text-stroke:5px #8a0f3c;color:#ffe45a;text-shadow:0 4px 0 #4a0720,0 0 18px #ff4a8a}
+@keyframes incUp{0%{transform:translateX(-50%) translateY(0);opacity:1}70%{opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
+@keyframes cbPop{0%{transform:translateX(-50%) scale(.3);opacity:0}12%{transform:translateX(-50%) scale(1.35) rotate(-4deg);opacity:1}24%{transform:translateX(-50%) scale(1) rotate(0)}75%{transform:translateX(-50%) translateY(-6px);opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
 .float{position:absolute;font-family:Jua;font-size:20px;color:#ffe05a;text-shadow:0 2px 0 #7a3b00;pointer-events:none;animation:fl 2.6s ease-out forwards;z-index:9;white-space:nowrap}
 @keyframes fl{0%{transform:translateY(0);opacity:1}70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 </style>
@@ -510,8 +515,8 @@ function serve(i){
   if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=Math.round(pay*(G.combo-1)*.03/10)*10;pay+=bonus;G.comboBonus+=bonus}
   else G.combo=0;
   G.earned+=pay;S.wallet+=pay;G.served++;sfx('coin');
-  float(G.cel[i],'+'+won(pay));
-  if(bonus){float(G.cel[i],'콤보 ×'+G.combo+' +'+won(bonus),-26);setTimeout(()=>sfx('combo',G.combo),150)}
+  float(G.cel[i].querySelector('.face'),'+'+won(pay),44,'inc');
+  if(allGold&&G.combo>=2){float(G.cel[i].querySelector('.face'),G.combo+'콤보!',2,'cb'+(G.combo>=10?' hot':''));setTimeout(()=>sfx('combo',G.combo),150)}
   if(broke)hint('황금이 아니라서 콤보 '+prevC+'가 끊겼어요');
   leave(i,3);renderTray();hud();
 }
@@ -526,7 +531,7 @@ function leave(i,st){
 let hT=0;
 function hint(t,ms=1400){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),ms)}
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfx('bonk')}
-function float(el,txt,dy=0){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),2600)}
+function float(el,txt,dy=0,cls=''){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float'+(cls?' '+cls:'');d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';if(cls)d.style.left=Math.max(70,Math.min(a.width/S-70,(r.left-a.left)/S+r.width/S/2))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),2600)}
 function pop(el,txt){float(el,txt)}
 
 function hud(){
