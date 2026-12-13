@@ -69,10 +69,10 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #stall{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--red);border-top:0;padding-top:14px;position:relative}
 #stall::before{content:"";position:absolute;left:-2px;right:-2px;top:-46px;height:62px;background:url(assets/awning.png) center/100% 100% no-repeat;filter:drop-shadow(0 4px 3px #0005);pointer-events:none;z-index:2}
 #tray{margin:10px 6px 6px;background:url(assets/tray.png) center/100% 100% no-repeat;padding:12px 26px 16px;display:flex;gap:8px;align-items:stretch;min-height:66px}
-#tray .lbl{flex:none;width:46px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-family:Jua;font-size:13px;color:#7a4b22;text-align:center}
+#tray .lbl{flex:none;width:44px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-family:Jua;font-size:16px;color:#7a4b22;text-align:center}
 #tray .lbl i{display:block;height:7px;border-radius:5px;background:#0002;overflow:hidden}
 #tray .lbl i b{display:block;height:100%;background:#d18a00;border-radius:5px}
-#tray .lbl.full i b{background:#c8322a}
+#tray .lbl.full{color:#c8322a}
 #tray .rows{flex:1;display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
 #tray .tr{display:flex;align-items:center;min-height:30px;flex-wrap:nowrap;flex:none}
 #tray .tr .ic{width:calc(var(--fw,34px)*.85);height:26px;object-fit:contain;margin-right:4px;flex:none;filter:drop-shadow(0 1px 1px #0003)}
@@ -415,7 +415,7 @@ function renderTray(){
     return `<div class="tr"><img class="ic" src="${IMG['fill_'+k]}" alt="${FILL[k].n}">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+Array.from({length:norm},(_,i)=>img(IMG.fish_good,i,norm,pn)).join('')+'</div>';
   }).join('');
   G.pop=null;
-  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">${n>=cap?'가득!':'진열대'}<i><b style="width:${Math.min(100,n/cap*100)}%"></b></i></div><div class="rows">${rows||'<span class="empty">구운 붕어빵이 여기 놓여요</span>'}</div>`;
+  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">${n}/${cap}</div><div class="rows">${rows||'<span class="empty">구운 붕어빵이 여기 놓여요</span>'}</div>`;
   const rw=tr.querySelector('.rows');let fw=34,ovr=.53;
   const ap=()=>{rw.style.setProperty('--fw',fw+'px');rw.style.setProperty('--ovr',-ovr)};ap();
   while(rw.scrollWidth>rw.clientWidth+1&&(ovr<.72||fw>14)){if(ovr<.72)ovr=Math.min(.72,ovr+.03);else fw--;ap()}
