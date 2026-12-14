@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>골목 붕어빵</title>
+<title>붕어빵 타이쿤</title>
 <meta name="claude:search" content="모바일 세로 화면용 붕어빵 가게 경영 게임. 일러스트 붕어빵과 무쇠 틀, 재료 그릇 그림을 쓴다. 틀에 반죽을 붓고 속을 넣고 알맞게 익었을 때 뒤집어 꺼낸 뒤 손님 주문대로 팔아 하루 목표 매출을 채운다. 번 돈으로 틀 추가, 화력, 난로, 새 메뉴를 산다. 타이쿤 장르, 요리 게임.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud .day .hf{color:#ff5a6a;text-shadow:0 0 8px #ff5a6a88}#hud .day .he{color:#ffffff55}
 #hud .tm{flex:1;display:flex;justify-content:center;cursor:pointer;position:relative}
 #hud .tm:not(.end){justify-content:flex-start;padding-left:2px}
-#tmTip{position:absolute;top:calc(100% + 4px);left:22px;transform:translateX(-50%);z-index:30;white-space:nowrap;font-family:Jua;font-size:14px;color:#fff;background:#1b2347;border:2px solid #ffffff59;border-radius:12px;padding:5px 11px;box-shadow:0 4px 10px #0006;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;line-height:1.35}
+#tmTip{position:absolute;top:50%;left:calc(100% + 8px);transform:translateY(-50%);z-index:30;white-space:nowrap;font-family:Jua;font-size:14px;color:#fff;background:#1b2347;border:2px solid #ffffff59;border-radius:12px;padding:5px 11px;box-shadow:0 4px 10px #0006;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;line-height:1.35}
 #tmTip.on{opacity:1}
 #tmBar{position:relative;display:block;width:40px;height:46px;margin:-2px 0 -3px;--p:100;--e:0;--a:0;--c:#ff8a1e}
 #tmBar .pie{position:absolute;left:11.5%;top:22.5%;width:77%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#fbe9c6 calc(var(--e)*1%),var(--c) 0)}
@@ -202,7 +202,8 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .big{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font-family:Jua;font-size:22px;box-shadow:0 5px 0 var(--red2);margin-top:12px}
 .big[hidden]{display:none}
 .big.sub{background:#7a6a5a;box-shadow:0 5px 0 #4f4338;font-size:18px}
-.hero img{width:300px;max-width:100%;height:auto;filter:drop-shadow(0 6px 4px #0004)}
+.hero{display:flex;justify-content:center}
+.hero img{display:block;width:300px;max-width:100%;height:auto;margin:0 auto;filter:drop-shadow(0 6px 4px #0004)}
 .shop{display:grid;gap:8px;margin:12px 0;text-align:left}
 .sp{position:absolute;left:50%;top:50%;width:70%;margin:-35% 0 0 -35%;pointer-events:none;z-index:4;animation:spk .8s ease-out forwards}
 @keyframes spk{0%{transform:scale(.3) rotate(-20deg);opacity:0}30%{opacity:1}100%{transform:scale(1.25) rotate(15deg);opacity:0}}
@@ -231,6 +232,11 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .seg button.on{background:var(--gold);box-shadow:0 1px 0 #a8731a;transform:translateY(3px)}
 #diffDesc{font-size:15px;min-height:46px;margin:4px 0 0}
 #rkSeg button{min-height:44px;font-size:18px}
+#mineList{list-style:none;margin:6px 0 10px;padding:0;max-height:30vh;overflow:auto;text-align:left}
+#mineList li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;margin-bottom:4px;font-family:Jua;font-size:16px;color:var(--ink)}
+#mineList li span{flex:1;color:#8a6a3a}
+#mineList li em{font-style:normal;color:#c8322a}
+#mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
 #rkList{list-style:none;margin:8px 0 10px;padding:0;max-height:48vh;overflow:auto;text-align:left}
 #rkList li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:17px;color:var(--ink)}
 #rkList li b{width:26px;text-align:center;color:#a8731a;font-weight:400}
@@ -246,7 +252,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 </style>
 <div class="ov" id="ovStart">
   <div class="card">
-    <div class="hero"><img src="assets/logo.png" alt="골목 붕어빵" width="300"></div>
+    <div class="hero"><img id="logoImg" src="assets/logo.png" alt="붕어빵 타이쿤" width="300"></div>
     <div class="seg" id="modeSeg">
       <button data-m="day">10일 도전<small>10일 동안 목표 달성</small></button>
       <button data-m="endless">무한 도전<small>놓치면 하트가 줄어요</small></button>
@@ -261,6 +267,10 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
   </div>
 </div>
+<div class="ov" id="ovMine" hidden style="z-index:35"><div class="card"><h2>🏆 내 최고 기록</h2>
+  <div class="stats" id="mineStats"></div>
+  <p id="mineHead" style="font-family:Jua;color:#a8731a;margin:4px 0">최근 기록</p>
+  <ol id="mineList"></ol><button class="big sub" id="mineClose">닫기</button></div></div>
 <div class="ov" id="ovRank" hidden style="z-index:35"><div class="card"><h2>🏆 순위</h2>
   <div class="seg" id="rkSeg"><button data-m="day">10일 도전</button><button data-m="endless">무한 도전</button></div>
   <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
@@ -560,10 +570,13 @@ $('tray').addEventListener('pointerdown',e=>{
   };
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);mv(e);
 });
+const tmFmt=n=>{n=Math.max(0,Math.ceil(n));return Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초'};
+function tmTipDraw(){const tp=$('tmTip');if(!G||G.endless||!tp.classList.contains('on'))return;tp.innerHTML='⏱ 남은 시간 <b style="color:#ffd36b;font-weight:400">'+tmFmt(G.t)+'</b><br>전체 '+tmFmt(DF.day)}
 $('tmBar').parentNode.addEventListener('pointerdown',()=>{
-  if(!G||G.endless||paused)return;const f=n=>{n=Math.max(0,Math.round(n));return Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초'};
-  const tp=$('tmTip');tp.innerHTML='⏱ 남은 시간 <b style="color:#ffd36b;font-weight:400">'+f(G.t)+'</b><br>전체 '+f(DF.day);tp.classList.add('on');clearTimeout(tp._h);tp._h=setTimeout(()=>tp.classList.remove('on'),3000);sfx('tap');
+  if(!G||G.endless||paused)return;
+  const tp=$('tmTip');tp.classList.add('on');tmTipDraw();clearTimeout(tp._h);tp._h=setTimeout(()=>tp.classList.remove('on'),3500);sfx('tap');
 });
+
 const BIN='<svg viewBox="0 0 30 34" width="26" height="30"><g class="lid"><rect x="3" y="6" width="24" height="4" rx="2" fill="#8a93a0" stroke="#4b5563" stroke-width="1.2"/><rect x="11" y="2.5" width="8" height="4" rx="1.6" fill="#8a93a0" stroke="#4b5563" stroke-width="1.2"/></g><path d="M5.5 11h19l-1.7 20a2.2 2.2 0 0 1-2.2 2h-11.2a2.2 2.2 0 0 1-2.2-2z" fill="#aab2be" stroke="#4b5563" stroke-width="1.3"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#6b7482" stroke-width="1.6" stroke-linecap="round"/></svg>';
 let BINOK=false;{const bi=new Image();bi.onload=()=>{BINOK=true;try{G&&renderTray()}catch(e){}};bi.src='assets/bin.png'}
 function renderTray(){
@@ -648,6 +661,7 @@ function float(el,txt,dy=0,cls=''){const r=el.getBoundingClientRect(),a=$('app')
 function pop(el,txt){float(el,txt)}
 
 function hud(){
+  tmTipDraw();
   $('earnL').textContent=won(G.earned);
   if(G.endless){const l=Math.max(0,G.lives);$('dayL').innerHTML=Array.from({length:DF.lives},(_,i)=>HEART(i<l)).join('');const t=Math.floor(G.el);$('eT').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('eL').textContent='Lv.'+S.day;$('goalL').style.display='none'}
   else{$('dayL').textContent=S.day+'일차';$('goalL').style.display='';$('goalL').textContent='목표 '+won(G.goal)}
@@ -735,7 +749,7 @@ function ending(){
    ${LBBOX}
    <button class="big" id="nextBtn">다시 도전</button>
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
-  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank});save();
+  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist});save();
   lbBind('day',tot,R[0]+' '+R[1]);
   lock($('endCard'),1400);
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
@@ -788,13 +802,13 @@ async function shareResult(d){
       const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d6392e');g.addColorStop(1,'#a92219');x.fillStyle=g;x.fillRect(0,0,W,H);
       x.fillStyle='#0004';x.beginPath();x.roundRect?x.roundRect(m,m+8,cv.width,cv.height,44):x.rect(m,m+8,cv.width,cv.height);x.fill();
       x.drawImage(cv,m,m);
-      x.textAlign='center';x.fillStyle='#ffe9c0';x.font='30px Jua,sans-serif';x.fillText('🐟 골목 붕어빵  ·  onionmania.github.io/tycoon',W/2,H-m-8);
+      x.textAlign='center';x.fillStyle='#ffe9c0';x.font='30px Jua,sans-serif';x.fillText('🐟 붕어빵 타이쿤  ·  onionmania.github.io/tycoon',W/2,H-m-8);
       blob=await new Promise(r=>c.toBlob(r,'image/png'));
     }catch(e){blob=null}
     if(!blob)return await shareResultOld(d);
     const f=new File([blob],'golmok-bungeo.png',{type:'image/png'});
-    const text='골목 붕어빵에서 '+won(d.earned)+' 벌었어요! 🐟';
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'골목 붕어빵',text})}catch(e){if(e&&e.name!=='AbortError')throw e}}
+    const text='붕어빵 타이쿤에서 '+won(d.earned)+' 벌었어요! 🐟';
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'붕어빵 타이쿤',text})}catch(e){if(e&&e.name!=='AbortError')throw e}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='golmok-bungeo.png';document.body.appendChild(a);a.click();a.remove();hint('이 기기는 바로 공유가 안 돼서 그림으로 저장했어요')}
   }catch(e){hint('공유하지 못했어요')}
   btn.disabled=false;
@@ -808,7 +822,7 @@ async function shareResultOld(d){
     const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d6392e');g.addColorStop(1,'#a92219');x.fillStyle=g;x.fillRect(0,0,W,H);
     x.fillStyle='#fff3d6';rr(36,36,W-72,H-72,36);x.fill();
     x.textAlign='center';x.textBaseline='alphabetic';
-    x.fillStyle='#8a6a3a';x.font='30px '+F;x.fillText('🐟 골목 붕어빵 · 무한 도전',W/2,110);
+    x.fillStyle='#8a6a3a';x.font='30px '+F;x.fillText('🐟 붕어빵 타이쿤 · 무한 도전',W/2,110);
     x.fillStyle='#c8322a';x.font='72px '+F;x.fillText('게임 끝!',W/2,196);
     x.font='96px '+F;x.fillText(won(d.earned),W/2,310);
     x.fillStyle='#3a2410';x.font='32px '+F;x.fillText(d.rec?'🏆 새 최고 기록!':'🏆 최고 기록 '+won(d.best),W/2,370);
@@ -817,8 +831,8 @@ async function shareResultOld(d){
       x.fillStyle='#8a6a3a';x.font='25px '+F;x.fillText(st[0],bx+bw/2,by+44);x.fillStyle='#3a2410';x.font='44px '+F;x.fillText(st[1],bx+bw/2,by+98)});
     x.fillStyle='#8a6a3a';x.font='26px '+F;x.fillText('onionmania.github.io/tycoon',W/2,H-72);
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'golmok-bungeo.png',{type:'image/png'});
-    const text='골목 붕어빵에서 '+won(d.earned)+' 벌었어요! 🐟';
-    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'골목 붕어빵',text})}catch(e){if(e&&e.name!=='AbortError')throw e}}
+    const text='붕어빵 타이쿤에서 '+won(d.earned)+' 벌었어요! 🐟';
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'붕어빵 타이쿤',text})}catch(e){if(e&&e.name!=='AbortError')throw e}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='golmok-bungeo.png';document.body.appendChild(a);a.click();a.remove();hint('이 기기는 바로 공유가 안 돼서 그림으로 저장했어요')}
   }catch(e){hint('공유하지 못했어요')}
   btn.disabled=false;
@@ -826,8 +840,10 @@ async function shareResultOld(d){
 function gameOver(){
   paused=true;sfx('dayLose');
   const k=MAIN.diff,best=MAIN.best[k]||0,rec=G.earned>best;
-  if(rec){MAIN.best[k]=G.earned;save()}
+  if(rec){MAIN.best[k]=G.earned}
   const t=Math.floor(G.el);
+  {const R=MAIN.rec=MAIN.rec||{n:0,time:0,combo:0,served:0,gold:0};R.n++;R.time=Math.max(R.time,t);R.combo=Math.max(R.combo,G.bestCombo);R.served=Math.max(R.served,G.served);R.gold=Math.max(R.gold,G.goldSold);
+   MAIN.hist=(MAIN.hist||[]);MAIN.hist.unshift({d:Date.now(),e:G.earned,t,s:G.served});MAIN.hist.length=Math.min(MAIN.hist.length,20);save()}
   $('endCard').innerHTML=`<h2>게임 끝!</h2>
    <div class="res" style="color:#c8322a">${won(G.earned)}</div>
    <p>${rec?'🏆 새 최고 기록!':'🏆 최고 기록 '+won(best)}</p>
@@ -876,14 +892,31 @@ function showDiff(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
   $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').style.visibility=(e||!had)?'hidden':'visible';
+  $('resetBtn').textContent=e?'🏆 내 최고 기록':'처음부터 다시';$('resetBtn').style.visibility=(e||had)?'visible':'hidden';
   $('bestL').textContent=(e?'🏆 최고 기록 '+won(MAIN.best[MAIN.diff]||0):(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:''))||'\u00a0';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
 showDiff();
 $('startBtn').onclick=()=>{$('ovStart').hidden=true;sfx('dayStart');begin()};
-$('resetBtn').onclick=()=>{MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank});save();showDiff()};
+$('resetBtn').onclick=()=>{
+  if(MAIN.mode==='endless'){sfx('tap');openMine();return}
+  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist});save();showDiff()};
+// 제목 그림을 눈에 보이는 중심 기준으로 정중앙에 맞춰요 (그림을 바꿔도 자동)
+(function(){const im=$('logoImg');if(!im)return;
+  const fix=()=>{try{const w=im.naturalWidth,h=im.naturalHeight;if(!w)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;
+    let lo=w,hi=-1;for(let y=0;y<h;y+=2)for(let i=0;i<w;i++){if(d[(y*w+i)*4+3]>200){if(i<lo)lo=i;if(i>hi)hi=i}}
+    if(hi<0)return;const off=(w/2-(lo+hi)/2)*(im.offsetWidth/w);im.style.transform='translateX('+off.toFixed(1)+'px)'}catch(e){}};
+  if(im.complete)fix();else im.addEventListener('load',fix);addEventListener('resize',fix)})();
+function openMine(){
+  const R=MAIN.rec||{n:0,time:0,combo:0,served:0,gold:0},b=MAIN.best[MAIN.diff]||0,mm=t=>Math.floor(t/60)+'분 '+t%60+'초';
+  $('mineStats').innerHTML=[['최고 매출',won(b)],['가장 오래 버틴 시간',R.time?mm(R.time):'-'],['최고 콤보',R.combo||'-'],['가장 많이 받은 손님',R.served?R.served+'명':'-'],['황금 붕어빵 최다 판매',R.gold?R.gold+'개':'-'],['도전 횟수',R.n+'번']].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+  const h=MAIN.hist||[],ol=$('mineList');ol.innerHTML='';
+  if(!h.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 한 판 해봐요!</li>'}
+  h.slice(0,10).forEach(x=>{const d=new Date(x.d),li=document.createElement('li'),sp=document.createElement('span'),em=document.createElement('em'),tm=document.createElement('small');sp.textContent=(d.getMonth()+1)+'/'+d.getDate()+'  '+mm(x.t);em.textContent=won(x.e);li.append(sp,em);ol.appendChild(li)});
+  $('ovMine').hidden=false;
+}
+$('mineClose').onclick=()=>{sfx('tap');$('ovMine').hidden=true};
 const showMute=()=>{$('mute').textContent=muted?'🔇 소리 꺼짐 (눌러서 켜기)':'🔊 소리 켜짐 (눌러서 끄기)'};
 $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('golmok-mute',muted?'1':'0')}catch(e){}if(master)master.gain.value=muted?0:.85;showMute();if(!muted)sfx('tap')};
 showMute();
