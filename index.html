@@ -33,7 +33,8 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;color:#fff}
 #hud .day,#combo,#pause{height:40px;border:0;border-radius:20px;background:#ffffff33;box-shadow:inset 0 0 0 2px #ffffff5c;color:#fff;font-family:Jua;display:flex;align-items:center;justify-content:center;flex:none}
 #hud .day{font-size:20px;padding:0 14px;min-width:40px;line-height:1}
-#hud .day.hearts{font-size:19px;padding:0 14px 2px}
+#hud .day.hearts{padding:0 14px;gap:3px}
+#hud .day svg.hs{width:22px;height:22px;display:block;flex:none;overflow:visible}
 #eStat{display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Jua;line-height:1.25;color:#fff;font-size:14px;white-space:nowrap;text-align:center}
 #eStat b{font-weight:400;color:#ffd36b;font-size:15px}
 #hud .tm.end #eStat{display:flex}#hud .tm.end #tmBar{display:none}
@@ -381,6 +382,7 @@ const SX={
   dayWin(){[523,659,784,1047].forEach((f,i)=>{tone({f,type:'triangle',dur:.4,vol:.12,at:i*.13});tone({f:f*2,dur:.3,vol:.03,at:i*.13})});[523,659,784,1047].forEach(f=>tone({f,type:'triangle',dur:.9,vol:.07,at:.55}))},
   dayLose(){[392,349,311,262].forEach((f,i)=>tone({f,type:'sawtooth',dur:.35,vol:.07,at:i*.18,lp:900}))}
 };
+const HEART=on=>'<svg class="hs" viewBox="0 0 24 24"><path d="M12 21.2 3.9 13.3C1.4 10.8 1.6 7 4.2 5.2c2.2-1.5 5-.9 6.6 1.1l1.2 1.5 1.2-1.5c1.6-2 4.4-2.6 6.6-1.1 2.600 1.800 2.800 5.600.3 8.100z" '+(on?'fill="#ff5a6a" style="filter:drop-shadow(0 0 4px #ff5a6a88)"':'fill="none" stroke="#ffffff66" stroke-width="2"')+'/></svg>';
 function sfx(name,...a){
   if(!actx())return;
   let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
@@ -630,7 +632,7 @@ function pop(el,txt){float(el,txt)}
 
 function hud(){
   $('earnL').textContent=won(G.earned);
-  if(G.endless){const l=Math.max(0,G.lives);$('dayL').innerHTML='<span class="hf">'+'♥'.repeat(l)+'</span><span class="he">'+'♡'.repeat(DF.lives-l)+'</span>';const t=Math.floor(G.el);$('eT').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('eL').textContent='Lv.'+S.day;$('goalL').style.display='none'}
+  if(G.endless){const l=Math.max(0,G.lives);$('dayL').innerHTML=Array.from({length:DF.lives},(_,i)=>HEART(i<l)).join('');const t=Math.floor(G.el);$('eT').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('eL').textContent='Lv.'+S.day;$('goalL').style.display='none'}
   else{$('dayL').textContent=S.day+'일차';$('goalL').style.display='';$('goalL').textContent='목표 '+won(G.goal)}
   $('dayL').classList.toggle('hearts',!!G.endless);$('tmBar').parentNode.classList.toggle('end',!!G.endless);
   const cb=$('combo'),cn=cb.querySelector('b');
