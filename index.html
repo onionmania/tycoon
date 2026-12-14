@@ -721,7 +721,7 @@ function endDay(){
    <div class="stats">
     <div><small>받은 손님 수</small><b>${G.served}명</b></div>
     <div><small>황금 붕어빵 판매</small><b>${G.goldSold}개</b></div>
-    <div><small>최고 콤보</small><b>${G.bestCombo}</b></div>
+    <div><small>최고 콤보</small><b>${G.bestCombo}콤보</b></div>
     <div><small>콤보 추가 수익</small><b>${won(G.comboBonus)}</b></div>
     <div><small>화난 손님</small><b>${G.angry}명</b></div>
     <div><small>탄 붕어빵</small><b>${G.burnt}개</b></div>
@@ -744,7 +744,7 @@ function ending(){
     <div><small>재도전 횟수</small><b>${rt}번</b></div>
     <div><small>받은 손님 수</small><b>${T.served}명</b></div>
     <div><small>황금 붕어빵 판매</small><b>${T.gold}개</b></div>
-    <div><small>최고 콤보</small><b>${T.combo}</b></div>
+    <div><small>최고 콤보</small><b>${T.combo}콤보</b></div>
    </div>
    ${LBBOX}
    <button class="big" id="nextBtn">다시 도전</button>
@@ -784,6 +784,7 @@ async function cardShot(){
   const card=$('endCard'),w=card.offsetWidth;
   const cl=card.cloneNode(true);cl.removeAttribute('id');
   cl.querySelectorAll('.lb,.lbm,button').forEach(n=>n.remove());
+  {const l=cl.lastElementChild;if(l)l.style.marginBottom='0'}
   cl.style.cssText+=';position:fixed;left:-9999px;top:0;width:'+w+'px;max-width:none;max-height:none;overflow:visible;pointer-events:none';
   document.body.appendChild(cl);
   try{
@@ -802,7 +803,13 @@ async function shareResult(d){
       const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d6392e');g.addColorStop(1,'#a92219');x.fillStyle=g;x.fillRect(0,0,W,H);
       x.fillStyle='#0004';x.beginPath();x.roundRect?x.roundRect(m,m+8,cv.width,cv.height,44):x.rect(m,m+8,cv.width,cv.height);x.fill();
       x.drawImage(cv,m,m);
-      x.textAlign='center';x.fillStyle='#ffe9c0';x.font='30px Jua,sans-serif';x.fillText('🐟 붕어빵 타이쿤  ·  onionmania.github.io/tycoon',W/2,H-m-8);
+      const FT='붕어빵 타이쿤  ·  onionmania.github.io/tycoon';
+      try{await document.fonts.load('30px Jua',FT)}catch(e){}
+      const fi=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src='assets/fish_good.png'});
+      x.textAlign='left';x.fillStyle='#ffe9c0';x.font='30px Jua,sans-serif';x.textBaseline='middle';
+      const fh=40,fw=fi?fh*fi.naturalWidth/fi.naturalHeight:0,tw=x.measureText(FT).width,gap=fi?12:0,sx=(W-(fw+gap+tw))/2,cy=H-m-14;
+      if(fi)x.drawImage(fi,sx,cy-fh/2,fw,fh);
+      x.fillText(FT,sx+fw+gap,cy);
       blob=await new Promise(r=>c.toBlob(r,'image/png'));
     }catch(e){blob=null}
     if(!blob)return await shareResultOld(d);
@@ -852,7 +859,7 @@ function gameOver(){
     <div><small>속도</small><b>Lv.${S.day}</b></div>
     <div><small>받은 손님 수</small><b>${G.served}명</b></div>
     <div><small>황금 붕어빵 판매</small><b>${G.goldSold}개</b></div>
-    <div><small>최고 콤보</small><b>${G.bestCombo}</b></div>
+    <div><small>최고 콤보</small><b>${G.bestCombo}콤보</b></div>
     <div><small>콤보 추가 수익</small><b>${won(G.comboBonus)}</b></div>
    </div>
    ${LBBOX}
