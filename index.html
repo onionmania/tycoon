@@ -430,7 +430,7 @@ const DIFF={
   easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 3분이에요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:180,goalMul:2},
   normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
-DIFF.easy.lives=3;DIFF.easy.unl=[['cream',8],['sweet',14],['pizza',20]];DIFF.easy.e='하트 7개로 시작해요. 천천히 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',4],['sweet',8],['pizza',12]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
+DIFF.easy.lives=3;DIFF.easy.unl=[['cream',4],['sweet',7],['pizza',10]];DIFF.easy.e='하트 3개로 시작해요. 20초마다 조금씩 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',2],['sweet',4],['pizza',6]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
 let DF=DIFF.easy;
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
 function applyDiff(){DF=DIFF.easy;MAXP=DF.max;PF1=DF.pf1}
@@ -605,12 +605,12 @@ function spawn(){
   const free=G.cust.map((c,i)=>c?-1:i).filter(i=>i>=0);if(!free.length)return;
   const i=free[Math.random()*free.length|0],M=ENDLESS?null:mis();
   const gold=!!M&&Math.random()<M.gr;
-  const maxItems=Math.min(gold?3:5,2+Math.floor(S.day/2)),items=1+Math.floor(Math.random()*maxItems);
+  const maxItems=Math.min(gold?3:5,ENDLESS?1+S.day:2+Math.floor(S.day/2)),items=1+Math.floor(Math.random()*maxItems);
   const pool=S.unlocked,order={};
   const wt=f=>M&&M.pricey?(f==='sweet'?1+.5*M.pricey:f==='pizza'?1+.8*M.pricey:1):1;
   const pick=()=>{const w=pool.map(wt),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}return pool[0]};
   for(let k=0;k<items;k++){const f=pick();order[f]=(order[f]||0)+1}
-  const max=(20+items*5)*UP.stove.lv[S.stove]*(ENDLESS?Math.max(.45,1-(S.day-1)*.05):Math.max(.5,1-(S.day-1)*.055))*(G.ev&&G.ev.cold?.8:1)*(gold?1.1:1)*DF.pat;
+  const max=(20+items*5)*UP.stove.lv[S.stove]*(ENDLESS?Math.max(.45,1-(S.day-1)*.1):Math.max(.5,1-(S.day-1)*.055))*(G.ev&&G.ev.cold?.8:1)*(gold?1.1:1)*DF.pat;
   const withImg=CH.filter(c=>c.ok),chs=withImg.length?withImg:CH;
   const inUse=new Set(G.cust.filter(Boolean).map(c=>c.ch)),fresh=chs.filter(c=>!inUse.has(c)),nl=fresh.filter(c=>c!==G.lastCh),pl=nl.length?nl:(fresh.length?fresh:chs),chPick=pl[Math.random()*pl.length|0];G.lastCh=chPick;
   G.cust[i]={ch:chPick,order,pat:max,max,leaving:false,stage:0,gold};
@@ -681,10 +681,10 @@ function loop(now){
   if(paused){if(sizz)sizzle(0);return}
   G.t-=dt;
   if(G.endless){
-    G.el+=dt;const nd=1+Math.floor(G.el/10);
+    G.el+=dt;const nd=1+Math.floor(G.el/20);
     if(nd!==S.day){S.day=nd;DF.unl.forEach(([k,d])=>{if(nd>=d&&!S.unlocked.includes(k)){S.unlocked.push(k);buildTools();renderTray();hint('새 메뉴! '+FILL[k].n+' 붕어빵')}})}
   }
-  const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*Math.max(.4,Math.pow(.98,S.day-1));
+  const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*Math.max(.4,Math.pow(G.endless?.96:.98,S.day-1));
   G.molds.forEach((m,i)=>{
     if(m.st==='c1'||m.st==='c2'){m.p+=dt/T;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;sfx('burnt')}
       if(m.p>=PF0&&!m.cy){m.cy=1;sfx('ding',i)}if(m.p<PF0*.9)m.cy=0;
@@ -696,7 +696,7 @@ function loop(now){
   G.spawn-=dt;
   const eld=DF.day-G.t;let rushing=false;
   if(G.ev){const E=G.ev;if(E.ri<E.rush.length&&eld>=E.rush[E.ri]){E.ri++;E.until=eld+15;hint('🔔 몰림 시간! 손님이 몰려와요',2800);sfx('arrive')}rushing=eld<E.until}
-  if(G.spawn<=0&&G.t>6){spawn();G.spawn=rushing?.9+Math.random()*.9:(Math.max(G.endless?1.3:1.6,5.5-S.day*(G.endless?.3:.35))+Math.random()*(G.endless?Math.max(.5,3-S.day*.1):3))*DF.spawn}
+  if(G.spawn<=0&&G.t>6){spawn();G.spawn=rushing?.9+Math.random()*.9:(Math.max(G.endless?1.3:1.6,(G.endless?5.8:5.5)-S.day*(G.endless?.6:.35))+Math.random()*(G.endless?Math.max(.5,3.1-S.day*.2):3))*DF.spawn}
   G.cust.forEach((c,i)=>{
     if(!c||c.leaving)return;
     c.pat-=dt;const r=c.pat/c.max;
