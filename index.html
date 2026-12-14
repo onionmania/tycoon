@@ -365,7 +365,7 @@ const SX={
     noise({dur:.05,vol:.2,type:'highpass',f:1800,at:.46,atk:.001});
     [[1,.09,.18],[2.76,.06,.12],[5.4,.04,.08]].forEach(([r,v,d])=>tone({f:760*r,type:'triangle',dur:d,vol:v,at:.55,atk:.001}));
     noise({dur:.03,vol:.1,type:'highpass',f:3500,at:.55,atk:.001});
-  },  ding(i=0){const f=[784,880,988,1175,1319][i%5];tone({f,dur:.35,vol:.06});tone({f:f*2,dur:.2,vol:.02})},
+  },  ding(){},
   warn(){tone({f:880,type:'square',dur:.06,vol:.04,lp:2500});tone({f:880,type:'square',dur:.06,vol:.04,at:.12,lp:2500})},
   burnt(){for(let i=0;i<9;i++)noise({dur:.03,vol:.14,type:'highpass',f:2500,at:rnd(0,.45)});tone({f:150,f2:70,type:'sawtooth',dur:.4,vol:.08,lp:600})},
   take(){tone({f:720,f2:520,type:'triangle',dur:.07,vol:.12});noise({dur:.05,vol:.06,type:'highpass',f:2000})},
@@ -383,7 +383,7 @@ const SX={
 function sfx(name,...a){
   if(!actx())return;
   let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
-  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='ding'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9][a[0]%5]/12);s.connect(master);s.start();return}
+  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='combo'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(Math.max(a[0]-1,0),7)]/12);s.connect(master);s.start();return}
   try{SX[name]&&SX[name](...a)}catch(e){}
 }
 function sizzle(n){
