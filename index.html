@@ -391,8 +391,8 @@ function sfx(name,...a){
 }
 function sizzle(n){
   if(!ac||!master)return;
-  if(!sizz){const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noiseBuf;src.loop=true;hp.type='highpass';hp.frequency.value=3200;lp.type='lowpass';lp.frequency.value=9000;g.gain.value=0;src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);src.start();sizz=g}
-  sizz.gain.setTargetAtTime(n?Math.min(.05,.014+n*.008)*(.75+Math.random()*.5):0,ac.currentTime,.08);
+  if(!sizz){const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();const ext=!!EXT.sizzle;src.buffer=ext?EXT.sizzle:noiseBuf;src.loop=true;if(ext){hp.type='allpass';lp.type='allpass'}else{hp.type='highpass';hp.frequency.value=3200;lp.type='lowpass';lp.frequency.value=9000}g.gain.value=0;src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);src.start();sizz=g;sizz._x=ext}
+  sizz.gain.setTargetAtTime(n?Math.min(.05,.014+n*.008)*(.75+Math.random()*.5)*(sizz._x?7:1):0,ac.currentTime,.08);
 }
 
 // ---- cook colour ----
