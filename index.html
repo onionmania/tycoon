@@ -382,8 +382,8 @@ const SX={
 };
 function sfx(name,...a){
   if(!actx())return;
-  const b=EXT[name];
-  if(b){const s=ac.createBufferSource();s.buffer=b;if(name==='ding'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9][a[0]%5]/12);s.connect(master);s.start();return}
+  let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
+  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='ding'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9][a[0]%5]/12);s.connect(master);s.start();return}
   try{SX[name]&&SX[name](...a)}catch(e){}
 }
 function sizzle(n){
