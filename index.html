@@ -248,6 +248,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
   </div>
 </div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
+<div class="ov" id="ovExit" hidden style="z-index:40"><div class="card"><h2>게임을 끝낼까요?</h2><p id="exitMsg" style="margin:6px 0 0;color:#7a4b22;font-size:15px"></p><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
 <div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="mute"></button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
 
 <svg width="0" height="0" style="position:absolute">
@@ -816,6 +817,31 @@ showMute();
 $('pause').onclick=()=>{if(!G||$('ovEnd').hidden===false)return;paused=true;$('ovPause').hidden=false};
 $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false;last=performance.now()};
 $('quitBtn').onclick=()=>{$('ovPause').hidden=true;toStart()};
+// ---- 뒤로가기: 바로 끝나지 않고 한 번 물어봐요 ----
+{
+  let exiting=false,exitWas=false;
+  const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
+  try{history.replaceState({g:0},'');push()}catch(e){}
+  const openExit=()=>{
+    exitWas=!!(G&&!paused&&$('ovEnd').hidden&&$('ovPause').hidden);
+    if(exitWas)paused=true;
+    $('exitMsg').textContent=exitWas?'나가면 오늘 하루는 처음부터 다시 해요.':'';$('ovExit').hidden=false;
+  };
+  const closeExit=()=>{$('ovExit').hidden=true;if(exitWas){paused=false;last=performance.now()}exitWas=false};
+  addEventListener('popstate',()=>{
+    if(exiting)return;
+    if($('ovExit').hidden)openExit();else closeExit();
+    push();
+  });
+  $('exitStay').onclick=closeExit;
+  $('exitGo').onclick=()=>{
+    exiting=true;
+    try{history.go(-1)}catch(e){}
+    setTimeout(()=>{try{history.go(-1)}catch(e){}},150);
+    setTimeout(()=>{try{window.close()}catch(e){}},450);
+    setTimeout(()=>{$('exitMsg').textContent='한 번 더 뒤로가기를 누르면 나가요.'},800);
+  };
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused&&$('ovEnd').hidden){paused=true;$('ovPause').hidden=false}});
 
 // ---- 화면 크기에 맞춰 키우기 (태블릿 세로 등) ----
