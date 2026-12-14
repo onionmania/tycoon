@@ -263,7 +263,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     </div>
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
-    <button class="big sub" id="resetBtn" style="visibility:hidden">처음부터 다시</button>
+    <button class="big sub" id="resetBtn" style="display:none">처음부터 다시</button>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
   </div>
 </div>
@@ -899,8 +899,8 @@ function showDiff(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
   $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').textContent=e?'🏆 내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'처음부터 다시';$('resetBtn').style.visibility=(e||had)?'visible':'hidden';
-  $('bestL').style.display=e?'none':'';$('bestL').textContent=(e?'':(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:''))||'\u00a0';
+  $('resetBtn').textContent=e?'내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'처음부터 다시';$('resetBtn').style.display=(e||had)?'':'none';
+  const bt=e?'':(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:'');$('bestL').textContent=bt;$('bestL').style.display=bt?'':'none';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
 $('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
@@ -909,11 +909,11 @@ $('startBtn').onclick=()=>{$('ovStart').hidden=true;sfx('dayStart');begin()};
 $('resetBtn').onclick=()=>{
   if(MAIN.mode==='endless'){sfx('tap');openMine();return}
   MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist});save();showDiff()};
-// 제목 그림을 눈에 보이는 중심 기준으로 정중앙에 맞춰요 (그림을 바꿔도 자동)
+// 제목 그림을 글자(크림색) 중심 기준으로 정중앙에 맞춰요 — 붕어빵·장식이 한쪽에 있어도 글자가 가운데 (그림을 바꿔도 자동)
 (function(){const im=$('logoImg');if(!im)return;
   const fix=()=>{try{const w=im.naturalWidth,h=im.naturalHeight;if(!w)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;
-    let lo=w,hi=-1;for(let y=0;y<h;y+=2)for(let i=0;i<w;i++){if(d[(y*w+i)*4+3]>200){if(i<lo)lo=i;if(i>hi)hi=i}}
-    if(hi<0)return;const off=(w/2-(lo+hi)/2)*(im.offsetWidth/w);im.style.transform='translateX('+off.toFixed(1)+'px)'}catch(e){}};
+    let lo=w,hi=-1,sx=0,n=0;for(let y=0;y<h;y+=2)for(let i=0;i<w;i++){const k=(y*w+i)*4;if(d[k+3]>200&&d[k]>235&&d[k+2]>185){if(i<lo)lo=i;if(i>hi)hi=i;sx+=i;n++}}
+    if(hi<0||n<50)return;const cen=((lo+hi)/2+sx/n)/2;const off=(w/2-cen)*(im.offsetWidth/w);im.style.transform='translateX('+off.toFixed(1)+'px)'}catch(e){}};
   if(im.complete)fix();else im.addEventListener('load',fix);addEventListener('resize',fix)})();
 function openMine(){
   const R=MAIN.rec||{n:0,time:0,combo:0,served:0,gold:0},b=MAIN.best[MAIN.diff]||0,mm=t=>Math.floor(t/60)+'분 '+t%60+'초';
