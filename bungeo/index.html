@@ -245,10 +245,11 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #mineList li em{font-style:normal;color:#c8322a}
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
 #rkList{list-style:none;margin:8px 0 10px;padding:0;max-height:48vh;overflow:auto;text-align:left}
-#rkList li{display:grid;grid-template-columns:24px minmax(0,1fr) 32px 32px 68px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:15px;color:var(--ink)}
+#rkList li{display:grid;grid-template-columns:22px minmax(0,1fr) 34px 50px 58px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:15px;color:var(--ink)}
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
+#rkList li i.dt{font-size:11px;line-height:1.15}
 #rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
 #rkList li.hd{background:none;padding-top:0;padding-bottom:2px;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
@@ -993,15 +994,15 @@ async function drawRank(){
     if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
     const me=rkMe&&rkMe.name||lbMe();let hit=false;
     ol.innerHTML='';
-    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>날짜</i><i>시간</i><em>금액(원)</em>';ol.appendChild(h)}
+    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'생존':'등급')+'</i><em>금액</em>';ol.appendChild(h)}
     a.forEach((x,i)=>{
       const li=document.createElement('li');
       const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine){hit=true;li.className='me'}
       const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);
       const sp=document.createElement('span');sp.textContent=x.name;
       const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
-      const dt=document.createElement('i');dt.textContent=d?p2(d.getMonth()+1)+'/'+p2(d.getDate()):'-';
-      const tm=document.createElement('i');tm.textContent=d?p2(d.getHours())+':'+p2(d.getMinutes()):'-';
+      const dt=document.createElement('i');dt.className='dt';dt.innerHTML=d?p2(d.getMonth()+1)+'/'+p2(d.getDate())+'<br>'+p2(d.getHours())+':'+p2(d.getMinutes()):'-';
+      const tm=document.createElement('i');tm.textContent=mode==='endless'?(x.sub||'-'):((x.sub||'').split(' ')[0]||'-');
       const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
       li.append(b,sp,dt,tm,em);ol.appendChild(li);
     });
