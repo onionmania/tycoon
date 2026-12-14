@@ -387,7 +387,7 @@ const SX={
 function sfx(name,...a){
   if(!actx())return;
   const b=EXT[name];
-  if(b){const s=ac.createBufferSource();s.buffer=b;s.connect(master);s.start();return}
+  if(b){const s=ac.createBufferSource();s.buffer=b;if(name==='ding'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9][a[0]%5]/12);s.connect(master);s.start();return}
   try{SX[name]&&SX[name](...a)}catch(e){}
 }
 function sizzle(n){
