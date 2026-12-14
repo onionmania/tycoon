@@ -429,16 +429,16 @@ function applyDiff(){DF=DIFF.easy;MAXP=DF.max;PF1=DF.pf1}
 let G=null,tool='batter',raf=0,last=0,paused=true;
 // 10일 미션 설계표 (제작 노트의 '10일 미션' 항목과 같은 내용)
 const MIS=[
- {molds:4,menus:['red'],goal:6000,rush:[],cold:0,gr:0,pricey:0,note:'첫 장사! 틀은 2×2예요'},
- {molds:4,menus:['red'],goal:9000,rush:[],cold:0,gr:0,pricey:0,note:'조금 익숙해졌죠? 손님이 조금 늘어요'},
- {molds:6,menus:['red'],goal:13000,rush:[.45],cold:0,gr:0,pricey:0,note:'틀이 6개(2×3)로 늘었어요 · 🔔 점심 몰림이 와요'},
- {molds:6,menus:['red','cream'],goal:18000,rush:[],cold:0,gr:0,pricey:0,note:'슈크림 등장 · 노랑 구간이 조금 좁아져요'},
- {molds:9,menus:['red','cream'],goal:24000,rush:[],cold:0,gr:.1,pricey:0,note:'틀 3×3! ✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
- {molds:9,menus:['red','cream','sweet'],goal:31000,rush:[.5],cold:1,gr:.12,pricey:0,note:'고구마 등장 · 🥶 추운 날 + 🔔 몰림'},
- {molds:9,menus:['red','cream','sweet'],goal:39000,rush:[],cold:0,gr:.3,pricey:0,note:'✨ 단골의 날! 황금 단골이 자주 와요'},
+ {molds:4,menus:['red'],goal:15000,rush:[],cold:0,gr:0,pricey:0,note:'첫 장사! 틀은 2×2예요'},
+ {molds:4,menus:['red'],goal:22000,rush:[],cold:0,gr:0,pricey:0,note:'조금 익숙해졌죠? 손님이 조금 늘어요'},
+ {molds:6,menus:['red'],goal:28000,rush:[.45],cold:0,gr:0,pricey:0,note:'틀이 6개(2×3)로 늘었어요 · 🔔 점심 몰림이 와요'},
+ {molds:6,menus:['red','cream'],goal:30000,rush:[],cold:0,gr:0,pricey:0,note:'슈크림 등장 · 노랑 구간이 조금 좁아져요'},
+ {molds:9,menus:['red','cream'],goal:34000,rush:[],cold:0,gr:.1,pricey:0,note:'틀 3×3! ✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
+ {molds:9,menus:['red','cream','sweet'],goal:38000,rush:[.5],cold:1,gr:.12,pricey:0,note:'고구마 등장 · 🥶 추운 날 + 🔔 몰림'},
+ {molds:9,menus:['red','cream','sweet'],goal:44000,rush:[],cold:0,gr:.3,pricey:0,note:'✨ 단골의 날! 황금 단골이 자주 와요'},
  {molds:9,menus:['red','cream','sweet','pizza'],goal:48000,rush:[.3,.68],cold:0,gr:.12,pricey:1,note:'피자 등장 · 🎉 대목! 비싼 메뉴 주문이 늘고 몰림이 두 번 와요'},
- {molds:9,menus:['red','cream','sweet','pizza'],goal:58000,rush:[.5],cold:1,gr:.12,pricey:2,note:'🥶 한파 + 🔔 몰림이 함께 와요'},
- {molds:9,menus:['red','cream','sweet','pizza'],goal:70000,rush:[.2,.5,.8],cold:0,gr:.2,pricey:3,note:'🔥 마지막 대목! 몰림이 세 번 와요'}
+ {molds:9,menus:['red','cream','sweet','pizza'],goal:46000,rush:[.5],cold:1,gr:.12,pricey:2,note:'🥶 한파 + 🔔 몰림이 함께 와요'},
+ {molds:9,menus:['red','cream','sweet','pizza'],goal:66000,rush:[.2,.5,.8],cold:0,gr:.2,pricey:3,note:'🔥 마지막 대목! 몰림이 세 번 와요'}
 ];
 const mis=()=>MIS[Math.min(S.day,10)-1];
 
