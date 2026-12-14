@@ -41,8 +41,14 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #hud .day .hf{color:#ff5a6a;text-shadow:0 0 8px #ff5a6a88}#hud .day .he{color:#ffffff55}
 #hud .tm{flex:1;display:flex;justify-content:center;cursor:pointer;position:relative}
 #hud .tm:not(.end){justify-content:flex-start;padding-left:2px}
-#tmTip{position:absolute;top:50%;left:calc(100% + 8px);transform:translateY(-50%);z-index:30;white-space:nowrap;font-family:Jua;font-size:14px;color:#fff;background:#1b2347;border:2px solid #ffffff59;border-radius:12px;padding:5px 11px;box-shadow:0 4px 10px #0006;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;line-height:1.35}
-#tmTip.on{opacity:1}
+#tmTip{position:absolute;top:50%;left:0;width:0;height:46px;transform:translateY(-50%) scale(.96);transform-origin:left center;z-index:30;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 8px 4px 14px;font-family:Jua;color:#fff;background:linear-gradient(180deg,#2c3a7a,#1b2347);border:2px solid #ffd36b99;border-radius:16px;box-shadow:0 5px 14px #0007,inset 0 0 0 1px #ffffff22;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;overflow:hidden}
+#tmTip.on{opacity:1;transform:translateY(-50%) scale(1)}
+#tmTip:before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:6px;background:linear-gradient(#ffb43a,#ff7a1e)}
+#tmTip .tl1{flex:none;font-size:12px;line-height:1.1;color:#ffffffb3;white-space:nowrap;text-align:center}
+#tmTip .tl1 b{display:block;font-weight:400;font-size:19px;line-height:1.15;color:#ffd36b;text-shadow:0 1px 0 #0006}
+#tmTip .tl2{position:absolute;left:12px;right:8px;bottom:4px;height:5px;border-radius:3px;background:#ffffff26;overflow:hidden}
+#tmTip .tl2 u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#ffb43a,#ff7a1e);transition:width .25s linear}
+#tmTip.low .tl1 b{color:#ff8a7a}#tmTip.low .tl2 u{background:linear-gradient(90deg,#ff6a5a,#ff3b30)}
 #tmBar{position:relative;display:block;width:40px;height:46px;margin:-2px 0 -3px;--p:100;--e:0;--a:0;--c:#ff8a1e}
 #tmBar .pie{position:absolute;left:11.5%;top:22.5%;width:77%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#fbe9c6 calc(var(--e)*1%),var(--c) 0)}
 #tmBar .fr{position:absolute;inset:0;width:100%;height:100%}
@@ -584,7 +590,12 @@ $('tray').addEventListener('pointerdown',e=>{
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);mv(e);
 });
 const tmFmt=n=>{n=Math.max(0,Math.ceil(n));return Math.floor(n/60)+'분 '+String(n%60).padStart(2,'0')+'초'};
-function tmTipDraw(){const tp=$('tmTip');if(!G||G.endless||!tp.classList.contains('on'))return;tp.innerHTML='⏱ 남은 시간 <b style="color:#ffd36b;font-weight:400">'+tmFmt(G.t)+'</b><br>전체 '+tmFmt(DF.day)}
+function tmTipDraw(){const tp=$('tmTip');if(!G||G.endless||!tp.classList.contains('on'))return;
+  // 시계 바로 옆에서부터 번 돈 구역(목표 금액)까지 덮어요
+  const tm=tp.parentNode,r0=$('tmBar').getBoundingClientRect(),r1=tm.getBoundingClientRect(),m=document.querySelector('#hud .money').getBoundingClientRect();
+  const L=r0.right-r1.left+6,W=Math.max(92,m.right-r0.right-4);tp.style.left=L+'px';tp.style.width=W+'px';
+  const ratio=Math.max(0,Math.min(1,G.t/DF.day));tp.classList.toggle('low',ratio<.2);
+  tp.innerHTML='<div class="tl1">남은 시간<b>'+tmFmt(G.t)+'</b></div><div class="tl2"><u style="width:'+(ratio*100).toFixed(1)+'%"></u></div>'}
 $('tmBar').parentNode.addEventListener('pointerdown',()=>{
   if(!G||G.endless||paused)return;
   const tp=$('tmTip');tp.classList.add('on');tmTipDraw();clearTimeout(tp._h);tp._h=setTimeout(()=>tp.classList.remove('on'),3500);sfx('tap');
