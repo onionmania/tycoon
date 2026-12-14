@@ -111,6 +111,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #bin{position:absolute;right:4px;top:calc(50% - 12px);width:28px;height:32px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 1px 1px #0005);transition:transform .12s;touch-action:none}
 #bin .lid{transform-origin:4px 8px;transition:transform .12s}
+#bin img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #bin.hot{transform:scale(1.28)}#bin.hot .lid{transform:rotate(-24deg)}
 #bin.shake{animation:binShake .3s}
 @keyframes binShake{30%{transform:rotate(-10deg)}70%{transform:rotate(8deg)}}
@@ -401,7 +402,7 @@ const STOPS=[[0,'#f7ebc6'],[.8,'#ecc074'],[1.05,'#e09a45'],[1.35,'#c9772c'],[1.7
 const cookCol=p=>{for(let i=1;i<STOPS.length;i++)if(p<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];return mix(ca,cb,(p-a)/(b-a))}return'#2a1a12'};
 const OK=.8,PF0=1.0;let MAXP=1.7,PF1=1.35;
 const DIFF={
-  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 200초로 길어요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:200,goalMul:2},
+  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 3분이에요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:180,goalMul:2},
   normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
 DIFF.easy.lives=3;DIFF.easy.unl=[['cream',8],['sweet',14],['pizza',20]];DIFF.easy.e='하트 7개로 시작해요. 천천히 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',4],['sweet',8],['pizza',12]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
@@ -470,25 +471,30 @@ function drawMold(i){
   const src=m.st==='empty'?'':(m.st==='batter'||m.st==='filled')?'raw':m.st==='burnt'?'burnt':m.p<.4?'raw':m.p<OK?'under':m.p<PF0?'good':m.p<=PF1?'gold':'dark';
   const fsrc=(performance.now()-(m.flipAt||0)<275&&m.prevSrc!=null)?m.prevSrc:src;
   if(fsrc!==e.src){e.src=fsrc;e.fi.hidden=!fsrc;if(fsrc)e.fi.src=IMG['fish_'+fsrc]}
-  const showDot=m.st==='filled'||(m.st==='c1'&&m.p<.35);
+  const showDot=m.st==='filled'||(m.st==='c1'&&m.f&&m.p-(m.fp||0)<.35);
   e.dot.hidden=!showDot;
-  if(showDot){const ds=DOLLOP[m.f];if(e.dot.dataset.s!==ds){e.dot.dataset.s=ds;e.dot.src=ds}e.dot.style.opacity=m.st==='filled'?1:1-m.p/.35}
+  if(showDot){const ds=DOLLOP[m.f];if(e.dot.dataset.s!==ds){e.dot.dataset.s=ds;e.dot.src=ds}e.dot.style.opacity=m.st==='filled'?1:1-(m.p-(m.fp||0))/.35}
   e.b.style.left=Math.min(100,m.p/MAXP*100)+'%';
-  e.tag.textContent=m.st==='batter'?'속을 넣어요':m.st==='filled'?'반죽으로 덮어요':m.st==='burnt'?'탔어요! 톡 버리기':cook&&m.p>=OK?(m.st==='c1'?'뒤집기!':'꺼내기!'):cook?FILL[m.f].n:'';
+  e.tag.textContent=(m.st==='c1'&&!m.f)?(m.p>=OK?'속이 없어요!':'속을 넣어요'):m.st==='batter'?'속을 넣어요':m.st==='filled'?'반죽으로 덮어요':m.st==='burnt'?'탔어요! 꺼내서 버려요':cook&&m.p>=OK?(m.st==='c1'?'뒤집기!':'꺼내기!'):cook?(m.f?FILL[m.f].n:''):'';
 }
 function tapMold(i){
   if(paused)return;
   const m=G.molds[i],el=G.els[i].el;
   if(m.st==='empty'){
-    if(tool==='batter'){m.st='batter';sfx('pour')}
+    if(tool==='batter'){if(DF.twice)m.st='batter';else{m.st='c1';m.p=0;m.f=null;m.fp=0;m.cy=0;m.cw=0}sfx('pour')}
     else{hint('먼저 반죽을 골라 부어요');bump(el)}
   }else if(m.st==='batter'){
-    if(tool!=='batter'){m.f=tool;sfx('plop');if(DF.twice)m.st='filled';else{m.st='c1';m.p=0}}
+    if(tool!=='batter'){m.f=tool;m.fp=0;sfx('plop');if(DF.twice)m.st='filled';else{m.st='c1';m.p=0}}
     else{hint('속재료(팥 등)를 골라 넣어요');bump(el)}
   }else if(m.st==='filled'){
     if(tool==='batter'){m.st='c1';m.p=0;sfx('pour2')}
     else{hint('반죽을 한 번 더 부어 덮어요');bump(el)}
   }else if(m.st==='c1'){
+    if(!m.f){
+      if(tool!=='batter'){m.f=tool;m.fp=m.p;sfx('plop')}
+      else{hint('속재료(팥 등)를 골라 넣어요');bump(el)}
+      drawMold(i);return;
+    }
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
     m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.dirFrom=m.dir|0;m.dir=1-(m.dir|0);m.st='c2';m.p=0;sfx('flip');
     if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
@@ -497,9 +503,11 @@ function tapMold(i){
     if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 손님께 팔아요');bump(el);return}
     const gold=m.q1&&m.p>=PF0&&m.p<=PF1;
     G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false});sfx(gold?'gold':'take');renderTray();
+    Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
   }else if(m.st==='burnt'){
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false});sfx('trash');
+    if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 쓰레기통에 버리거나 팔아요');bump(el);return}
+    G.tray.push({f:'burnt',g:false});G.pop={f:'burnt',g:false};
+    Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('take');renderTray();
   }
   drawMold(i);
 }
@@ -542,16 +550,17 @@ $('tmBar').parentNode.addEventListener('pointerdown',()=>{
   const tp=$('tmTip');tp.innerHTML='⏱ 남은 시간 <b style="color:#ffd36b;font-weight:400">'+f(G.t)+'</b><br>전체 '+f(DF.day);tp.classList.add('on');clearTimeout(tp._h);tp._h=setTimeout(()=>tp.classList.remove('on'),3000);sfx('tap');
 });
 const BIN='<svg viewBox="0 0 30 34" width="26" height="30"><g class="lid"><rect x="3" y="6" width="24" height="4" rx="2" fill="#8a93a0" stroke="#4b5563" stroke-width="1.2"/><rect x="11" y="2.5" width="8" height="4" rx="1.6" fill="#8a93a0" stroke="#4b5563" stroke-width="1.2"/></g><path d="M5.5 11h19l-1.7 20a2.2 2.2 0 0 1-2.2 2h-11.2a2.2 2.2 0 0 1-2.2-2z" fill="#aab2be" stroke="#4b5563" stroke-width="1.3"/><path d="M11 15v14M15 15v14M19 15v14" stroke="#6b7482" stroke-width="1.6" stroke-linecap="round"/></svg>';
+let BINOK=false;{const bi=new Image();bi.onload=()=>{BINOK=true;try{G&&renderTray()}catch(e){}};bi.src='assets/bin.png'}
 function renderTray(){
   const cap=UP.tray.lv[S.tray],n=G.tray.length,tr=$('tray');
-    const rows=KEYS.filter(k=>G.tray.some(x=>x.f===k)).map(k=>{
+    const rows=KEYS.concat(['burnt']).filter(k=>G.tray.some(x=>x.f===k)).map(k=>{
     const gl=G.tray.filter(x=>x.f===k&&x.g),nl=G.tray.filter(x=>x.f===k&&!x.g),gold=gl.length,norm=nl.length;
     const pg=G.pop&&G.pop.f===k&&G.pop.g,pn=G.pop&&G.pop.f===k&&!G.pop.g;
     const img=(src,i,t,pp,gd)=>`<img class="fs${gd?' g':''}${pp&&i===t-1?' pop':''}" data-k="${k}" src="${src}" alt="">`;
-    return `<div class="tr"><img class="ic" src="${IMG['fill_'+k]}" alt="${FILL[k].n}">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+Array.from({length:norm},(_,i)=>img(IMG.fish_good,i,norm,pn)).join('')+'</div>';
+    return `<div class="tr${k==='burnt'?' bt':''}"><img class="ic" src="${k==='burnt'?'assets/icon_smoke.png':IMG['fill_'+k]}" alt="">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+Array.from({length:norm},(_,i)=>img(k==='burnt'?IMG.fish_burnt:IMG.fish_good,i,norm,pn)).join('')+'</div>';
   }).join('');
   G.pop=null;
-  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">${n}/${cap}</div><div class="rows">${rows}</div><div id="bin" aria-label="쓰레기통">${BIN}</div>`;
+  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">${n}/${cap}</div><div class="rows">${rows}</div><div id="bin" aria-label="쓰레기통">${BINOK?'<img src="assets/bin.png" alt="">':BIN}</div>`;
   const rw=tr.querySelector('.rows');let fw=34,ovr=.6;
   const ap=()=>{rw.style.setProperty('--fw',fw+'px');rw.style.setProperty('--ovr',-ovr)};ap();
   while(rw.scrollWidth>rw.clientWidth+1&&(ovr<.8||fw>14)){if(ovr<.8)ovr=Math.min(.8,ovr+.03);else fw--;ap()}
