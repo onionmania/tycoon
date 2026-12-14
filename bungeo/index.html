@@ -238,12 +238,15 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #mineList li em{font-style:normal;color:#c8322a}
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
 #rkList{list-style:none;margin:8px 0 10px;padding:0;max-height:48vh;overflow:auto;text-align:left}
-#rkList li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:17px;color:var(--ink)}
-#rkList li b{width:26px;text-align:center;color:#a8731a;font-weight:400}
-#rkList li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#rkList li em{font-style:normal;color:#c8322a}
+#rkList li{display:grid;grid-template-columns:24px minmax(0,1fr) 32px 32px 68px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:15px;color:var(--ink)}
+#rkList li b{text-align:center;color:#a8731a;font-weight:400}
+#rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
+#rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
+#rkList li.hd{background:none;padding-top:0;padding-bottom:2px;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0}
+#rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
 #rkList li.me{background:#fff2b8;box-shadow:0 0 0 2px #f2b52b}
-#rkList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
+#rkList li.msg{display:flex;justify-content:center;color:#7a4b22;background:#ffffffaa}
 .lb{display:flex;gap:6px;margin:10px 0 4px}
 .lb input{flex:1;min-width:0;height:44px;border:2px solid #cdb58a;border-radius:12px;padding:0 10px;font-family:Jua;font-size:17px;color:var(--ink);background:#fff}
 .lb button{flex:none;height:44px;border:0;border-radius:12px;background:var(--gold);box-shadow:0 3px 0 #a8731a;font-family:Jua;font-size:16px;color:var(--ink);padding:0 12px}
@@ -942,10 +945,10 @@ $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false;last=performan
 $('quitBtn').onclick=()=>{$('ovPause').hidden=true;toStart()};
 // ---- 순위 게시판 (Firebase Firestore, REST) ----
 const LB={pid:'tycoon-85007',key:'AIzaSyBI1lOBfZCWs6k231fnFH7CqGNGbpei7fM',col:{day:'scores_day',endless:'scores_endless'},nm:{day:'10일 도전',endless:'무한 도전'}};
-const LBBOX='<div class="lb"><input id="lbName" maxlength="8" placeholder="별명 (8자까지)" autocomplete="off"><button id="lbPost">🏆 순위에 올리기</button></div><p class="lbm" id="lbMsg"></p>';
+const LBBOX='<div class="lb"><input id="lbName" maxlength="6" placeholder="별명 (6자까지)" autocomplete="off"><button id="lbPost">🏆 순위에 올리기</button></div><p class="lbm" id="lbMsg"></p>';
 const lbUrl=p=>'https://firestore.googleapis.com/v1/projects/'+LB.pid+'/databases/(default)/documents'+p;
 const LBBAD=/시발|씨발|병신|좆|지랄|새끼|fuck|shit/i;
-const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,8);
+const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,6);
 const lbMe=()=>{try{return localStorage.getItem('golmok-name')||''}catch(e){return ''}};
 async function lbPost(mode,name,score,sub){
   name=lbClean(name);if(!name)throw'name';if(LBBAD.test(name))throw'bad';
@@ -956,7 +959,7 @@ async function lbPost(mode,name,score,sub){
 async function lbTop(mode){
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:20}})});
   if(!r.ok)throw'net';const a=await r.json();
-  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||''}});
+  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
 }
 function lbBind(mode,score,sub){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
@@ -977,13 +980,18 @@ async function drawRank(){
     const a=await lbTop(mode);if(mode!==rkMode)return;
     if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
     const me=rkMe&&rkMe.name||lbMe();let hit=false;
-    ol.innerHTML='';a.forEach((x,i)=>{
+    ol.innerHTML='';
+    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>날짜</i><i>시간</i><em>금액(원)</em>';ol.appendChild(h)}
+    a.forEach((x,i)=>{
       const li=document.createElement('li');
       const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine){hit=true;li.className='me'}
       const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);
-      const sp=document.createElement('span');sp.textContent=x.name+(x.sub?'  '+x.sub:'');
-      const em=document.createElement('em');em.textContent=won(x.score);
-      li.append(b,sp,em);ol.appendChild(li);
+      const sp=document.createElement('span');sp.textContent=x.name;
+      const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
+      const dt=document.createElement('i');dt.textContent=d?p2(d.getMonth()+1)+'/'+p2(d.getDate()):'-';
+      const tm=document.createElement('i');tm.textContent=d?p2(d.getHours())+':'+p2(d.getMinutes()):'-';
+      const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
+      li.append(b,sp,dt,tm,em);ol.appendChild(li);
     });
   }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">순위를 불러올 수 없어요</li>'}
 }
