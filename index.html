@@ -230,6 +230,19 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .seg button small{font:13px/1 "Gowun Dodum",sans-serif;opacity:.7}
 .seg button.on{background:var(--gold);box-shadow:0 1px 0 #a8731a;transform:translateY(3px)}
 #diffDesc{font-size:15px;min-height:46px;margin:4px 0 0}
+#rkSeg button{min-height:44px;font-size:18px}
+#rkList{list-style:none;margin:8px 0 10px;padding:0;max-height:48vh;overflow:auto;text-align:left}
+#rkList li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:17px;color:var(--ink)}
+#rkList li b{width:26px;text-align:center;color:#a8731a;font-weight:400}
+#rkList li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rkList li em{font-style:normal;color:#c8322a}
+#rkList li.me{background:#fff2b8;box-shadow:0 0 0 2px #f2b52b}
+#rkList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
+.lb{display:flex;gap:6px;margin:10px 0 4px}
+.lb input{flex:1;min-width:0;height:44px;border:2px solid #cdb58a;border-radius:12px;padding:0 10px;font-family:Jua;font-size:17px;color:var(--ink);background:#fff}
+.lb button{flex:none;height:44px;border:0;border-radius:12px;background:var(--gold);box-shadow:0 3px 0 #a8731a;font-family:Jua;font-size:16px;color:var(--ink);padding:0 12px}
+.lb button:disabled{opacity:.6}
+.lbm{font-family:Jua;font-size:14px;color:#7a4b22;min-height:18px;margin:0}
 </style>
 <div class="ov" id="ovStart">
   <div class="card">
@@ -245,8 +258,12 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
     <button class="big sub" id="resetBtn" style="visibility:hidden">처음부터 다시</button>
+    <button class="big sub" id="rankBtn">🏆 순위 보기</button>
   </div>
 </div>
+<div class="ov" id="ovRank" hidden style="z-index:35"><div class="card"><h2>🏆 순위</h2>
+  <div class="seg" id="rkSeg"><button data-m="day">10일 도전</button><button data-m="endless">무한 도전</button></div>
+  <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
 <div class="ov" id="ovExit" hidden style="z-index:40"><div class="card"><h2>게임을 끝낼까요?</h2><p id="exitMsg" style="margin:6px 0 0;color:#7a4b22;font-size:15px"></p><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
 <div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="mute"></button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
@@ -413,10 +430,10 @@ let G=null,tool='batter',raf=0,last=0,paused=true;
 // 10일 미션 설계표 (제작 노트의 '10일 미션' 항목과 같은 내용)
 const MIS=[
  {molds:4,menus:['red'],goal:6000,rush:[],cold:0,gr:0,pricey:0,note:'첫 장사! 틀은 2×2예요'},
- {molds:6,menus:['red'],goal:9000,rush:[],cold:0,gr:0,pricey:0,note:'틀이 6개(2×3)로 늘었어요'},
- {molds:9,menus:['red'],goal:13000,rush:[.45],cold:0,gr:0,pricey:0,note:'틀 3×3! 🔔 점심 몰림이 와요'},
- {molds:9,menus:['red','cream'],goal:18000,rush:[],cold:0,gr:0,pricey:0,note:'슈크림 등장 · 노랑 구간이 조금 좁아져요'},
- {molds:9,menus:['red','cream'],goal:24000,rush:[],cold:0,gr:.1,pricey:0,note:'✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
+ {molds:4,menus:['red'],goal:9000,rush:[],cold:0,gr:0,pricey:0,note:'조금 익숙해졌죠? 손님이 조금 늘어요'},
+ {molds:6,menus:['red'],goal:13000,rush:[.45],cold:0,gr:0,pricey:0,note:'틀이 6개(2×3)로 늘었어요 · 🔔 점심 몰림이 와요'},
+ {molds:6,menus:['red','cream'],goal:18000,rush:[],cold:0,gr:0,pricey:0,note:'슈크림 등장 · 노랑 구간이 조금 좁아져요'},
+ {molds:9,menus:['red','cream'],goal:24000,rush:[],cold:0,gr:.1,pricey:0,note:'틀 3×3! ✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
  {molds:9,menus:['red','cream','sweet'],goal:31000,rush:[.5],cold:1,gr:.12,pricey:0,note:'고구마 등장 · 🥶 추운 날 + 🔔 몰림'},
  {molds:9,menus:['red','cream','sweet'],goal:39000,rush:[],cold:0,gr:.3,pricey:0,note:'✨ 단골의 날! 황금 단골이 자주 와요'},
  {molds:9,menus:['red','cream','sweet','pizza'],goal:48000,rush:[.3,.68],cold:0,gr:.12,pricey:1,note:'피자 등장 · 🎉 대목! 비싼 메뉴 주문이 늘고 몰림이 두 번 와요'},
@@ -715,9 +732,11 @@ function ending(){
     <div><small>황금 붕어빵 판매</small><b>${T.gold}개</b></div>
     <div><small>최고 콤보</small><b>${T.combo}</b></div>
    </div>
+   ${LBBOX}
    <button class="big" id="nextBtn">다시 도전</button>
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
   MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank});save();
+  lbBind('day',tot,R[0]+' '+R[1]);
   lock($('endCard'),1400);
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
   $('homeBtn').onclick=()=>{$('ovEnd').hidden=true;toStart()};
@@ -771,9 +790,11 @@ function gameOver(){
     <div><small>최고 콤보</small><b>${G.bestCombo}</b></div>
     <div><small>콤보 추가 수익</small><b>${won(G.comboBonus)}</b></div>
    </div>
+   ${LBBOX}
    <button class="big kakao" id="shareBtn">💬 카톡으로 공유하기</button>
    <button class="big" id="nextBtn">다시 도전</button>
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
+  lbBind('endless',G.earned,Math.floor(t/60)+'분 '+t%60+'초');
   lock($('endCard'),1400);
   $('shareBtn').onclick=()=>shareResult({earned:G.earned,rec,best:rec?G.earned:best,stats:[['버틴 시간',Math.floor(t/60)+'분 '+t%60+'초'],['속도','Lv.'+S.day],['받은 손님 수',G.served+'명'],['황금 붕어빵 판매',G.goldSold+'개'],['최고 콤보',String(G.bestCombo)],['콤보 추가 수익',won(G.comboBonus)]]});
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
@@ -819,6 +840,56 @@ showMute();
 $('pause').onclick=()=>{if(!G||$('ovEnd').hidden===false)return;paused=true;$('ovPause').hidden=false};
 $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false;last=performance.now()};
 $('quitBtn').onclick=()=>{$('ovPause').hidden=true;toStart()};
+// ---- 순위 게시판 (Firebase Firestore, REST) ----
+const LB={pid:'tycoon-85007',key:'AIzaSyBI1lOBfZCWs6k231fnFH7CqGNGbpei7fM',col:{day:'scores_day',endless:'scores_endless'},nm:{day:'10일 도전',endless:'무한 도전'}};
+const LBBOX='<div class="lb"><input id="lbName" maxlength="8" placeholder="별명 (8자까지)" autocomplete="off"><button id="lbPost">🏆 순위에 올리기</button></div><p class="lbm" id="lbMsg"></p>';
+const lbUrl=p=>'https://firestore.googleapis.com/v1/projects/'+LB.pid+'/databases/(default)/documents'+p;
+const LBBAD=/시발|씨발|병신|좆|지랄|새끼|fuck|shit/i;
+const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,8);
+const lbMe=()=>{try{return localStorage.getItem('golmok-name')||''}catch(e){return ''}};
+async function lbPost(mode,name,score,sub){
+  name=lbClean(name);if(!name)throw'name';if(LBBAD.test(name))throw'bad';
+  const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
+  const r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
+}
+async function lbTop(mode){
+  const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:20}})});
+  if(!r.ok)throw'net';const a=await r.json();
+  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||''}});
+}
+function lbBind(mode,score,sub){
+  const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
+  btn.onclick=async()=>{
+    btn.disabled=true;msg.textContent='올리는 중…';
+    try{const nm=await lbPost(mode,inp.value,score,sub);msg.textContent='올렸어요! 순위를 볼까요?';btn.textContent='🏆 순위 보기';btn.disabled=false;btn.onclick=()=>openRank(mode,nm,score);inp.disabled=true;sfx('gold')}
+    catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
+  };
+}
+let rkMode='day',rkMe=null;
+async function openRank(mode,name,score){
+  rkMode=mode||rkMode;rkMe=name?{name,score}:null;$('ovRank').hidden=false;drawRank();
+}
+async function drawRank(){
+  document.querySelectorAll('#rkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===rkMode));
+  const ol=$('rkList'),mode=rkMode;ol.innerHTML='<li class="msg">불러오는 중…</li>';
+  try{
+    const a=await lbTop(mode);if(mode!==rkMode)return;
+    if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
+    const me=rkMe&&rkMe.name||lbMe();let hit=false;
+    ol.innerHTML='';a.forEach((x,i)=>{
+      const li=document.createElement('li');
+      const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine){hit=true;li.className='me'}
+      const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);
+      const sp=document.createElement('span');sp.textContent=x.name+(x.sub?'  '+x.sub:'');
+      const em=document.createElement('em');em.textContent=won(x.score);
+      li.append(b,sp,em);ol.appendChild(li);
+    });
+  }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">순위를 불러올 수 없어요</li>'}
+}
+$('rankBtn').onclick=()=>{sfx('tap');openRank(MAIN.mode==='endless'?'endless':'day')};
+$('rkClose').onclick=()=>{sfx('tap');$('ovRank').hidden=true};
+$('rkSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');rkMode=b.dataset.m;rkMe=null;drawRank()});
 // ---- 뒤로가기: 바로 끝나지 않고 한 번 물어봐요 ----
 {
   let exiting=false,exitWas=false;
