@@ -383,7 +383,7 @@ const SX={
 function sfx(name,...a){
   if(!actx())return;
   let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
-  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='combo'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(Math.max(a[0]-1,0),7)]/12);s.connect(master);s.start();return}
+  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='combo'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(Math.max(a[0]-1,0),7)]/12);s.connect(master);s.start(ac.currentTime+(name==='flip'?.17:0));return}
   try{SX[name]&&SX[name](...a)}catch(e){}
 }
 function sizzle(n){
