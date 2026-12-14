@@ -118,7 +118,6 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 @keyframes binShake{30%{transform:rotate(-10deg)}70%{transform:rotate(8deg)}}
 .fsGhost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-115%) rotate(60deg);filter:drop-shadow(0 4px 4px #0006)}
 #tray .tr .fs{touch-action:none;-webkit-user-drag:none;user-select:none}
-#tray .tr .fs.g{pointer-events:none}
 #tray .empty{font-size:13px;color:#7a4b22;align-self:center}
 #grill{position:relative;flex:1;min-height:0;margin:0 2px;padding:10px;display:grid;gap:8px;align-content:center}
 .fire{position:absolute;pointer-events:none;z-index:0;opacity:0;animation:fireLife .62s ease-out forwards}
@@ -499,7 +498,7 @@ function tapMold(i){
     if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 손님께 팔아요');bump(el);return}
+    if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 쓰레기통에 버리거나 팔아요');bump(el);return}
     const gold=m.q1&&m.p>=PF0&&m.p<=PF1;
     G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
     Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
@@ -525,9 +524,9 @@ function buildTools(){
 $('tray').addEventListener('pointerdown',e=>{
   if(paused||!G)return;
   if(e.target.closest&&e.target.closest('#bin')){hint('붕어빵을 꾹 눌러 쓰레기통으로 끌어요');return}
-  const im=e.target.closest&&e.target.closest('img.fs');if(!im||im.classList.contains('g'))return;
+  const im=e.target.closest&&e.target.closest('img.fs');if(!im)return;const isG=im.classList.contains('g');
   e.preventDefault();
-  const k=im.dataset.k,row=im.parentNode,idx=[...row.querySelectorAll('img.fs:not(.g)')].indexOf(im);
+  const k=im.dataset.k,row=im.parentNode,idx=[...row.querySelectorAll(isG?'img.fs.g':'img.fs:not(.g)')].indexOf(im);
   const app=$('app'),S=app.getBoundingClientRect().width/(app.offsetWidth||1)||1;
   const gh=document.createElement('img');gh.src=im.src;gh.className='fsGhost';gh.style.width=(im.offsetWidth*S*1.2)+'px';document.body.appendChild(gh);
   im.style.opacity='.3';
@@ -537,7 +536,7 @@ $('tray').addEventListener('pointerdown',e=>{
     window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
     gh.remove();const b=$('bin');if(b)b.classList.remove('hot');im.style.opacity='';
     if(ev.type!=='pointerup'||paused||!G||!hit(ev.clientX,ev.clientY))return;
-    const ids=[];G.tray.forEach((x,q)=>{if(x.f===k&&!x.g)ids.push(q)});if(!ids.length)return;
+    const ids=[];G.tray.forEach((x,q)=>{if(x.f===k&&!!x.g===isG)ids.push(q)});if(!ids.length)return;
     G.tray.splice(ids[Math.min(idx,ids.length-1)],1);sfx('trash');
     if(b){b.classList.add('shake');float(b,'버림',-14)}
     renderTray();hud();
@@ -583,7 +582,8 @@ function spawn(){
   for(let k=0;k<items;k++){const f=pick();order[f]=(order[f]||0)+1}
   const max=(20+items*5)*UP.stove.lv[S.stove]*(ENDLESS?Math.max(.45,1-(S.day-1)*.05):Math.max(.5,1-(S.day-1)*.055))*(G.ev&&G.ev.cold?.8:1)*(gold?1.1:1)*DF.pat;
   const withImg=CH.filter(c=>c.ok),chs=withImg.length?withImg:CH;
-  G.cust[i]={ch:chs[Math.random()*chs.length|0],order,pat:max,max,leaving:false,stage:0,gold};
+  const inUse=new Set(G.cust.filter(Boolean).map(c=>c.ch)),fresh=chs.filter(c=>!inUse.has(c)),nl=fresh.filter(c=>c!==G.lastCh),pl=nl.length?nl:(fresh.length?fresh:chs),chPick=pl[Math.random()*pl.length|0];G.lastCh=chPick;
+  G.cust[i]={ch:chPick,order,pat:max,max,leaving:false,stage:0,gold};
   const el=G.cel[i];
   setFace(i,0);el.classList.remove('shake');
   {const bb=el.querySelector('.bub'),k=Object.keys(order).length;bb.style.setProperty('--cw',(k>=4?20:k===3?27:38)+'px');bb.classList.toggle('gold',gold)}
