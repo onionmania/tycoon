@@ -536,7 +536,11 @@ function tapMold(i){
     G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
     Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
   }else if(m.st==='burnt'){
-    if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 쓰레기통에 버리거나 팔아요');bump(el);return}
+    if(G.tray.length>=UP.tray.lv[S.tray]){
+      // 진열대가 꽉 차면 탄 붕어빵은 바로 쓰레기통으로
+      Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('trash');
+      const b=$('bin');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');float(b,'버림',-14)}
+      drawMold(i);return}
     G.tray.push({f:'burnt',g:false});G.pop={f:'burnt',g:false};
     Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('take');renderTray();
   }
