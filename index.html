@@ -93,7 +93,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 <style>
 #stall{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--red);border-top:0;padding-top:14px;position:relative}
 #stall::before{content:"";position:absolute;left:-2px;right:-2px;top:-46px;height:62px;background:url(assets/awning.png) center/100% 100% no-repeat;filter:drop-shadow(0 4px 3px #0005);pointer-events:none;z-index:2}
-#tray{position:relative;margin:10px 6px 6px;background:url(assets/tray.png) center/100% 100% no-repeat;padding:12px 40px 16px 26px;display:flex;gap:8px;align-items:stretch;min-height:66px}
+#tray{position:relative;margin:10px 54px 6px 6px;background:url(assets/tray.png) center/100% 100% no-repeat;padding:12px 26px 16px 26px;display:flex;gap:8px;align-items:stretch;min-height:66px}
 #tray::after{content:'';position:absolute;inset:0;background:url(assets/tray.png) center/100% 100% no-repeat;clip-path:inset(var(--wall,60%) 0 0 0);pointer-events:none;z-index:3}
 #tray .lbl{flex:none;width:44px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-family:Jua;font-size:16px;color:#7a4b22;text-align:center}
 #tray .lbl i{display:block;height:7px;border-radius:5px;background:#0002;overflow:hidden}
@@ -110,7 +110,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #tray .tr .fs.g{filter:drop-shadow(0 0 3px #fff3a0) drop-shadow(0 1px 1px #0004) saturate(1.25)}
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
-#bin{position:absolute;right:1px;top:calc(50% - 20px);width:40px;height:40px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 1px 1px #0005);transition:transform .12s;touch-action:none}
+#bin{position:absolute;right:-48px;top:calc(50% - 20px);width:42px;height:42px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 1px 1px #0005);transition:transform .12s;touch-action:none}
 #bin .lid{transform-origin:4px 8px;transition:transform .12s}
 #bin img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 #bin.hot{transform:scale(1.28)}#bin.hot .lid{transform:rotate(-24deg)}
@@ -750,7 +750,56 @@ function shopStage(ok){
   renderShop();lock($('shop'),900);lock($('nextBtn'),900);
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;startDay()};
 }
+// ---- 결과창을 화면 그대로 이미지로 (html-to-image) ----
+let SHOTLIB=null,SHOTFONT=null;
+function loadShot(){
+  if(window.htmlToImage)return Promise.resolve();
+  return SHOTLIB||(SHOTLIB=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='assets/html-to-image.js';sc.onload=ok;sc.onerror=()=>{SHOTLIB=null;no('lib')};document.head.appendChild(sc)}));
+}
+async function shotFont(txt){
+  const chars=[...new Set((txt+'0123456789,.:%+-/ 원명개분초Lv·🏆').split(''))].filter(c=>c.charCodeAt(0)<0xD800||c.charCodeAt(0)>0xDFFF).join('');
+  try{
+    const css=await (await fetch('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&text='+encodeURIComponent(chars))).text();
+    let out=css;const urls=[...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))];
+    for(const u of urls){const b=await (await fetch(u)).blob();const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});out=out.split(u).join(d)}
+    return out;
+  }catch(e){return ''}
+}
+async function cardShot(){
+  await loadShot();
+  const card=$('endCard'),w=card.offsetWidth;
+  const cl=card.cloneNode(true);cl.removeAttribute('id');
+  cl.querySelectorAll('.lb,.lbm,button').forEach(n=>n.remove());
+  cl.style.cssText+=';position:fixed;left:-9999px;top:0;width:'+w+'px;max-width:none;max-height:none;overflow:visible;pointer-events:none';
+  document.body.appendChild(cl);
+  try{
+    try{await document.fonts.ready}catch(e){}
+    const fontEmbedCSS=await shotFont(cl.textContent);
+    const cv=await htmlToImage.toCanvas(cl,{pixelRatio:2,fontEmbedCSS,cacheBust:false,style:{boxShadow:'none',position:'static',left:'0',top:'0',margin:'0'}});
+    return cv;
+  }finally{cl.remove()}
+}
 async function shareResult(d){
+  const btn=$('shareBtn');btn.disabled=true;
+  try{
+    let blob=null;
+    try{
+      const cv=await cardShot(),m=44,W=cv.width+m*2,H=cv.height+m*2+64,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+      const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#d6392e');g.addColorStop(1,'#a92219');x.fillStyle=g;x.fillRect(0,0,W,H);
+      x.fillStyle='#0004';x.beginPath();x.roundRect?x.roundRect(m,m+8,cv.width,cv.height,44):x.rect(m,m+8,cv.width,cv.height);x.fill();
+      x.drawImage(cv,m,m);
+      x.textAlign='center';x.fillStyle='#ffe9c0';x.font='30px Jua,sans-serif';x.fillText('🐟 골목 붕어빵  ·  onionmania.github.io/tycoon',W/2,H-m-8);
+      blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    }catch(e){blob=null}
+    if(!blob)return await shareResultOld(d);
+    const f=new File([blob],'golmok-bungeo.png',{type:'image/png'});
+    const text='골목 붕어빵에서 '+won(d.earned)+' 벌었어요! 🐟';
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'골목 붕어빵',text})}catch(e){if(e&&e.name!=='AbortError')throw e}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='golmok-bungeo.png';document.body.appendChild(a);a.click();a.remove();hint('이 기기는 바로 공유가 안 돼서 그림으로 저장했어요')}
+  }catch(e){hint('공유하지 못했어요')}
+  btn.disabled=false;
+}
+async function shareResultOld(d){
   const btn=$('shareBtn');btn.disabled=true;
   try{
     try{await document.fonts.load('40px Jua');await document.fonts.ready}catch(e){}
@@ -795,6 +844,7 @@ function gameOver(){
    <button class="big" id="nextBtn">다시 도전</button>
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
   lbBind('endless',G.earned,Math.floor(t/60)+'분 '+t%60+'초');
+  loadShot().catch(()=>{});
   lock($('endCard'),1400);
   $('shareBtn').onclick=()=>shareResult({earned:G.earned,rec,best:rec?G.earned:best,stats:[['버틴 시간',Math.floor(t/60)+'분 '+t%60+'초'],['속도','Lv.'+S.day],['받은 손님 수',G.served+'명'],['황금 붕어빵 판매',G.goldSold+'개'],['최고 콤보',String(G.bestCombo)],['콤보 추가 수익',won(G.comboBonus)]]});
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
