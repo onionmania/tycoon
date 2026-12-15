@@ -12,7 +12,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Jua,system-ui,sans-serif;color:#3a2414;touch-action:manipulation}
 #app{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;transition:background .6s}
 /* 배경 5종 (그림이 오면 이미지로 바꿔요) */
-#app.bg0{background:linear-gradient(#1b2340 0%,#3b2a4a 40%,#7a3b2a 70%,#3a2216 100%)}
+#app.bg0{background:#2a1a12 url(assets/bg_stall.jpg) center bottom/cover no-repeat}
 #app.bg1{background:linear-gradient(#0e2a3d 0%,#1f4f6b 45%,#2f6f6a 70%,#203a3a 100%)}
 #app.bg2{background:linear-gradient(#f3d7a2 0%,#e9b77a 45%,#c9804b 75%,#6b3d22 100%)}
 #app.bg3{background:linear-gradient(#5d6e86 0%,#9fb0c6 40%,#d9e3ee 70%,#6b5a4c 100%)}
@@ -137,6 +137,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .card{width:100%;max-width:360px;background:#fdf3dc;border-radius:24px;padding:22px 18px 18px;text-align:center;box-shadow:0 10px 30px #0008;max-height:96%;overflow:auto}
 .card h2{margin:0 0 8px;font-weight:normal;font-size:26px}
 .card p{margin:6px 0;font-size:16px;color:#6a4426}
+.lg{display:block;width:100%;max-width:330px;margin:0 auto 10px}
 .logo{font-size:44px;line-height:1.05;color:#fff7e8;-webkit-text-stroke:2px #b8321e;text-shadow:0 4px 0 #7a1f12;margin:6px 0 14px}
 .logo small{display:block;font-size:56px}
 .seg{display:flex;gap:10px;margin:10px 0}
@@ -178,7 +179,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
   </div>
 
   <div class="ov" id="ovStart"><div class="card">
-    <div class="logo">라면<small>타이쿤</small></div>
+    <img class="lg" src="assets/logo.png" alt="라면 타이쿤">
     <div class="seg" id="modeSeg">
       <button data-m="day">10일 도전<small>10일 동안 목표 달성</small></button>
       <button data-m="endless">무한 도전<small>놓치면 하트가 줄어요</small></button>
