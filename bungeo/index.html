@@ -243,7 +243,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #mineList li span{flex:1;color:#8a6a3a}
 #mineList li em{font-style:normal;color:#c8322a}
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
-#rkList{list-style:none;margin:8px 0 10px;padding:0;max-height:48vh;overflow:auto;text-align:left}
+#rkList{list-style:none;margin:8px 0 10px;padding:3px 4px;max-height:48vh;overflow:auto;text-align:left}
 #rkList li{display:grid;grid-template-columns:22px minmax(0,1fr) 34px 50px 58px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:15px;color:var(--ink)}
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -971,7 +971,7 @@ async function lbPost(mode,name,score,sub){
 async function lbTop(mode){
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:20}})});
   if(!r.ok)throw'net';const a=await r.json();
-  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
+  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
 }
 function lbBind(mode,score,sub){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
@@ -1001,11 +1001,37 @@ async function drawRank(){
       const sp=document.createElement('span');sp.textContent=x.name;
       const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
       const dt=document.createElement('i');dt.className='dt';dt.innerHTML=d?p2(d.getMonth()+1)+'/'+p2(d.getDate())+'<br>'+p2(d.getHours())+':'+p2(d.getMinutes()):'-';
+      dt.onclick=()=>admTap(x,li);
       const tm=document.createElement('i');tm.textContent=mode==='endless'?(x.sub||'-'):((x.sub||'').split(' ')[0]||'-');
       const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
       li.append(b,sp,dt,tm,em);ol.appendChild(li);
     });
   }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">순위를 불러올 수 없어요</li>'}
+}
+// 관리자 숨김 기능: 순위표의 '일시'를 7번 연속 누르면 그 기록을 지울 수 있어요
+let admN=0,admT=0,admId=null,admTok=null;
+async function admLogin(){
+  let em=localStorage.getItem('adm-email')||'';
+  em=prompt('관리자 이메일',em);if(!em)return false;
+  const pw=prompt('관리자 비밀번호');if(!pw)return false;
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:true})});
+  if(!r.ok){alert('관리자 로그인에 실패했어요');return false}
+  const j=await r.json();admTok=j.idToken;localStorage.setItem('adm-email',em);return true;
+}
+async function admTap(x,li){
+  const now=Date.now();
+  if(admId!==x.id||now-admT>700)admN=0;
+  admId=x.id;admT=now;admN++;
+  if(admN<7)return;
+  admN=0;
+  if(!confirm('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원'))return;
+  try{
+    if(!admTok&&!await admLogin())return;
+    let r=await fetch('https://firestore.googleapis.com/v1/'+x.id,{method:'DELETE',headers:{Authorization:'Bearer '+admTok}});
+    if(r.status===401){admTok=null;if(!await admLogin())return;r=await fetch('https://firestore.googleapis.com/v1/'+x.id,{method:'DELETE',headers:{Authorization:'Bearer '+admTok}})}
+    if(!r.ok)throw r.status;
+    sfx('trash');li.remove();
+  }catch(e){alert('지우지 못했어요 ('+e+')\n관리자 권한 설정을 확인해 주세요')}
 }
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('rankBtn').onclick=()=>{sfx('tap');openRank(MAIN.mode==='endless'?'endless':'day')};
