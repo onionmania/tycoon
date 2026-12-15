@@ -1033,6 +1033,16 @@ async function admTap(x,li){
     sfx('trash');li.remove();
   }catch(e){alert('지우지 못했어요 ('+e+')\n관리자 권한 설정을 확인해 주세요')}
 }
+// 숨김 입구: 제목 오른쪽의 붕어빵 그림을 7번 연속 누르면 라면 타이쿤(테스트)으로 가요
+(function(){const im=$('logoImg');if(!im)return;let n=0,t=0;
+  im.addEventListener('click',e=>{
+    const r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    const now=Date.now();
+    if(x<.73||x>1||y<.3||y>.75){n=0;return}
+    if(now-t>800)n=0;t=now;n++;
+    if(n>=7){n=0;location.href='../ramen/'}
+  });
+})();
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('rankBtn').onclick=()=>{sfx('tap');openRank(MAIN.mode==='endless'?'endless':'day')};
 $('rkClose').onclick=()=>{sfx('tap');$('ovRank').hidden=true};
