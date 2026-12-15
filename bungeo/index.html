@@ -1001,7 +1001,7 @@ async function drawRank(){
       const sp=document.createElement('span');sp.textContent=x.name;
       const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
       const dt=document.createElement('i');dt.className='dt';dt.innerHTML=d?p2(d.getMonth()+1)+'/'+p2(d.getDate())+'<br>'+p2(d.getHours())+':'+p2(d.getMinutes()):'-';
-      dt.onclick=()=>admTap(x,li);
+      dt.addEventListener('pointerup',()=>admTap(x,li));
       const tm=document.createElement('i');tm.textContent=mode==='endless'?(x.sub||'-'):((x.sub||'').split(' ')[0]||'-');
       const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
       li.append(b,sp,dt,tm,em);ol.appendChild(li);
@@ -1031,7 +1031,7 @@ async function admTap(x,li){
 }
 // 숨김 입구: 제목 오른쪽의 붕어빵 그림을 7번 연속 누르면 라면 타이쿤(테스트)으로 가요
 (function(){const im=$('logoImg');if(!im)return;let n=0,t=0;
-  im.addEventListener('click',e=>{
+  im.addEventListener('pointerup',e=>{
     const r=im.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
     const now=Date.now();
     if(x<.73||x>1||y<.3||y>.75){n=0;return}
