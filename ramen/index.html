@@ -133,11 +133,29 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .egg img{width:130px}
 .big1 img{width:120px}
 
-/* 화구 한 대 (업소용 4구 레인지) */
-#burners{gap:5px;padding:9px 9px 16px;border-radius:16px;background:linear-gradient(#c9ced4,#8c929a 55%,#6f757d);box-shadow:0 0 0 3px #4d5258,0 5px 0 3px #33373b,inset 0 2px 0 #fff8;position:relative}
-#burners:after{content:"";position:absolute;left:12%;right:12%;bottom:3px;height:8px;background:radial-gradient(circle,#2a2d31 0 3px,#0000 4px) 0 0/25% 100%}
-.bn{background:#1d1e22;border-radius:8px;box-shadow:inset 0 0 0 2px #0008,inset 0 -4px 0 #0005}
-.bn.lock{opacity:.5;filter:grayscale(.6)}
+/* 화구 한 대 (업소용 4구 레인지 그림) */
+#burners{position:relative;display:block;flex:1 1 0;min-height:0;width:auto;max-width:100%;aspect-ratio:716/754;align-self:center;background:url(assets/range.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 5px #0008);gap:0;padding:0}
+#burners .bn{position:absolute;width:44%;height:38.5%;background:none;border-radius:12px;box-shadow:none;padding:0;overflow:visible;display:block}
+#burners .bn[data-i="0"]{left:5.5%;top:5.3%}
+#burners .bn[data-i="1"]{left:50.3%;top:5.3%}
+#burners .bn[data-i="2"]{left:5.5%;top:45.3%}
+#burners .bn[data-i="3"]{left:50.3%;top:45.3%}
+#burners .bn.held{outline:4px solid #ffe066;outline-offset:-2px}
+#burners .bn.lock .stk{opacity:.3}
+#burners .bn.lock:before{content:"";position:absolute;inset:0;background:#000a;border-radius:12px;z-index:3}
+#burners .bn.lock:after{z-index:4;left:50%;top:50%;transform:translate(-50%,-50%)}
+#burners .stk{position:absolute;inset:0;width:auto;aspect-ratio:auto;pointer-events:none}
+#burners .stk .fl{position:absolute;left:-10%;width:120%;top:-28%;height:auto;z-index:1;animation:flk .18s infinite alternate;transform-origin:50% 74%}
+@keyframes flk{to{transform:scale(1.03,1.06)}}
+#burners .stk .pt{position:absolute;left:4%;width:92%;top:50%;bottom:auto;transform:translateY(-62%);z-index:2}
+#burners .bn.over .stk .pt{animation:wobp .25s infinite alternate}
+@keyframes wobp{to{transform:translateY(-65%) scale(1.03)}}
+#burners .stk .tops{left:26%;width:48%;top:auto;bottom:auto;top:30%;z-index:3}
+#burners .stk .stm{left:38%;width:24%;top:-4%;bottom:auto;z-index:4}
+#burners .stk .cl{right:4%;top:6%;width:28%;z-index:4}
+#burners .lbl{position:absolute;left:4%;right:4%;top:1%;margin:0;z-index:5;font-size:12px;line-height:1.2;min-height:0;padding:2px 4px;border-radius:9px;background:#000a;text-shadow:none}
+#burners .lbl:empty{display:none}
+#burners .gauge{position:absolute;left:12%;width:76%;bottom:3%;margin:0;z-index:5}
 #mineList{list-style:none;margin:6px 0 10px;padding:0;max-height:30vh;overflow:auto;text-align:left}
 #mineList li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;margin-bottom:4px;font-size:16px}
 #mineList li span{flex:1;color:#8a6a3a}
@@ -185,6 +203,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 </style>
 </head>
 <body>
+<!-- 로딩 화면: 앱을 켤 때 한 번만 2.5초 -->
+<style>
+#ld{position:fixed;inset:0;z-index:99999;background:#0e1626 url(../loading.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
+#ld.out{opacity:0;pointer-events:none}
+#ld h1{margin:0;position:absolute;top:33.5%;left:0;right:0;text-align:center;font:400 clamp(70px,26vw,120px)/1 Jua,'Gowun Dodum',sans-serif;color:#e0402f;-webkit-text-stroke:.11em #fff3d6;paint-order:stroke fill;text-shadow:0 .05em 0 #8e2218,0 .1em .2em #0009;letter-spacing:.02em;transform:rotate(-4deg)}
+#ld p{position:absolute;bottom:5.5%;left:0;right:0;margin:0;text-align:center;font:18px Jua,sans-serif;color:#ffe9c4;text-shadow:0 2px 6px #000}
+#ld p i{display:inline-block;animation:ldd 1s infinite;font-style:normal}
+#ld p i:nth-child(2){animation-delay:.2s}#ld p i:nth-child(3){animation-delay:.4s}
+@keyframes ldd{0%,100%{opacity:.2}50%{opacity:1}}
+</style>
+<div id="ld"><h1>타이쿤</h1><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
+<script>
+(function(){var d=document.getElementById('ld');try{if(sessionStorage.getItem('tycoon-ld')){d.remove();return}sessionStorage.setItem('tycoon-ld','1')}catch(e){}
+setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},500)},2500)})();
+</script>
+
 <div id="app" class="bg0">
   <div id="hud">
     <div class="pill" id="dayL">1일차</div>
@@ -340,7 +374,7 @@ $('tools').addEventListener('pointerdown',e=>{
   buildTools();
 });
 function buildBurners(){
-  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="bu" alt="" src="assets/burner_0.png"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b></div><div class="lbl"></div></div>`).join('');
+  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b></div><div class="lbl"></div></div>`).join('');
   G.bel=[...$('burners').children];
   G.bel.forEach((el,i)=>el.addEventListener('pointerdown',()=>tapPot(i)));
 }
@@ -380,9 +414,9 @@ function holdClear(){if(G&&G.held!=null){G.held=null;G.bel.forEach(e=>e.classLis
 function drawPot(i){
   const p=G.pots[i],el=G.bel[i],lock=i>=cfg().burn;
   el.classList.toggle('lock',lock);el.classList.toggle('over',p.over);
-  const pt=el.querySelector('.pt'),bu=el.querySelector('.bu');
+  const pt=el.querySelector('.pt'),bu=el.querySelector('.fl');
   setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.soup?'pot_done':'pot_noodle'):p.b>=1?'pot_boil':'pot_water');
-  setImg(bu,'burner_'+((lock||p.st==='empty')?0:p.over?3:(!p.noodle&&p.b<1)?1:2));
+  {const fn=(lock||p.st==='empty')?0:p.over?3:(!p.noodle&&p.b<1)?1:2;if(fn){setImg(bu,'fl_'+fn);bu.style.display='block'}else bu.style.display='none'}
   el.querySelector('.tops').innerHTML=p.tops.map(k=>IM('top_'+k)).join('')+(IM('fx_chili','ch')).repeat(p.spice);
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=1&&!p.over)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
