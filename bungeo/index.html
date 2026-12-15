@@ -248,7 +248,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
-#rkList li i.dt{font-size:11px;line-height:1.15}
+#rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:11px;line-height:1.15}
 #rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
 #rkList li.hd{background:none;padding-top:0;padding-bottom:2px;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
@@ -996,7 +996,7 @@ async function drawRank(){
     {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'생존':'등급')+'</i><em>금액</em>';ol.appendChild(h)}
     a.forEach((x,i)=>{
       const li=document.createElement('li');
-      const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine){hit=true;li.className='me'}
+      const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine)hit=true;
       const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);
       const sp=document.createElement('span');sp.textContent=x.name;
       const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
@@ -1010,18 +1010,24 @@ async function drawRank(){
 }
 // 관리자 숨김 기능: 순위표의 '일시'를 7번 연속 누르면 그 기록을 지울 수 있어요
 let admN=0,admT=0,admId=null;
+function admAsk(msg,yes,no){return new Promise(res=>{
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px';
+  o.innerHTML='<div style="background:#fff3d6;border-radius:18px;padding:20px 18px;max-width:300px;width:100%;text-align:center;font-family:Jua,sans-serif;color:#5a3a1a;box-shadow:0 8px 30px #0008"><p style="margin:0 0 16px;font-size:17px;line-height:1.5;white-space:pre-line"></p><div style="display:flex;gap:8px"></div></div>';
+  o.querySelector('p').textContent=msg;const bx=o.querySelector('div div');bx.style.width='100%';
+  const mk=(t,v,c)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='flex:1;font:inherit;font-size:16px;padding:11px;border:0;border-radius:12px;color:#fff;background:'+c;b.onclick=()=>{o.remove();res(v)};bx.appendChild(b)};
+  if(no)mk(no,false,'#9a8a78');mk(yes,true,'#c8322a');document.body.appendChild(o)})}
 async function admTap(x,li){
   const now=Date.now();
   if(admId!==x.id||now-admT>700)admN=0;
   admId=x.id;admT=now;admN++;
   if(admN<7)return;
   admN=0;
-  if(!confirm('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원'))return;
+  if(!await admAsk('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원','지우기','취소'))return;
   try{
     const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
     if(!r.ok)throw r.status;
     sfx('trash');li.remove();
-  }catch(e){alert('지우지 못했어요 ('+e+')\nFirebase 규칙에서 삭제를 허용해 주세요')}
+  }catch(e){admAsk('지우지 못했어요 ('+e+')\nFirebase 규칙에서 삭제를 허용했는지 확인해 주세요','확인')}
 }
 // 숨김 입구: 제목 오른쪽의 붕어빵 그림을 7번 연속 누르면 라면 타이쿤(테스트)으로 가요
 (function(){const im=$('logoImg');if(!im)return;let n=0,t=0;
