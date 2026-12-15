@@ -98,6 +98,39 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .egg{font-size:96px;transition:transform .1s}
 .egg.hit{transform:rotate(-12deg) scale(.95)}
 .big1{font-size:90px}
+.stk{position:relative;width:min(100%,var(--sw,176px));aspect-ratio:1/.9;flex:0 1 auto;min-height:0;pointer-events:none}
+.stk img{display:block;-webkit-user-drag:none;user-select:none}
+.stk .bu{position:absolute;left:0;bottom:0;width:100%;height:auto}
+.stk .pt{position:absolute;left:13%;bottom:34%;width:74%;height:auto}
+.stk .tops{position:absolute;left:28%;width:44%;bottom:44%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+.stk .tops img{width:30%;height:auto;margin:0 -2%;filter:drop-shadow(0 1px 1px #0006)}
+.stk .tops img.ch{width:20%}
+.stk .stm{position:absolute;left:34%;width:26%;bottom:62%;opacity:0;display:none;animation:stm 1.8s infinite}
+@keyframes stm{0%{transform:translateY(8px);opacity:0}30%{opacity:.9}100%{transform:translateY(-16px);opacity:0}}
+.stk .cl{position:absolute;right:2%;top:2%;width:30%;display:none;animation:wipe .35s infinite alternate}
+@keyframes wipe{to{transform:translateX(-14px) rotate(-16deg)}}
+.bn.over .stk .pt{animation:wob .25s infinite alternate}
+.tl{background:none!important;box-shadow:none!important;padding:0!important;gap:2px!important}
+.tl img{width:74%;margin:0 auto;display:block;filter:drop-shadow(0 3px 0 #0005)}
+.tl .tile{width:74%;aspect-ratio:1;margin:0 auto;background:#f6e6c8;border:3px solid #b98a50;border-radius:14px;box-shadow:inset 0 0 0 2px #fff7,0 3px 0 #0005;display:flex;align-items:center;justify-content:center}
+.tl .tile img{width:78%;filter:none}
+.tl small{font-size:12px;color:#ffe9c4;line-height:1}
+.tl.on img,.tl.on .tile{filter:drop-shadow(0 0 7px #ffd24a);transform:translateY(-2px)}
+.tl.on small{color:#ffd24a}
+.bub .ic img{height:22px;width:auto;vertical-align:middle;margin:0 -1px}
+.bub .ic img.bw{height:30px;margin-right:2px}
+.bub .sp img{height:16px;width:auto;vertical-align:middle}
+.leek{width:82%!important;height:130px!important;background:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
+.leek img{width:74%;transform:rotate(46deg)}
+.leek i{top:20%!important;height:60%!important}
+.knife{font-size:0!important;width:26px}
+.knife img{width:100%}
+.cheese{width:150px!important;height:150px!important;background:none!important;box-shadow:none!important}
+.cheese>img{width:100%;position:absolute;inset:0}
+.film{background:none!important;box-shadow:none!important;inset:0!important}
+.film img{width:100%;height:100%;object-fit:contain}
+.egg img{width:130px}
+.big1 img{width:120px}
 /* 오버레이 */
 .ov{position:absolute;inset:0;background:#000a;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px}
 .ov[hidden]{display:none}
@@ -196,6 +229,8 @@ const EMO=['🧒','👧','🧑‍🎓','👨','👵','👷','🧑‍🎄','👧'
 let AP=null;{const t=new Image();t.onload=()=>AP='../bungeo/assets/';t.onerror=()=>{const u=new Image();u.onload=()=>AP='assets/';u.onerror=()=>AP='';u.src='assets/cust_boy_1.png'};t.src='../bungeo/assets/cust_boy_1.png'}
 
 // ---------- 재료 ----------
+const IM=(n,c='')=>`<img${c?' class="'+c+'"':''} src="assets/${n}.png" alt="" draggable="false">`;
+const setImg=(el,n)=>{if(el.dataset.s!==n){el.dataset.s=n;el.src='assets/'+n+'.png'}};
 const TOP={
   pa:{n:'파',e:'🌿',g:'chop'},egg:{n:'계란',e:'🥚',g:'crack'},cheese:{n:'치즈',e:'🧀',g:'peel'},
   tteok:{n:'떡',e:'🍡',g:'drop'},mandu:{n:'만두',e:'🥟',g:'drop'}
@@ -253,7 +288,7 @@ function diff(){
 // ---------- 화면 만들기 ----------
 function buildTools(){
   const c=cfg();
-  $('tools').innerHTML=TOOLS.map(t=>{const lock=(TOP[t.k]&&!c.tops.includes(t.k))||(t.k==='spice'&&!c.spice);return `<button class="tl${lock?' lock':''}${tool===t.k?' on':''}" data-k="${t.k}"><span>${t.e}</span>${t.n}</button>`}).join('');
+  $('tools').innerHTML=TOOLS.map(t=>{const lock=(TOP[t.k]&&!c.tops.includes(t.k))||(t.k==='spice'&&!c.spice);return `<button class="tl${lock?' lock':''}${tool===t.k?' on':''}" data-k="${t.k}">${TOP[t.k]?'<div class="tile">'+IM('top_'+t.k)+'</div>':IM('tool_'+t.k)}<small>${t.n}</small></button>`}).join('');
 }
 $('tools').addEventListener('pointerdown',e=>{
   const b=e.target.closest('.tl');if(!b||paused)return;
@@ -263,7 +298,7 @@ $('tools').addEventListener('pointerdown',e=>{
   buildTools();
 });
 function buildBurners(){
-  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="pot"><div class="soup"></div><div class="noodle"></div><div class="tops"></div><div class="bubbles"><i style="left:25%"></i><i style="left:50%;animation-delay:.3s"></i><i style="left:72%;animation-delay:.6s"></i></div><div class="foam"></div></div><div class="gauge"><b></b></div><div class="lbl"></div><span class="fire">🔥</span></div>`).join('');
+  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="bu" alt="" src="assets/burner_0.png"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b></div><div class="lbl"></div></div>`).join('');
   G.bel=[...$('burners').children];
   G.bel.forEach((el,i)=>el.addEventListener('pointerdown',()=>tapPot(i)));
 }
@@ -303,11 +338,12 @@ function holdClear(){if(G&&G.held!=null){G.held=null;G.bel.forEach(e=>e.classLis
 function drawPot(i){
   const p=G.pots[i],el=G.bel[i],lock=i>=cfg().burn;
   el.classList.toggle('lock',lock);el.classList.toggle('over',p.over);
-  el.querySelector('.fire').style.display=lock||p.st==='empty'?'none':'';
-  const s=el.querySelector('.soup');s.className='soup'+(p.st==='empty'?'':p.soup?' s h'+p.spice:p.b>=1?' b':' w');
-  const n=el.querySelector('.noodle');n.style.display=p.noodle?'block':'none';n.classList.toggle('soggy',p.soggy);
-  el.querySelector('.tops').textContent=p.tops.map(k=>TOP[k].e).join('');
-  el.querySelector('.bubbles').style.display=p.st!=='empty'&&p.b>=1?'block':'none';
+  const pt=el.querySelector('.pt'),bu=el.querySelector('.bu');
+  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.soup?'pot_done':'pot_noodle'):p.b>=1?'pot_boil':'pot_water');
+  setImg(bu,'burner_'+((lock||p.st==='empty')?0:p.over?3:(!p.noodle&&p.b<1)?1:2));
+  el.querySelector('.tops').innerHTML=p.tops.map(k=>IM('top_'+k)).join('')+(IM('fx_chili','ch')).repeat(p.spice);
+  el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=1&&!p.over)?'block':'none';
+  el.querySelector('.cl').style.display=p.over?'block':'none';
   const g=el.querySelector('.gauge'),m=g.querySelector('b');
   if(p.noodle){g.className='gauge on';m.style.left=Math.min(100,p.d/1.5*100)+'%'}
   else if(p.st!=='empty'&&p.b<1){g.className='gauge on boil';m.style.left=(p.b*100)+'%'}
@@ -324,10 +360,10 @@ let PR=null;
 function openPrep(k,i){
   PR={k,i,n:0};const t=TOP[k],st=$('stage');$('prep').hidden=false;$('pbar').firstElementChild.style.width='0';
   $('pTitle').textContent=t.e+' '+t.n;
-  if(t.g==='chop'){$('pSub').textContent='칼을 위에서 아래로 쓱! 4번 썰어요';PR.need=4;st.innerHTML='<div class="leek" id="leek"></div><div class="knife" id="knife">🔪</div>'}
-  else if(t.g==='peel'){$('pSub').textContent='비닐을 옆으로 쓱 벗겨요';PR.need=1;st.innerHTML='<div class="cheese"><div class="film" id="film">비닐</div></div>'}
-  else if(t.g==='crack'){$('pSub').textContent='톡톡! 두 번 두드려 깨요';PR.need=2;st.innerHTML='<div class="egg" id="egg">🥚</div>'}
-  else {$('pSub').textContent='톡 눌러서 넣어요';PR.need=1;st.innerHTML='<div class="big1">'+t.e+'</div>'}
+  if(t.g==='chop'){$('pSub').textContent='칼을 위에서 아래로 쓱! 4번 썰어요';PR.need=4;st.innerHTML='<div class="leek" id="leek">'+IM('prep_leek')+'</div><div class="knife" id="knife">'+IM('prep_knife')+'</div>'}
+  else if(t.g==='peel'){$('pSub').textContent='비닐을 옆으로 쓱 벗겨요';PR.need=1;st.innerHTML='<div class="cheese">'+IM('top_cheese')+'<div class="film" id="film">'+IM('prep_cheese')+'</div></div>'}
+  else if(t.g==='crack'){$('pSub').textContent='톡톡! 두 번 두드려 깨요';PR.need=2;st.innerHTML='<div class="egg" id="egg">'+IM('prep_egg')+'</div>'}
+  else {$('pSub').textContent='톡 눌러서 넣어요';PR.need=1;st.innerHTML='<div class="big1">'+IM('top_'+k)+'</div>'}
 }
 function prepProg(){$('pbar').firstElementChild.style.width=Math.min(100,PR.n/PR.need*100)+'%';if(PR.n>=PR.need){const {k,i}=PR;setTimeout(()=>{closePrep();addTop(k,i);hint(TOP[k].n+' 넣었어요!')},220)}}
 function closePrep(){$('prep').hidden=true;PR=null}
@@ -337,7 +373,7 @@ $('pX').onclick=closePrep;
   const st=$('stage');
   st.addEventListener('pointerdown',e=>{if(!PR)return;down=true;done=false;sx=e.clientX;sy=e.clientY;st.setPointerCapture&&st.setPointerCapture(e.pointerId);
     const g=TOP[PR.k].g;
-    if(g==='crack'){PR.n++;sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);eg.textContent=PR.n>=2?'🍳':'🥚';if(PR.n===1)eg.style.filter='drop-shadow(0 0 0 #000) contrast(1.2)';prepProg()}
+    if(g==='crack'){PR.n++;sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);if(PR.n>=2)setImg(eg.firstElementChild,'prep_egg_cracked');prepProg()}
     else if(g==='drop'){PR.n=1;sfx('plop');prepProg()}
     else if(g==='chop'){const kn=$('knife');kn.style.left=(18+PR.n*18)+'%';kn.style.top='10%'}
   });
@@ -367,7 +403,7 @@ function spawn(){
   const pat=D.pat*(1+nt*.12+spice*.04);
   G.cust[i]={ch,tops,spice,pref,pat,max:pat,leaving:false,st:0};
   const el=G.cel[i];el.classList.remove('off','shake');
-  el.querySelector('.bub').innerHTML=`<div class="ic">🍜${tops.map(k=>TOP[k].e).join('')}</div>${spice?'<div>'+'🌶️'.repeat(spice)+'</div>':''}<span class="tg ${pref}">${PREF[pref]}</span>`;
+  el.querySelector('.bub').innerHTML=`<div class="ic">${IM('bowl','bw')}${tops.map(k=>IM('top_'+k)).join('')}</div>${spice?'<div class="sp">'+IM('fx_chili').repeat(spice)+'</div>':''}<span class="tg ${pref}">${PREF[pref]}</span>`;
   setFace(i,0);sfx('arrive');
 }
 function setFace(i,st){
