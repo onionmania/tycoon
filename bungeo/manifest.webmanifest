@@ -1,7 +1,7 @@
 {
-  "name": "붕어빵 타이쿤",
-  "short_name": "붕어빵",
-  "description": "골목 포장마차 붕어빵 타이쿤 게임",
+  "name": "타이쿤",
+  "short_name": "타이쿤",
+  "description": "붕어빵 타이쿤 · 라면 타이쿤",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
