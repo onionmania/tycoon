@@ -1012,8 +1012,8 @@ async function drawRank(){
 let admN=0,admT=0,admId=null;
 function admAsk(msg,yes,no){return new Promise(res=>{
   const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px';
-  o.innerHTML='<div style="background:#fff3d6;border-radius:18px;padding:20px 18px;max-width:300px;width:100%;text-align:center;font-family:Jua,sans-serif;color:#5a3a1a;box-shadow:0 8px 30px #0008"><p style="margin:0 0 16px;font-size:17px;line-height:1.5;white-space:pre-line"></p><div style="display:flex;gap:8px"></div></div>';
-  o.querySelector('p').textContent=msg;const bx=o.querySelector('div div');bx.style.width='100%';
+  o.innerHTML='<div style="background:#fff3d6;border-radius:18px;padding:20px 18px;max-width:300px;width:100%;text-align:center;font-family:Jua,sans-serif;color:#5a3a1a;box-shadow:0 8px 30px #0008"><p style="margin:0 0 16px;font-size:17px;line-height:1.5;white-space:pre-line"></p><div class="bx" style="display:flex;gap:14px"></div></div>';
+  o.querySelector('p').textContent=msg;const bx=o.querySelector('.bx');
   const mk=(t,v,c)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='flex:1;font:inherit;font-size:16px;padding:11px;border:0;border-radius:12px;color:#fff;background:'+c;b.onclick=()=>{o.remove();res(v)};bx.appendChild(b)};
   if(no)mk(no,false,'#9a8a78');mk(yes,true,'#c8322a');document.body.appendChild(o)})}
 async function admTap(x,li){
