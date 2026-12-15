@@ -377,6 +377,8 @@ function actx(){
   }catch(e){return null}
 }
 const rnd=(a,b)=>a+Math.random()*(b-a);
+// 첫 터치에서 소리를 미리 깨워 둬요 (처음 누를 때 소리가 늦는 문제)
+(function(){const ev=['pointerdown','pointerup','touchend','click'];const f=()=>{const a=actx();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}if(a.state==='running')ev.forEach(e=>document.removeEventListener(e,f,true))};ev.forEach(e=>document.addEventListener(e,f,true))})();
 function tone(o){
   const t=ac.currentTime+(o.at||0),osc=ac.createOscillator(),g=ac.createGain();
   osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.f,t);if(o.f2)osc.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);
@@ -928,7 +930,7 @@ function showDiff(){
   const bt=e?'':(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:'');$('bestL').textContent=bt;$('bestL').style.display=bt?'':'none';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
-$('modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
+$('modeSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
 showDiff();
 $('startBtn').onclick=()=>{$('ovStart').hidden=true;sfx('dayStart');begin()};
 $('resetBtn').onclick=()=>{
@@ -1042,7 +1044,7 @@ async function admTap(x,li){
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('rankBtn').onclick=()=>{sfx('tap');openRank(MAIN.mode==='endless'?'endless':'day')};
 $('rkClose').onclick=()=>{sfx('tap');$('ovRank').hidden=true};
-$('rkSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');rkMode=b.dataset.m;rkMe=null;drawRank()});
+$('rkSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;sfx('tap');rkMode=b.dataset.m;rkMe=null;drawRank()});
 // ---- 뒤로가기: 바로 끝나지 않고 한 번 물어봐요 ----
 {
   let exiting=false,exitWas=false;
