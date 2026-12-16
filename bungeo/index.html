@@ -128,7 +128,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #tray .tr .fs:not(.g){cursor:pointer}
 #tray .tr .fs{transform:rotate(60deg);width:var(--fw,34px);height:auto;margin-left:calc(var(--fw,34px)*var(--ovr,-.53));flex:none;filter:drop-shadow(0 1px 1px #0004)}
 #tray .tr .ic+.fs{margin-left:0}
-#tray .tr .fs.g{filter:sepia(.4) saturate(1.7) brightness(1.1) drop-shadow(0 0 4px #ffd23a) drop-shadow(0 0 8px #ffb21e99) drop-shadow(0 1px 1px #0004)}
+#tray .tr .fs.g{filter:sepia(.32) saturate(1.5) brightness(1.07) drop-shadow(0 0 3px #ffd23a) drop-shadow(0 0 6px #ffb21e77) drop-shadow(0 1px 1px #0004)}
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #bin{position:absolute;right:-50px;top:calc(50% - 23px);width:46px;height:46px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 1px 1px #0005);transition:transform .12s;touch-action:none}
@@ -169,8 +169,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .mold .fi[hidden]{display:none}
 .mold.flipping{animation:flipTile .55s cubic-bezier(.4,.1,.3,1)}
 @keyframes flipTile{0%{transform:perspective(520px) rotateY(0) scale(1)}49%{transform:perspective(520px) rotateY(88deg) scale(1.06)}51%{transform:perspective(520px) rotateY(-88deg) scale(1.06)}100%{transform:perspective(520px) rotateY(0) scale(1)}}
-.mold .fi.gf{filter:sepia(.45) saturate(1.7) brightness(1.1) drop-shadow(0 0 5px #ffd23a) drop-shadow(0 0 12px #ffb21eaa);animation:gfp .9s ease-in-out infinite alternate}
-@keyframes gfp{from{filter:sepia(.45) saturate(1.6) brightness(1.05) drop-shadow(0 0 4px #ffd23a) drop-shadow(0 0 8px #ffb21e88)}to{filter:sepia(.5) saturate(1.9) brightness(1.2) drop-shadow(0 0 8px #fff07a) drop-shadow(0 0 18px #ffb21e)}}
+.mold .fi.gf{filter:sepia(.38) saturate(1.5) brightness(1.07) drop-shadow(0 0 4px #ffd23a) drop-shadow(0 0 9px #ffb21e88);animation:gfp .9s ease-in-out infinite alternate}
+@keyframes gfp{from{filter:sepia(.35) saturate(1.4) brightness(1.03) drop-shadow(0 0 3px #ffd23a) drop-shadow(0 0 6px #ffb21e66)}to{filter:sepia(.42) saturate(1.6) brightness(1.12) drop-shadow(0 0 6px #fff07a) drop-shadow(0 0 13px #ffb21ecc)}}
 .mold.perfect::after{content:"✨";position:absolute;right:8%;top:6%;font-size:20px;animation:gsp .9s ease-in-out infinite alternate;pointer-events:none;z-index:3}
 @keyframes gsp{from{transform:scale(.7) rotate(-15deg);opacity:.6}to{transform:scale(1.15) rotate(15deg);opacity:1}}
 .mold .dot{position:absolute;left:46%;top:47%;width:34%;margin:-13.6% 0 0 -17%;pointer-events:none;animation:plop .3s ease-out;filter:drop-shadow(0 2px 2px #0005)}
