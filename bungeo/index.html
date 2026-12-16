@@ -331,7 +331,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     </div>
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
-    <button class="big sub" id="resetBtn" style="display:none">처음부터 다시</button>
+    <button class="big sub" id="resetBtn">처음부터 다시</button>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
     <button class="big sub" id="menuBtn" hidden style="display:none;background:none;box-shadow:none;color:#8a6a48;font-size:16px;margin-top:2px">← 다른 게임 고르기</button>
   </div>
@@ -1008,8 +1008,8 @@ function showDiff(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
   $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').textContent=e?'내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'처음부터 다시';$('resetBtn').style.display=(e||had)?'':'none';
-  const bt=e?'':(MAIN.bestRank?'🏅 최고 등급 '+['','동메달','은메달','금메달'][MAIN.bestRank]:'');$('bestL').textContent=bt;$('bestL').style.display=bt?'':'none';
+  $('resetBtn').textContent=e?'내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'처음부터 다시';$('resetBtn').style.visibility=(e||had)?'':'hidden';
+  $('bestL').style.display='none';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
 $('modeSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
@@ -1055,7 +1055,7 @@ const lbUrl=p=>'https://firestore.googleapis.com/v1/projects/'+LB.pid+'/database
     }
     const get=async k=>{const r=await fetch(lbUrl(P[k])+'?key='+LB.key);if(!r.ok)return 0;const j=await r.json();return +((j.fields&&j.fields.n&&j.fields.n.integerValue)||0)};
     const [t,d]=await Promise.all([get('t'),get('d')]);
-    if(t>0)el.textContent='오늘 '+d.toLocaleString('ko-KR')+'명 · 전체 '+t.toLocaleString('ko-KR')+'명 접속했어요';
+    if(t>0)el.textContent='Today '+d.toLocaleString('ko-KR')+'명 · Total '+t.toLocaleString('ko-KR')+'명';
   }catch(e){}
 })();
 const LBBAD=/시발|씨발|병신|좆|지랄|새끼|fuck|shit/i;
