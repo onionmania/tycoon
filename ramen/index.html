@@ -155,7 +155,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #burners .stk .cl{right:4%;top:6%;width:28%;z-index:4}
 #burners .lbl{position:absolute;left:4%;right:4%;top:1%;margin:0;z-index:5;font-size:12px;line-height:1.2;min-height:0;padding:2px 4px;border-radius:9px;background:#000a;text-shadow:none}
 #burners .lbl:empty{display:none}
-#burners .gauge{position:absolute;left:12%;width:76%;bottom:3%;margin:0;z-index:5}
+#burners .gauge{position:absolute;left:12%;width:76%;bottom:17%;margin:0;z-index:5}
 #mineList{list-style:none;margin:6px 0 10px;padding:0;max-height:30vh;overflow:auto;text-align:left}
 #mineList li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;margin-bottom:4px;font-size:16px}
 #mineList li span{flex:1;color:#8a6a3a}
@@ -393,7 +393,7 @@ const newPot=()=>({st:'empty',b:0,noodle:false,soggy:false,d:0,soup:false,spice:
 function tapPot(i){
   if(paused||i>=cfg().burn)return;
   const p=G.pots[i],el=G.bel[i];
-  if(p.over){p.wipe++;sfx('wipe');if(p.wipe>=3){p.over=false;p.wipe=0;p.overT=0;p.idle=0;hint('깨끗해졌어요!')}drawPot(i);return}
+  if(p.over){p.wipe++;sfx('wipe');if(p.wipe>=3){p.over=false;p.wipe=0;p.overT=0;p.idle=0;if(p.noodle){p.ovDone=true;p.d=Math.min(p.d,1.5)}hint('깨끗해졌어요!')}drawPot(i);return}
   if(!tool){if(p.noodle){tool='serve';buildTools()}else{hint('아래에서 재료를 먼저 골라요');return}}
   const T=tool;
   if(T==='serve'){
@@ -528,7 +528,7 @@ function loop(now){
   for(let i=0;i<4;i++){const p=G.pots[i];if(i>=c.burn||p.st==='empty')continue;
     if(p.b<1){p.b+=dt/D.boil;if(p.b>=1){p.b=1;sfx('boil')}}
     else if(!p.noodle){p.idle+=dt;if(p.idle>10&&!p.over){p.over=true;sfx('over');hint('냄비가 넘쳤어요! 톡톡 닦아요')}}
-    if(p.noodle&&p.b>=1){p.d+=dt/D.cook;if(p.d>1.55&&!p.over){p.over=true;sfx('over');hint('너무 오래 끓여서 넘쳤어요!')}}
+    if(p.noodle&&p.b>=1){p.d+=dt/D.cook;if(p.d>1.55&&!p.over&&!p.ovDone){p.over=true;sfx('over');hint('너무 오래 끓여서 넘쳤어요!')}}
     else if(p.noodle){p.d+=dt/D.cook*.35}
     if(p.over){p.overT+=dt;if(p.overT>8){G.pots[i]=newPot();if(G.held===i)holdClear();hint('냄비를 새로 씻었어요');}}
     drawPot(i)}
