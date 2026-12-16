@@ -53,7 +53,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #hud .day .hs{width:22px;height:22px;display:block;flex:none;object-fit:contain}
 #eStat{display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Jua;line-height:1.25;color:#fff;font-size:14px;white-space:nowrap;text-align:center}
 #eStat b{font-weight:400;color:#ffd36b;font-size:15px}
-#hud .tm.end #eStat{display:flex}#hud .tm.end #tmBar{display:none}
+#hud .tm.end #eStat{display:flex;height:44px;box-sizing:border-box;padding:0 7px 2px;border:0 solid transparent;border-image:url(assets/hud_plank.png) 62 fill/14px stretch;filter:drop-shadow(0 3px 2px #0007);justify-content:center}#hud .tm.end #tmBar{display:none}
 #hud .day .hf{color:#ff5a6a;text-shadow:0 0 8px #ff5a6a88}#hud .day .he{color:#ffffff55}
 #hud .tm{flex:1;display:flex;justify-content:center;cursor:pointer;position:relative}
 #hud .tm:not(.end){justify-content:flex-start;padding-left:2px}
@@ -100,8 +100,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #hud .tm.end~.money #earnL{font-size:15px}
 #hud .tm.end~.money #earnL::before{width:15px;height:15px;margin-right:3px}
 #combo{padding:0 9px;gap:3px}
-#hud .money{flex:1;min-width:0;height:44px;padding:2px 9px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;line-height:1}
-#earnL{display:block;font-size:19px;color:#ffe9a8;white-space:nowrap;transform-origin:left center;transition:color .2s}
+#hud .money{flex:1;min-width:0;height:44px;padding:2px 9px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:center;line-height:1}
+#earnL{display:block;font-size:19px;color:#ffe9a8;white-space:nowrap;transform-origin:center center;transition:color .2s}
 #earnL.eup{animation:earnUp .35s ease-out}
 @keyframes earnUp{0%{transform:scale(1)}35%{transform:scale(1.18);text-shadow:0 0 10px #ffd23a,0 1px 0 #3b2112}100%{transform:scale(1)}}
 #goalBar{position:relative;height:13px;border-radius:7px;background:#2a160a;box-shadow:inset 0 1px 2px #000a;overflow:hidden}
@@ -112,7 +112,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 @keyframes dgr{to{filter:hue-rotate(-18deg) saturate(1.7) brightness(.85) drop-shadow(0 3px 2px #0007)}}
 #hud .tm.low #tmBar{animation:cpulse .6s infinite alternate}
 #combo{display:flex;height:44px;border:0 solid transparent;border-radius:0;border-image:url(assets/hud_combo.png) 60 fill/16px stretch;background:none;box-shadow:none;filter:drop-shadow(0 3px 2px #0007);padding:0 12px 0 10px;gap:4px;color:#fff;text-shadow:0 1px 0 #6a1a0c,0 0 4px #7a1f10;--cs:1}
-#combo.c0{display:none}
+#combo.c0{filter:saturate(.45) brightness(.82) drop-shadow(0 3px 2px #0007);opacity:.92}
 #combo .cf{display:none}
 #combo b{font-size:22px}
 #combo span{display:flex;flex-direction:column}#combo span small{font-size:13px;opacity:1}#combo span em{display:none}
@@ -150,12 +150,12 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 <style>
 #stall{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--red);border-top:0;padding-top:14px;position:relative}
 #stall::before{content:"";position:absolute;left:-2px;right:-2px;top:-46px;height:62px;background:url(assets/awning.png) center/100% 100% no-repeat;filter:drop-shadow(0 4px 3px #0005);pointer-events:none;z-index:2}
-#tray{position:relative;margin:10px 54px 6px 6px;background:url(assets/tray.png) center/100% 100% no-repeat;padding:12px 26px 16px 26px;display:flex;gap:8px;align-items:stretch;min-height:66px}
+#tray{position:relative;margin:18px 54px 6px 6px;background:url(assets/tray.png) center/100% 100% no-repeat;padding:12px 26px 16px 26px;display:flex;gap:8px;align-items:stretch;min-height:66px}
 #tray::after{content:'';position:absolute;inset:0;background:url(assets/tray.png) center/100% 100% no-repeat;clip-path:inset(var(--wall,60%) 0 0 0);pointer-events:none;z-index:3}
-#tray .lbl{flex:none;width:44px;display:flex;flex-direction:column;justify-content:center;gap:5px;font-family:Jua;font-size:16px;color:#7a4b22;text-align:center}
+#tray .lbl{position:absolute;z-index:4;left:16px;top:-15px;height:22px;box-sizing:border-box;padding:0 9px 2px;display:flex;align-items:center;font-family:Jua;font-size:13px;line-height:1;color:#ffe9c4;text-shadow:0 1px 0 #3b2112;border:0 solid transparent;border-image:url(assets/hud_plank.png) 62 fill/9px stretch;filter:drop-shadow(0 2px 1px #0006);pointer-events:none}
 #tray .lbl i{display:block;height:7px;border-radius:5px;background:#0002;overflow:hidden}
 #tray .lbl i b{display:block;height:100%;background:#d18a00;border-radius:5px}
-#tray .lbl.full{color:#c8322a}
+#tray .lbl.full{color:#ff9a8a}
 #tray .rows{position:relative;top:-6px;flex:1;display:flex;flex-direction:row;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden}
 #tray .tr{display:flex;align-items:center;min-height:30px;flex-wrap:nowrap;flex:none}
 #tray .tr .ic{width:calc(var(--fw,34px)*.85);height:26px;object-fit:contain;margin-right:4px;flex:none;filter:drop-shadow(0 1px 1px #0003)}
@@ -674,7 +674,7 @@ function renderTray(){
     return `<div class="tr${k==='burnt'?' bt':''}"><img class="ic" src="${k==='burnt'?'assets/icon_smoke.png':IMG['fill_'+k]}" alt="">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+Array.from({length:norm},(_,i)=>img(k==='burnt'?IMG.fish_burnt:IMG.fish_good,i,norm,pn)).join('')+'</div>';
   }).join('');
   G.pop=null;
-  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">${n}/${cap}</div><div class="rows">${rows}</div><div id="bin" aria-label="쓰레기통">${BINOK?'<img src="assets/bin.png" alt="">':BIN}</div>`;
+  tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">보관 ${n}/${cap}</div><div class="rows">${rows}</div><div id="bin" aria-label="쓰레기통">${BINOK?'<img src="assets/bin.png" alt="">':BIN}</div>`;
   const rw=tr.querySelector('.rows');let fw=34,ovr=.6;
   const ap=()=>{rw.style.setProperty('--fw',fw+'px');rw.style.setProperty('--ovr',-ovr)};ap();
   while(rw.scrollWidth>rw.clientWidth+1&&(ovr<.8||fw>14)){if(ovr<.8)ovr=Math.min(.8,ovr+.03);else fw--;ap()}
