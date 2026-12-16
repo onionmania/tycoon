@@ -84,6 +84,40 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #combo.on em,#combo.hot em{color:#fff}
 #combo.pulse{animation:cpulse .35s ease-out}
 @keyframes cpulse{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+/* ---- 상단 바: 나무 간판 스타일 ---- */
+#hud{gap:6px;padding:8px 8px 5px}
+#hud .day,#pause,#hud .money{border:2px solid #3b2112;border-radius:12px;background:linear-gradient(#9a6640,#6b4228);box-shadow:inset 0 2px 0 #c28a5c,inset 0 -3px 0 #4a2a18,0 3px 0 #2a1608,0 4px 6px #0006;color:#ffe9c4;text-shadow:0 1px 0 #3b2112}
+#hud .day{height:44px;font-size:19px;padding:0 12px}
+#hud .day.hearts{padding:0 10px}
+#pause{width:44px;height:44px;font-size:17px}
+#hud .tm{flex:none;justify-content:center!important;padding-left:0!important}
+#hud .tm.end{flex:none;min-width:50px}
+#hud .day.hearts{padding:0 8px;gap:2px}
+#hud .day.hearts svg.hs{width:19px;height:19px}
+#eStat{font-size:12px}#eStat b{font-size:13px}
+#hud .tm.end~.money #earnL{font-size:16px}
+#hud .tm.end~.money #earnL::before{width:15px;height:15px;margin-right:3px}
+#combo{padding:0 8px 0 6px}
+#hud .money{flex:1;min-width:0;height:44px;padding:2px 9px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;line-height:1}
+#earnL{display:block;font-size:19px;color:#ffe9a8;white-space:nowrap;transform-origin:left center;transition:color .2s}
+#earnL.up{animation:earnUp .35s ease-out}
+@keyframes earnUp{0%{transform:scale(1)}35%{transform:scale(1.18);text-shadow:0 0 10px #ffd23a,0 1px 0 #3b2112}100%{transform:scale(1)}}
+#goalBar{position:relative;height:13px;border-radius:7px;background:#2a160a;box-shadow:inset 0 1px 2px #000a;overflow:hidden}
+#goalBar u{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:linear-gradient(#ffd96a,#f08a1c);transition:width .35s ease-out}
+#goalBar.done u{background:linear-gradient(#a8f59a,#43b84a)}
+#hud .money #goalL{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:11px/1 "Gowun Dodum",sans-serif;opacity:1;color:#fff;text-shadow:0 1px 1px #000c;white-space:nowrap}
+#hud .day.danger{animation:dgr .6s infinite alternate}
+@keyframes dgr{to{background:linear-gradient(#c8453a,#8c241c)}}
+#hud .tm.low #tmBar{animation:cpulse .6s infinite alternate}
+#combo{display:flex;height:44px;border:2px solid #7a1f10;border-radius:12px;padding:0 10px 0 7px;gap:4px;color:#fff;text-shadow:0 1px 0 #6a1a0c;--cs:1}
+#combo.c0{display:none}
+#combo .cf{font-style:normal;font-size:calc(19px*var(--cs));line-height:1;filter:drop-shadow(0 0 4px #ffb21e);transition:font-size .2s}
+#combo b{font-size:22px}
+#combo span{display:none}
+#combo.on{background:linear-gradient(#ffb21e,#e8641a);box-shadow:0 3px 0 #7a1f10,0 0 12px #ff9a2e99,inset 0 2px 0 #ffe29a}
+#combo.hot{background:linear-gradient(#ff7a1e,#d6261a);box-shadow:0 3px 0 #5a0d06,0 0 16px #ff5a2ecc,inset 0 2px 0 #ffb27a}
+#combo.pop{animation:cpop .35s ease-out}
+@keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-4deg)}100%{transform:scale(1)}}
 #street{position:relative;min-height:168px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
 #street{background:url(assets/bg_street.jpg) center 38%/cover no-repeat}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
@@ -105,8 +139,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 <div id="hud">
   <div class="day" id="dayL">1일차</div>
   <div class="tm"><div id="tmTip"></div><div id="eStat"><span id="eT">⏱ 0:00</span><b id="eL">Lv.1</b></div><div id="tmBar"><div class="pie"></div><img class="fr" src="assets/timer_frame.png" alt=""><svg viewBox="0 0 300 347" aria-hidden="true"><g stroke="#8a4a1f" stroke-width="7" stroke-linecap="round"><line x1="150" y1="98" x2="150" y2="116" transform="rotate(0 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(30 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(60 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(90 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(120 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(150 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(180 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(210 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(240 150 196)"/><line x1="150" y1="98" x2="150" y2="116" transform="rotate(270 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(300 150 196)"/><line x1="150" y1="98" x2="150" y2="108" transform="rotate(330 150 196)"/></g><g class="hand"><path d="M150 196V118" stroke="#6b3b1b" stroke-width="10" stroke-linecap="round"/></g><circle cx="150" cy="196" r="13" fill="#6b3b1b"/></svg></div></div>
-  <div class="money"><span id="earnL">0원</span><small id="goalL">목표 3,000원</small></div>
-  <div id="combo" class="c0" aria-label="황금 콤보"><b>0</b><span><small>콤보</small><em>+0%</em></span></div>
+  <div class="money"><span id="earnL">0원</span><div id="goalBar"><u></u><small id="goalL">목표 3,000원</small></div></div>
+  <div id="combo" class="c0" aria-label="황금 콤보"><i class="cf">🔥</i><b>0</b><span><small>콤보</small><em>+0%</em></span></div>
   <button id="pause" aria-label="일시정지">⏸</button>
 </div>
 <div id="street"></div>
@@ -710,17 +744,36 @@ function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.
 function float(el,txt,dy=0,cls=''){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float'+(cls?' '+cls:'');d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';if(cls)d.style.left=Math.max(70,Math.min(a.width/S-70,(r.left-a.left)/S+r.width/S/2))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),2600)}
 function pop(el,txt){float(el,txt)}
 
+// 금액이 오를 때 숫자가 차르륵 올라가요
+function earnTween(v){
+  const el=$('earnL');
+  if(el._tgt===v)return;
+  const from=el._cur==null?v:el._cur;
+  el._tgt=v;
+  if(v<from||el._cur==null){el._cur=v;el.textContent=won(v);return}
+  el._from=from;el._t0=performance.now();
+  el.classList.remove('up');void el.offsetWidth;el.classList.add('up');
+  if(el._raf)return;
+  const step=()=>{
+    const k=Math.min(1,(performance.now()-el._t0)/450),e=1-Math.pow(1-k,3);
+    el._cur=Math.round(el._from+(el._tgt-el._from)*e);el.textContent=won(el._cur);
+    if(k<1)el._raf=requestAnimationFrame(step);else el._raf=0;
+  };
+  el._raf=requestAnimationFrame(step);
+}
 function hud(){
   tmTipDraw();
-  $('earnL').textContent=won(G.earned);
+  earnTween(G.earned);
   if(G.endless){const l=Math.max(0,G.lives);$('dayL').innerHTML=Array.from({length:DF.lives},(_,i)=>HEART(i<l)).join('');const t=Math.floor(G.el);$('eT').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('eL').textContent='Lv.'+S.day;$('goalL').style.display='none'}
   else{$('dayL').textContent=S.day+'일차';$('goalL').style.display='';$('goalL').textContent='목표 '+won(G.goal)}
-  $('dayL').classList.toggle('hearts',!!G.endless);$('tmBar').parentNode.classList.toggle('end',!!G.endless);
+  $('dayL').classList.toggle('hearts',!!G.endless);$('dayL').classList.toggle('danger',!!G.endless&&G.lives===1);
+  {const gb=$('goalBar');gb.style.display=G.endless?'none':'';if(!G.endless){gb.firstElementChild.style.width=Math.min(100,G.goal?G.earned/G.goal*100:0)+'%';gb.classList.toggle('done',G.earned>=G.goal)}}
+  $('tmBar').parentNode.classList.toggle('end',!!G.endless);
   const cb=$('combo'),cn=cb.querySelector('b');
-  cb.className=G.combo>=10?'hot':G.combo>0?'on':'c0';
+  cb.className=G.combo>=10?'hot':G.combo>=2?'on':'c0';cb.style.setProperty('--cs',Math.min(1.7,1+G.combo*.06));
   cn.textContent=G.combo;cb.querySelector('em').textContent='+'+(G.combo>=2?G.combo:0)+'%';
-  if(cb._n!==G.combo&&G.combo>0){cb.classList.remove('pulse');void cb.offsetWidth;cb.classList.add('pulse')}cb._n=G.combo;
-  $('earnL').style.color=!G.endless&&G.earned>=G.goal?'#8ff08f':'#fff';
+  if(cb._n!==G.combo&&G.combo>=2){cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}cb._n=G.combo;
+  $('earnL').style.color=!G.endless&&G.earned>=G.goal?'#8ff08f':'#ffe9a8';
   {const pc=Math.max(0,G.t/DF.day*100);$('tmBar').style.setProperty('--p',pc);$('tmBar').style.setProperty('--e',100-pc);$('tmBar').style.setProperty('--a',(100-pc)*3.6);$('tmBar').parentNode.classList.toggle('low',!G.endless&&pc<20)}
 }
 
