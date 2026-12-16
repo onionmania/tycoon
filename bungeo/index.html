@@ -95,12 +95,13 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #hud .day.hearts{padding:0 8px;gap:2px}
 #hud .day.hearts svg.hs{width:19px;height:19px}
 #eStat{font-size:12px}#eStat b{font-size:13px}
-#hud .tm.end~.money #earnL{font-size:16px}
+#hud .tm.end~.money{padding:2px 6px 4px}
+#hud .tm.end~.money #earnL{font-size:15px}
 #hud .tm.end~.money #earnL::before{width:15px;height:15px;margin-right:3px}
-#combo{padding:0 8px 0 6px}
+#combo{padding:0 9px;gap:3px}
 #hud .money{flex:1;min-width:0;height:44px;padding:2px 9px 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left;line-height:1}
 #earnL{display:block;font-size:19px;color:#ffe9a8;white-space:nowrap;transform-origin:left center;transition:color .2s}
-#earnL.up{animation:earnUp .35s ease-out}
+#earnL.eup{animation:earnUp .35s ease-out}
 @keyframes earnUp{0%{transform:scale(1)}35%{transform:scale(1.18);text-shadow:0 0 10px #ffd23a,0 1px 0 #3b2112}100%{transform:scale(1)}}
 #goalBar{position:relative;height:13px;border-radius:7px;background:#2a160a;box-shadow:inset 0 1px 2px #000a;overflow:hidden}
 #goalBar u{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:linear-gradient(#ffd96a,#f08a1c);transition:width .35s ease-out}
@@ -111,9 +112,9 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #hud .tm.low #tmBar{animation:cpulse .6s infinite alternate}
 #combo{display:flex;height:44px;border:2px solid #7a1f10;border-radius:12px;padding:0 10px 0 7px;gap:4px;color:#fff;text-shadow:0 1px 0 #6a1a0c;--cs:1}
 #combo.c0{display:none}
-#combo .cf{font-style:normal;font-size:calc(19px*var(--cs));line-height:1;filter:drop-shadow(0 0 4px #ffb21e);transition:font-size .2s}
+#combo .cf{display:none;font-style:normal;font-size:calc(19px*var(--cs));line-height:1;filter:drop-shadow(0 0 4px #ffb21e);transition:font-size .2s}
 #combo b{font-size:22px}
-#combo span{display:none}
+#combo span{display:flex;flex-direction:column}#combo span small{font-size:13px;opacity:1}#combo span em{display:none}
 #combo.on{background:linear-gradient(#ffb21e,#e8641a);box-shadow:0 3px 0 #7a1f10,0 0 12px #ff9a2e99,inset 0 2px 0 #ffe29a}
 #combo.hot{background:linear-gradient(#ff7a1e,#d6261a);box-shadow:0 3px 0 #5a0d06,0 0 16px #ff5a2ecc,inset 0 2px 0 #ffb27a}
 #combo.pop{animation:cpop .35s ease-out}
@@ -752,7 +753,7 @@ function earnTween(v){
   el._tgt=v;
   if(v<from||el._cur==null){el._cur=v;el.textContent=won(v);return}
   el._from=from;el._t0=performance.now();
-  el.classList.remove('up');void el.offsetWidth;el.classList.add('up');
+  el.classList.remove('eup');void el.offsetWidth;el.classList.add('eup');
   if(el._raf)return;
   const step=()=>{
     const k=Math.min(1,(performance.now()-el._t0)/450),e=1-Math.pow(1-k,3);
