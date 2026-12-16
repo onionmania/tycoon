@@ -279,7 +279,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .wal{font-family:Jua;font-size:20px;color:#b36b00}
 .res{font-family:Jua;font-size:34px;margin:6px 0}
 .big.kakao{background:#fee500;color:#3a1d1d;box-shadow:0 4px 0 #c9b300;margin-bottom:8px}
-.news{background:#fff;border:2px solid #e7d3a8;border-radius:12px;padding:8px 10px;font-size:14px;margin:8px 0}
+.news{background:#fff;border:2px solid #e7d3a8;border-radius:12px;padding:8px 10px;font-size:14px;margin:8px 0;text-align:center;line-height:1.4}
+.news .nh{display:block;font-family:Jua;font-size:16px;color:#a8731a;margin-bottom:2px}
 .medal{font-size:84px;line-height:1.1;margin-top:4px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
 .stats div{background:#fff;border:2px solid #e7d3a8;border-radius:14px;padding:9px 6px 8px;box-shadow:0 3px 0 #e7d3a8;display:flex;flex-direction:column;gap:3px}
@@ -864,11 +865,13 @@ function ending(){
 function shopStage(ok){
   $('endCard').innerHTML=`<h2>가게 정비</h2>
    <p class="wal">💰 지갑 ${won(S.wallet)}</p>
-   <p class="news">📢 ${S.day}일차 소식: ${mis().note}</p>
+   <div class="news"><b class="nh">📢 ${S.day}일차 소식</b>${mis().note}</div>
    <div class="shop" id="shop"></div>
-   <button class="big" id="nextBtn">${ok?S.day+'일차 시작':'다시 도전'}</button>`;
+   <button class="big" id="nextBtn">${ok?S.day+'일차 시작':'다시 도전'}</button>
+   <button class="big sub" id="homeBtn">처음 화면으로</button>`;
   renderShop();lock($('shop'),900);lock($('nextBtn'),900);
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;startDay()};
+  $('homeBtn').onclick=()=>{sfx('tap');$('ovEnd').hidden=true;toStart()};
 }
 // ---- 결과창을 화면 그대로 이미지로 (html-to-image) ----
 let SHOTLIB=null,SHOTFONT=null;

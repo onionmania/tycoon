@@ -568,7 +568,7 @@ function endDay(){
   $('endCard').innerHTML=`<h2>${fin?'🎉 10일 완주!':ok?'🎉 '+dn+'일차 성공!':'😢 '+dn+'일차 실패'}</h2>
    <p>번 돈 <b>${won(G.earned)}</b> / 목표 ${won(G.goal)}</p>
    <div class="stats"><div><small>받은 손님</small><b>${G.served}명</b></div><div><small>완벽한 라면</small><b>${G.perfect}그릇</b></div><div><small>최고 콤보</small><b>${G.bestCombo}콤보</b></div><div><small>놓친 손님</small><b>${G.angry}명</b></div></div>
-   ${ok&&!fin?'<p>📢 '+(dn+1)+'일차 소식: '+MIS[dn].note+'</p>':''}
+   ${ok&&!fin?'<p style="text-align:center;line-height:1.4;margin:8px 0"><b style="display:block;font-family:Jua;font-size:16px">📢 '+(dn+1)+'일차 소식</b>'+MIS[dn].note+'</p>':''}
    ${fin?LBBOX:''}
    ${ok&&!fin&&SAVE.burn<4?'<button class="big sub" id="upBtn2"></button>':''}
    <button class="big" id="nextBtn">${fin?'처음 화면으로':ok?(dn+1)+'일차 시작':'다시 도전'}</button><button class="big sub" id="homeBtn">처음 화면으로</button>`;
