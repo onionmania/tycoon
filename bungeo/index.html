@@ -50,7 +50,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #hud .day,#combo,#pause{height:40px;border:0;border-radius:20px;background:#ffffff33;box-shadow:inset 0 0 0 2px #ffffff5c;color:#fff;font-family:Jua;display:flex;align-items:center;justify-content:center;flex:none}
 #hud .day{font-size:20px;padding:0 14px;min-width:40px;line-height:1}
 #hud .day.hearts{padding:0 14px;gap:3px}
-#hud .day svg.hs{width:22px;height:22px;display:block;flex:none;overflow:visible}
+#hud .day .hs{width:22px;height:22px;display:block;flex:none;object-fit:contain}
 #eStat{display:none;flex-direction:column;align-items:center;justify-content:center;font-family:Jua;line-height:1.25;color:#fff;font-size:14px;white-space:nowrap;text-align:center}
 #eStat b{font-weight:400;color:#ffd36b;font-size:15px}
 #hud .tm.end #eStat{display:flex}#hud .tm.end #tmBar{display:none}
@@ -86,14 +86,15 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 @keyframes cpulse{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 /* ---- 상단 바: 나무 간판 스타일 ---- */
 #hud{gap:6px;padding:8px 8px 5px}
-#hud .day,#pause,#hud .money{border:2px solid #3b2112;border-radius:12px;background:linear-gradient(#9a6640,#6b4228);box-shadow:inset 0 2px 0 #c28a5c,inset 0 -3px 0 #4a2a18,0 3px 0 #2a1608,0 4px 6px #0006;color:#ffe9c4;text-shadow:0 1px 0 #3b2112}
+#hud .day,#hud .money{border:0 solid transparent;border-radius:0;border-image:url(assets/hud_plank.png) 62 fill/16px stretch;background:none;box-shadow:none;filter:drop-shadow(0 3px 2px #0007);color:#ffe9c4;text-shadow:0 1px 0 #3b2112}
+#pause{border:0;border-radius:0;background:url(assets/hud_plank_sq.png) center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 3px 2px #0007);color:#ffe9c4;text-shadow:0 1px 0 #3b2112}
 #hud .day{height:44px;font-size:19px;padding:0 12px}
 #hud .day.hearts{padding:0 10px}
 #pause{width:44px;height:44px;font-size:17px}
 #hud .tm{flex:none;justify-content:center!important;padding-left:0!important}
 #hud .tm.end{flex:none;min-width:50px}
 #hud .day.hearts{padding:0 8px;gap:2px}
-#hud .day.hearts svg.hs{width:19px;height:19px}
+#hud .day.hearts .hs{width:21px;height:21px}
 #eStat{font-size:12px}#eStat b{font-size:13px}
 #hud .tm.end~.money{padding:2px 6px 4px}
 #hud .tm.end~.money #earnL{font-size:15px}
@@ -108,15 +109,15 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #goalBar.done u{background:linear-gradient(#a8f59a,#43b84a)}
 #hud .money #goalL{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:11px/1 "Gowun Dodum",sans-serif;opacity:1;color:#fff;text-shadow:0 1px 1px #000c;white-space:nowrap}
 #hud .day.danger{animation:dgr .6s infinite alternate}
-@keyframes dgr{to{background:linear-gradient(#c8453a,#8c241c)}}
+@keyframes dgr{to{filter:hue-rotate(-18deg) saturate(1.7) brightness(.85) drop-shadow(0 3px 2px #0007)}}
 #hud .tm.low #tmBar{animation:cpulse .6s infinite alternate}
-#combo{display:flex;height:44px;border:2px solid #7a1f10;border-radius:12px;padding:0 10px 0 7px;gap:4px;color:#fff;text-shadow:0 1px 0 #6a1a0c;--cs:1}
+#combo{display:flex;height:44px;border:0 solid transparent;border-radius:0;border-image:url(assets/hud_combo.png) 60 fill/16px stretch;background:none;box-shadow:none;filter:drop-shadow(0 3px 2px #0007);padding:0 12px 0 10px;gap:4px;color:#fff;text-shadow:0 1px 0 #6a1a0c,0 0 4px #7a1f10;--cs:1}
 #combo.c0{display:none}
-#combo .cf{display:none;font-style:normal;font-size:calc(19px*var(--cs));line-height:1;filter:drop-shadow(0 0 4px #ffb21e);transition:font-size .2s}
+#combo .cf{display:none}
 #combo b{font-size:22px}
 #combo span{display:flex;flex-direction:column}#combo span small{font-size:13px;opacity:1}#combo span em{display:none}
-#combo.on{background:linear-gradient(#ffb21e,#e8641a);box-shadow:0 3px 0 #7a1f10,0 0 12px #ff9a2e99,inset 0 2px 0 #ffe29a}
-#combo.hot{background:linear-gradient(#ff7a1e,#d6261a);box-shadow:0 3px 0 #5a0d06,0 0 16px #ff5a2ecc,inset 0 2px 0 #ffb27a}
+#combo.on{filter:drop-shadow(0 0 8px #ff9a2eaa) drop-shadow(0 3px 2px #0007)}
+#combo.hot{filter:saturate(1.35) drop-shadow(0 0 12px #ff4a1ecc) drop-shadow(0 3px 2px #0007)}
 #combo.pop{animation:cpop .35s ease-out}
 @keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-4deg)}100%{transform:scale(1)}}
 #street{position:relative;min-height:168px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
@@ -476,7 +477,7 @@ const SX={
   dayWin(){[523,659,784,1047].forEach((f,i)=>{tone({f,type:'triangle',dur:.4,vol:.12,at:i*.13});tone({f:f*2,dur:.3,vol:.03,at:i*.13})});[523,659,784,1047].forEach(f=>tone({f,type:'triangle',dur:.9,vol:.07,at:.55}))},
   dayLose(){[392,349,311,262].forEach((f,i)=>tone({f,type:'sawtooth',dur:.35,vol:.07,at:i*.18,lp:900}))}
 };
-const HEART=on=>'<svg class="hs" viewBox="0 0 24 24"><path d="M12 21.2 3.9 13.3C1.4 10.8 1.6 7 4.2 5.2c2.2-1.5 5-.9 6.6 1.1l1.2 1.5 1.2-1.5c1.6-2 4.4-2.6 6.6-1.1 2.600 1.800 2.800 5.600.3 8.100z" '+(on?'fill="#ff5a6a" style="filter:drop-shadow(0 0 4px #ff5a6a88)"':'fill="none" stroke="#ffffff66" stroke-width="2"')+'/></svg>';
+const HEART=on=>'<img class="hs" src="assets/hud_heart'+(on?1:0)+'.png" alt="">';
 function sfx(name,...a){
   if(!actx())return;
   let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
