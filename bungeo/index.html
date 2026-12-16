@@ -128,7 +128,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #tray .tr .fs:not(.g){cursor:pointer}
 #tray .tr .fs{transform:rotate(60deg);width:var(--fw,34px);height:auto;margin-left:calc(var(--fw,34px)*var(--ovr,-.53));flex:none;filter:drop-shadow(0 1px 1px #0004)}
 #tray .tr .ic+.fs{margin-left:0}
-#tray .tr .fs.g{filter:drop-shadow(0 0 3px #fff3a0) drop-shadow(0 1px 1px #0004) saturate(1.25)}
+#tray .tr .fs.g{filter:sepia(.4) saturate(1.7) brightness(1.1) drop-shadow(0 0 4px #ffd23a) drop-shadow(0 0 8px #ffb21e99) drop-shadow(0 1px 1px #0004)}
 #tray .tr .fs.g+.fs:not(.g){margin-left:calc(var(--fw,34px)*var(--ovr,-.53) + 12px)}
 #tray .tr .fs.pop{animation:plop .3s ease-out}
 #bin{position:absolute;right:-50px;top:calc(50% - 23px);width:46px;height:46px;display:flex;align-items:center;justify-content:center;z-index:4;filter:drop-shadow(0 1px 1px #0005);transition:transform .12s;touch-action:none}
@@ -169,6 +169,10 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .mold .fi[hidden]{display:none}
 .mold.flipping{animation:flipTile .55s cubic-bezier(.4,.1,.3,1)}
 @keyframes flipTile{0%{transform:perspective(520px) rotateY(0) scale(1)}49%{transform:perspective(520px) rotateY(88deg) scale(1.06)}51%{transform:perspective(520px) rotateY(-88deg) scale(1.06)}100%{transform:perspective(520px) rotateY(0) scale(1)}}
+.mold .fi.gf{filter:sepia(.45) saturate(1.7) brightness(1.1) drop-shadow(0 0 5px #ffd23a) drop-shadow(0 0 12px #ffb21eaa);animation:gfp .9s ease-in-out infinite alternate}
+@keyframes gfp{from{filter:sepia(.45) saturate(1.6) brightness(1.05) drop-shadow(0 0 4px #ffd23a) drop-shadow(0 0 8px #ffb21e88)}to{filter:sepia(.5) saturate(1.9) brightness(1.2) drop-shadow(0 0 8px #fff07a) drop-shadow(0 0 18px #ffb21e)}}
+.mold.perfect::after{content:"✨";position:absolute;right:8%;top:6%;font-size:20px;animation:gsp .9s ease-in-out infinite alternate;pointer-events:none;z-index:3}
+@keyframes gsp{from{transform:scale(.7) rotate(-15deg);opacity:.6}to{transform:scale(1.15) rotate(15deg);opacity:1}}
 .mold .dot{position:absolute;left:46%;top:47%;width:34%;margin:-13.6% 0 0 -17%;pointer-events:none;animation:plop .3s ease-out;filter:drop-shadow(0 2px 2px #0005)}
 .mold.s2 .dot{left:54%}
 @keyframes plop{from{transform:rotate(60deg) scale(.2);opacity:0}}
@@ -523,6 +527,12 @@ function flameAt(i){
   else f.innerHTML=[8,25,43,61,78].map((l,j)=>'<i style="left:'+l+'%;height:'+(56+(j%3)*12)+'%;animation-delay:-'+(j*.05)+'s"></i>').join('');
   g.appendChild(f);setTimeout(()=>f.remove(),700);
 }
+// 꺼낸 뒤 틀이 오른쪽을 보고 있으면 뒤집기 애니메이션으로 다시 왼쪽을 보게 해요
+function unflip(i){
+  const m=G.molds[i];if(!(m.dir|0))return;
+  m.prevSrc=G.els[i].src||null;m.flipAt=performance.now();m.dirFrom=1;m.dir=0;
+  setTimeout(()=>{if(G&&G.molds[i]===m)drawMold(i)},290);setTimeout(()=>{if(G&&G.molds[i]===m)drawMold(i)},580);
+}
 function drawMold(i){
   const m=G.molds[i],e=G.els[i],el=e.el;
   const cook=m.st==='c1'||m.st==='c2';
@@ -530,6 +540,7 @@ function drawMold(i){
   const src=m.st==='empty'?'':(m.st==='batter'||m.st==='filled')?'raw':m.st==='burnt'?'burnt':m.p<.4?'raw':m.p<OK?'under':m.p<PF0?'good':m.p<=PF1?'gold':'dark';
   const fsrc=(performance.now()-(m.flipAt||0)<275&&m.prevSrc!=null)?m.prevSrc:src;
   if(fsrc!==e.src){e.src=fsrc;e.fi.hidden=!fsrc;if(fsrc)e.fi.src=IMG['fish_'+fsrc]}
+  e.fi.classList.toggle('gf',fsrc==='gold');
   const showDot=m.st==='filled'||(m.st==='c1'&&m.f&&m.p-(m.fp||0)<.35);
   e.dot.hidden=!showDot;
   if(showDot){const ds=DOLLOP[m.f];if(e.dot.dataset.s!==ds){e.dot.dataset.s=ds;e.dot.src=ds}e.dot.style.opacity=m.st==='filled'?1:1-(m.p-(m.fp||0))/.35}
@@ -562,15 +573,11 @@ function tapMold(i){
     if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 쓰레기통에 버리거나 팔아요');bump(el);return}
     const gold=m.q1&&m.p>=PF0&&m.p<=PF1;
     G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
+    unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
   }else if(m.st==='burnt'){
-    if(G.tray.length>=UP.tray.lv[S.tray]){
-      // 진열대가 꽉 차면 탄 붕어빵은 바로 쓰레기통으로
-      Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('trash');
-      const b=$('bin');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');float(b,'버림',-14)}
-      drawMold(i);return}
-    G.tray.push({f:'burnt',g:false});G.pop={f:'burnt',g:false};
-    Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('take');renderTray();
+    // 탄 붕어빵은 보관함에 가지 않고 언제나 바로 쓰레기통으로
+    unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('trash');
+    const b=$('bin');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');float(b,'버림',-14)}
   }
   drawMold(i);
 }
