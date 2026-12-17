@@ -163,7 +163,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
 #rkSeg button{min-height:44px;font-size:18px}
 #rkList{list-style:none;margin:8px 0 10px;padding:3px 4px;max-height:48vh;overflow:auto;text-align:left}
-#rkList li{display:grid;grid-template-columns:22px minmax(0,1fr) 34px 50px 58px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-size:15px}
+#rkList li{display:grid;grid-template-columns:26px minmax(0,1fr) 34px 50px 58px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-size:15px}
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
@@ -650,7 +650,7 @@ async function lbPost(mode,name,score,sub){
   if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
 }
 async function lbTop(mode){
-  const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:20}})});
+  const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})});
   if(!r.ok)throw'net';const a=await r.json();
   return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
 }
