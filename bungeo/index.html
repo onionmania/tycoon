@@ -1062,15 +1062,19 @@ const LBBAD=/시발|씨발|병신|좆|지랄|새끼|fuck|shit/i;
 const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,6);
 const lbMe=()=>{try{return localStorage.getItem('golmok-name')||''}catch(e){return ''}};
 async function lbPost(mode,name,score,sub){
+  LBC={};
   name=lbClean(name);if(!name)throw'name';if(LBBAD.test(name))throw'bad';
   const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
   const r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
 }
+let LBC={};
 async function lbTop(mode){
-  const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})});
+  const hit=LBC[mode];if(hit&&Date.now()-hit.t<60000)return hit.a;
+  const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}]}})});
   if(!r.ok)throw'net';const a=await r.json();
-  return a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
+  const out=a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',at:+((f.at&&f.at.integerValue)||0)}});
+  LBC[mode]={t:Date.now(),a:out};return out;
 }
 function lbBind(mode,score,sub){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
@@ -1123,7 +1127,7 @@ async function admTap(x,li){
   admN=0;
   if(!await admAsk('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원','지우기','취소'))return;
   try{
-    const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
+    LBC={};const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
     if(!r.ok)throw r.status;
     sfx('trash');li.remove();
   }catch(e){admAsk('지우지 못했어요 ('+e+')\nFirebase 규칙에서 삭제를 허용했는지 확인해 주세요','확인')}
