@@ -73,9 +73,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .bn.over .lbl{color:#ffd24a}
 .gauge{position:relative;width:86%;height:12px;border-radius:6px;margin-top:4px;background:linear-gradient(90deg,#8aa 0 36.7%,#7c4 36.7% 56.7%,#fb3 56.7% 76.7%,#c84 76.7% 93.3%,#844 93.3%);overflow:visible;opacity:.25}
 .gauge.on{opacity:1}
-.gauge b{position:absolute;top:-4px;width:4px;height:20px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000;left:0}
+.gauge b{display:none;position:absolute;z-index:2;top:-4px;width:3px;height:26px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000;left:0}
 .gauge.boil{background:linear-gradient(90deg,#4aa3d8,#bfe3f5)}
-.gauge.boil b{background:#fff}
+.gauge.boil b,.gauge.nd b{display:block}
 /* 도구 */
 #tools{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 8px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#3a2418}
 .tl{border:0;border-radius:12px;background:#f6e6c8;box-shadow:0 3px 0 #b89a6a;padding:5px 2px 4px;font-family:inherit;font-size:13px;color:#3a2414;display:flex;flex-direction:column;align-items:center;gap:1px}
@@ -153,9 +153,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #burners .stk .tops{left:26%;width:48%;top:auto;bottom:auto;top:30%;z-index:3}
 #burners .stk .stm{left:38%;width:24%;top:-4%;bottom:auto;z-index:4}
 #burners .stk .cl{right:4%;top:6%;width:28%;z-index:4}
-#burners .lbl{position:absolute;left:4%;right:4%;top:1%;margin:0;z-index:5;font-size:12px;line-height:1.2;min-height:0;padding:2px 4px;border-radius:9px;background:#000a;text-shadow:none}
-#burners .lbl:empty{display:none}
-#burners .gauge{position:absolute;left:12%;width:76%;bottom:17%;margin:0;z-index:5}
+#burners .gauge{position:absolute;left:-2%;width:104%;height:19px;bottom:17%;margin:0;z-index:5;opacity:1;border:1.5px solid #000a;box-shadow:0 2px 0 #0006}
+#burners .bn.lock .gauge{display:none}
+.gauge .gt{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-family:Jua,sans-serif;font-size:11.5px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 1px #000;white-space:nowrap;pointer-events:none}
+.gauge.empty{background:#59534c}
+.gauge.ready{background:linear-gradient(#5ab4e6,#2b86c6);animation:rdy .9s ease-in-out infinite alternate}
+@keyframes rdy{to{filter:brightness(1.25)}}
+.gauge.over{background:linear-gradient(#ffd24a,#e8901c);animation:rdy .45s ease-in-out infinite alternate}
+.gauge.over .gt{color:#5a2a00;text-shadow:0 1px 0 #fff8}
+.gauge.boil{background:linear-gradient(90deg,#2f8fcc,#8fd0ef)}
 #mineList{list-style:none;margin:6px 0 10px;padding:0;max-height:30vh;overflow:auto;text-align:left}
 #mineList li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:#fff;margin-bottom:4px;font-size:16px}
 #mineList li span{flex:1;color:#8a6a3a}
@@ -311,7 +317,7 @@ const TOP={
   tteok:{n:'떡',e:'🍡',g:'drop'},mandu:{n:'만두',e:'🥟',g:'drop'}
 };
 const TOOLS=[
-  {k:'water',e:'💧',n:'물'},{k:'noodle',e:'🍜',n:'면'},{k:'soup',e:'🧂',n:'스프'},{k:'spice',e:'🌶️',n:'고춧가루'},{k:'serve',e:'🥢',n:'담기'},
+  {k:'water',e:'💧',n:'물'},{k:'noodle',e:'🍜',n:'면'},{k:'soup',e:'🧂',n:'스프'},{k:'spice',e:'🌶️',n:'고추'},{k:'serve',e:'🥢',n:'담기'},
   {k:'pa',e:'🌿',n:'파'},{k:'egg',e:'🥚',n:'계란'},{k:'cheese',e:'🧀',n:'치즈'},{k:'tteok',e:'🍡',n:'떡'},{k:'mandu',e:'🥟',n:'만두'}
 ];
 const PREF={k:'꼬들',n:'보통',p:'푹'};
@@ -374,7 +380,7 @@ $('tools').addEventListener('pointerdown',e=>{
   buildTools();
 });
 function buildBurners(){
-  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b></div><div class="lbl"></div></div>`).join('');
+  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b><span class="gt"></span></div></div>`).join('');
   G.bel=[...$('burners').children];
   G.bel.forEach((el,i)=>el.addEventListener('pointerdown',()=>tapPot(i)));
 }
@@ -389,7 +395,7 @@ function fly(t,el){const r=el.getBoundingClientRect(),a=$('app').getBoundingClie
 function say(i,t){const el=G.cel[i],s=document.createElement('div');s.className='say';s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),1600)}
 
 // ---------- 냄비 ----------
-const newPot=()=>({st:'empty',b:0,noodle:false,soggy:false,d:0,soup:false,spice:0,tops:[],over:false,overT:0,wipe:0,idle:0});
+const newPot=()=>({st:'empty',b:0,noodle:false,soggy:false,d:0,soup:false,mixed:false,sT:0,spice:0,tops:[],over:false,overT:0,wipe:0,idle:0});
 function tapPot(i){
   if(paused||i>=cfg().burn)return;
   const p=G.pots[i],el=G.bel[i];
@@ -404,63 +410,64 @@ function tapPot(i){
   if(T==='water'){if(p.st!=='empty'){hint('이미 물이 있어요');sfx('no');return}p.st='water';p.b=0;sfx('water');drawPot(i);return}
   if(p.st==='empty'){hint('먼저 💧물을 부어요');sfx('no');bump(el);return}
   if(T==='noodle'){if(p.noodle){hint('면은 이미 넣었어요');return}p.noodle=true;p.d=0;if(p.b<1){p.soggy=true;hint('앗, 물이 안 끓었는데 넣어서 면이 불어요');}sfx('plop');drawPot(i);return}
-  if(T==='soup'){if(p.soup){hint('스프는 이미 넣었어요');return}p.soup=true;sfx('plop');drawPot(i);return}
-  if(T==='spice'){if(p.spice>=3){hint('더 매우면 못 먹어요!');return}p.spice++;sfx('pepper');fly('🌶️'.repeat(p.spice),el);drawPot(i);return}
+  if(T==='soup'){if(p.soup){hint('스프는 이미 넣었어요');return}p.soup=true;p.mixed=false;p.sT=0;sfx('plop');drawPot(i);return}
+  if(T==='spice'){if(p.spice>=3){hint('더 매우면 못 먹어요!');return}openPrep('chili',i);return}
   if(TOP[T]){if(p.tops.includes(T)){hint(TOP[T].n+'은(는) 이미 넣었어요');return}openPrep(T,i);return}
 }
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function addChili(i){const p=G.pots[i];if(!p||p.st==='empty'||p.spice>=3)return;p.spice++;sfx('pepper');drawPot(i)}
 function addTop(k,i){const p=G.pots[i];if(!p||p.st==='empty'||p.tops.includes(k))return;p.tops.push(k);sfx('plop');drawPot(i)}
 function holdClear(){if(G&&G.held!=null){G.held=null;G.bel.forEach(e=>e.classList.remove('held'))}}
 function drawPot(i){
   const p=G.pots[i],el=G.bel[i],lock=i>=cfg().burn;
   el.classList.toggle('lock',lock);el.classList.toggle('over',p.over);
   const pt=el.querySelector('.pt'),bu=el.querySelector('.fl');
-  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.soup?'pot_done':'pot_noodle'):p.b>=1?'pot_boil':'pot_water');
+  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.soup?(p.mixed?'pot_done':'pot_soup'):'pot_noodle'):p.b>=1?'pot_boil':'pot_water');
   {const fn=(lock||p.st==='empty')?0:p.over?3:(!p.noodle&&p.b<1)?1:2;if(fn){setImg(bu,'fl_'+fn);bu.style.display='block'}else bu.style.display='none'}
   el.querySelector('.tops').innerHTML=p.tops.map(k=>IM('top_'+k)).join('')+(IM('fx_chili','ch')).repeat(p.spice);
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=1&&!p.over)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
   const g=el.querySelector('.gauge'),m=g.querySelector('b');
-  if(p.noodle){g.className='gauge on';m.style.left=Math.min(100,p.d/1.5*100)+'%'}
-  else if(p.st!=='empty'&&p.b<1){g.className='gauge on boil';m.style.left=(p.b*100)+'%'}
-  else g.className='gauge';
-  let L='';
-  if(lock)L='';else if(p.over)L='넘쳤어요! 톡톡 닦아요 '+(3-p.wipe);
-  else if(p.st==='empty')L='빈 냄비';else if(!p.noodle)L=p.b<1?'물 데우는 중':'보글보글! 면 넣어요';
-  else L={raw:'익는 중',k:'꼬들꼬들',n:'딱 좋아요',p:'푹 익었어요',mush:'퍼졌어요…'}[zone(p.d)]+(p.soup?'':' · 스프!');
-  el.querySelector('.lbl').textContent=L;
+  let gc='gauge on',L='';
+  if(lock){gc='gauge'}
+  else if(p.over){gc+=' over';L='넘침! 톡톡 '+(3-p.wipe)}
+  else if(p.st==='empty'){gc+=' empty';L='빈 냄비'}
+  else if(!p.noodle){if(p.b<1){gc+=' boil';m.style.left=(p.b*100)+'%';L='물 데우는 중'}else{gc+=' ready';L='끓었어요! 면 넣기'}}
+  else{gc+=' nd';m.style.left=Math.min(100,p.d/1.5*100)+'%';L={raw:'익는 중',k:'꼬들꼬들',n:'딱 좋아요',p:'푹 익었어요',mush:'퍼졌어요…'}[zone(p.d)]+(p.soup?'':' · 스프!')}
+  g.className=gc;g.querySelector('.gt').textContent=L;
 }
 
 // ---------- 손질 (파 썰기 · 치즈 벗기기 · 계란 깨기) ----------
 let PR=null;
+const PG=k=>k==='chili'?{e:'🌶️',n:'고추',g:'chop'}:TOP[k];
 function openPrep(k,i){
-  PR={k,i,n:0};const t=TOP[k],st=$('stage');$('prep').hidden=false;$('pbar').firstElementChild.style.width='0';
+  PR={k,i,n:0};const t=PG(k),st=$('stage');$('prep').hidden=false;$('pbar').firstElementChild.style.width='0';
   $('pTitle').textContent=t.e+' '+t.n;
-  if(t.g==='chop'){$('pSub').textContent='칼을 위에서 아래로 쓱! 3번 썰어요';PR.need=3;st.innerHTML='<div class="leek" id="leek">'+IM('prep_leek')+'</div><div class="knife" id="knife">'+IM('prep_knife')+'</div>'}
+  if(t.g==='chop'){$('pSub').textContent='칼을 위에서 아래로 쓱! 3번 썰어요';PR.need=3;st.innerHTML='<div class="leek" id="leek">'+IM(k==='chili'?'fx_chili':'prep_leek')+'</div><div class="knife" id="knife">'+IM('prep_knife')+'</div>'}
   else if(t.g==='peel'){$('pSub').textContent='비닐을 옆으로 쓱 벗겨요';PR.need=1;st.innerHTML='<div class="cheese">'+IM('top_cheese')+'<div class="film" id="film">'+IM('prep_cheese')+'</div></div>'}
   else if(t.g==='crack'){$('pSub').textContent='톡톡! 두 번 두드려 깨요';PR.need=2;st.innerHTML='<div class="egg" id="egg">'+IM('prep_egg')+'</div>'}
   else {$('pSub').textContent='톡 눌러서 넣어요';PR.need=1;st.innerHTML='<div class="big1">'+IM('top_'+k)+'</div>'}
 }
-function prepProg(){$('pbar').firstElementChild.style.width=Math.min(100,PR.n/PR.need*100)+'%';if(PR.n>=PR.need){const {k,i}=PR;setTimeout(()=>{closePrep();addTop(k,i);hint(TOP[k].n+' 넣었어요!')},220)}}
+function prepProg(){$('pbar').firstElementChild.style.width=Math.min(100,PR.n/PR.need*100)+'%';if(PR.n>=PR.need){const {k,i}=PR;setTimeout(()=>{closePrep();if(k==='chili')addChili(i);else addTop(k,i);hint(PG(k).n+' 넣었어요!')},220)}}
 function closePrep(){$('prep').hidden=true;PR=null}
 $('pX').onclick=closePrep;
 {
   let sx=0,sy=0,down=false,done=false;
   const st=$('stage');
   st.addEventListener('pointerdown',e=>{if(!PR)return;down=true;done=false;sx=e.clientX;sy=e.clientY;st.setPointerCapture&&st.setPointerCapture(e.pointerId);
-    const g=TOP[PR.k].g;
+    const g=PG(PR.k).g;
     if(g==='crack'){PR.n++;sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);if(PR.n>=2)setImg(eg.firstElementChild,'prep_egg_cracked');prepProg()}
     else if(g==='drop'){PR.n=1;sfx('plop');prepProg()}
     else if(g==='chop'){const kn=$('knife');kn.style.left=(20+PR.n*20)+'%';kn.style.top='10%'}
   });
-  st.addEventListener('pointermove',e=>{if(!PR||!down||done)return;const g=TOP[PR.k].g,dx=e.clientX-sx,dy=e.clientY-sy;
+  st.addEventListener('pointermove',e=>{if(!PR||!down||done)return;const g=PG(PR.k).g,dx=e.clientX-sx,dy=e.clientY-sy;
     if(g==='chop'){const kn=$('knife');kn.style.top=(10+Math.max(0,Math.min(dy,80))/2)+'%';
       if(dy>45){done=true;PR.n++;sfx('chop');const l=$('leek'),c=document.createElement('i');c.style.left=(PR.n*25)+'%';l.appendChild(c);kn.style.top='45%';prepProg()}}
     if(g==='peel'){const f=$('film'),a=Math.abs(dx);f.style.transform='translateX('+dx+'px) rotate('+(dx/20)+'deg)';f.style.opacity=Math.max(.15,1-a/160);
       if(!done&&a>25&&!PR.s){PR.s=1;sfx('peel')}
       if(a>110){done=true;PR.n=1;f.style.display='none';prepProg()}}
   });
-  const up=()=>{if(!PR){down=false;return}down=false;const g=TOP[PR.k].g;
+  const up=()=>{if(!PR){down=false;return}down=false;const g=PG(PR.k).g;
     if(g==='chop'){const kn=$('knife');if(kn)kn.style.top='10%'}
     if(g==='peel'&&!done){const f=$('film');if(f){f.style.transform='';f.style.opacity=1}PR.s=0}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
@@ -530,6 +537,7 @@ function loop(now){
     else if(!p.noodle){p.idle+=dt;if(p.idle>10&&!p.over){p.over=true;sfx('over');hint('냄비가 넘쳤어요! 톡톡 닦아요')}}
     if(p.noodle&&p.b>=1){p.d+=dt/D.cook;if(p.d>1.55&&!p.over&&!p.ovDone){p.over=true;sfx('over');hint('너무 오래 끓여서 넘쳤어요!')}}
     else if(p.noodle){p.d+=dt/D.cook*.35}
+    if(p.soup&&!p.mixed){p.sT+=dt;if(p.sT>2.4)p.mixed=true}
     if(p.over){p.overT+=dt;if(p.overT>8){G.pots[i]=newPot();if(G.held===i)holdClear();hint('냄비를 새로 씻었어요');}}
     drawPot(i)}
   G.cust.forEach((cu,i)=>{if(!cu||cu.leaving)return;cu.pat-=dt;const r=cu.pat/cu.max;
@@ -596,9 +604,9 @@ function showStart(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===SAVE.mode));
   const had=SAVE.day>1||SAVE.burn>1;
   $('startBtn').textContent=e?'시작하기':had?SAVE.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').style.display=e?'':had?'':'none';
+  $('resetBtn').style.visibility=(e||had)?'':'hidden';
   $('resetBtn').textContent=e?'내 최고 기록 · '+won(SAVE.best):'처음부터 다시';
-  $('bestL').textContent=e?(SAVE.best?'🏆 최고 매출 '+won(SAVE.best):'\u00a0'):(SAVE.bestDay?'🏅 '+SAVE.bestDay+'일차까지 클리어':'\u00a0');
+  $('bestL').style.display='none';
   const up=$('upBtn');up.style.display=(!e&&SAVE.burn<4)?'':'none';if(!e&&SAVE.burn<4)upBind(up);
 }
 // ---- 화구 늘리기 (10일 도전: 1구에서 시작해 4구까지) ----
