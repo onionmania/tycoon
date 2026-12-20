@@ -300,14 +300,14 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #mineList li span{flex:1;color:#8a6a3a}
 #mineList li em{font-style:normal;color:#c8322a}
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
-#rkList{list-style:none;margin:8px 0 10px;padding:3px 4px;max-height:48vh;overflow:auto;text-align:left}
+#rkList{list-style:none;margin:8px 0 10px;padding:0 4px 3px;max-height:48vh;overflow:auto;text-align:left}
 #rkList li{display:grid;grid-template-columns:26px minmax(0,1fr) 34px 50px 58px;align-items:center;gap:5px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-family:Jua;font-size:15px;color:var(--ink)}
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
 #rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:11px;line-height:1.15}
 #rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
-#rkList li.hd{background:none;padding-top:0;padding-bottom:2px;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0}
+#rkList li.hd{background:var(--cream);padding-top:5px;padding-bottom:4px;border-radius:0;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0;z-index:3;box-shadow:0 4px 0 var(--cream)}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
 #rkList li.me{background:#fff2b8;box-shadow:0 0 0 2px #f2b52b}
 #rkList li.msg{display:flex;justify-content:center;color:#7a4b22;background:#ffffffaa}
@@ -331,8 +331,9 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     </div>
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
-    <button class="big sub" id="resetBtn">처음부터 다시</button>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
+    <button class="big sub" id="mineBtn">🏅 내 최고 기록</button>
+    <button class="big sub" id="resetBtn">처음부터 다시</button>
     <button class="big sub" id="menuBtn" hidden style="display:none;background:none;box-shadow:none;color:#8a6a48;font-size:16px;margin-top:2px">← 다른 게임 고르기</button>
   </div>
 </div>
@@ -818,6 +819,7 @@ function loop(now){
 function endDay(){
   paused=true;
   const ok=G.earned>=G.goal,dn=S.day;sfx(ok?'dayWin':'dayLose');
+  if(ok&&!G.endless){const D=MAIN.dbest=MAIN.dbest||{tot:0,rank:0,day:0,n:0,combo:0,gold:0};D.day=Math.max(D.day,dn)}
   S.log=S.log||{};S.tot=S.tot||{served:0,gold:0,combo:0,bonus:0};S.retries=S.retries||0;
   if(ok){S.log[dn]=G.earned;S.tot.served+=G.served;S.tot.gold+=G.goldSold;S.tot.combo=Math.max(S.tot.combo,G.bestCombo);S.tot.bonus+=G.comboBonus;if(dn<10)S.day++}
   else S.retries++;
@@ -842,6 +844,7 @@ function ending(){
   const gs=MIS.reduce((a,m)=>a+m.goal,0),tot=Object.values(S.log).reduce((a,b)=>a+b,0),ratio=tot/gs,rt=S.retries||0;
   const sc=ratio-rt*.03,rank=sc>=1.25?3:sc>=1.08?2:1,R=[null,['🥉','동메달','골목 장사꾼'],['🥈','은메달','동네 맛집 사장님'],['🥇','금메달','전설의 붕어빵 명인']][rank],T=S.tot;
   if((MAIN.bestRank||0)<rank)MAIN.bestRank=rank;
+  {const D=MAIN.dbest=MAIN.dbest||{tot:0,rank:0,day:0,n:0,combo:0,gold:0};D.tot=Math.max(D.tot,tot);D.rank=Math.max(D.rank,rank);D.day=10;D.n++;D.combo=Math.max(D.combo,T.combo||0);D.gold=Math.max(D.gold,T.gold||0);MAIN.dhist=[{d:Date.now(),e:tot,r:rank}].concat(MAIN.dhist||[]).slice(0,30)}
   sfx('dayWin');setTimeout(()=>sfx('gold'),500);
   $('endCard').innerHTML=`<h2>10일 도전 완료!</h2>
    <div class="medal">${R[0]}</div><div class="res" style="color:#c8322a">${R[1]}</div><p>${R[2]}</p>
@@ -856,7 +859,7 @@ function ending(){
    ${LBBOX}
    <button class="big" id="nextBtn">다시 도전</button>
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
-  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist});save();
+  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist,dbest:MAIN.dbest,dhist:MAIN.dhist});save();
   lbBind('day',tot,R[0]+' '+R[1]);
   lock($('endCard'),1400);
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
@@ -1008,16 +1011,16 @@ function showDiff(){
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
   $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').textContent=e?'내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'처음부터 다시';$('resetBtn').style.visibility=(e||had)?'':'hidden';
+  $('mineBtn').textContent=e?'🏅 내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'🏅 내 최고 기록';$('resetBtn').style.visibility=(!e&&had)?'':'hidden';
   $('bestL').style.display='none';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});
 $('modeSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;MAIN.mode=b.dataset.m;save();sfx('tap');showDiff()});
 showDiff();
 $('startBtn').onclick=()=>{$('ovStart').hidden=true;sfx('dayStart');begin()};
+$('mineBtn').onclick=()=>{sfx('tap');openMine()};
 $('resetBtn').onclick=()=>{
-  if(MAIN.mode==='endless'){sfx('tap');openMine();return}
-  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist});save();showDiff()};
+  MAIN=S=Object.assign(BASE(),{diff:MAIN.diff,mode:MAIN.mode,best:MAIN.best,bestRank:MAIN.bestRank,rec:MAIN.rec,hist:MAIN.hist,dbest:MAIN.dbest,dhist:MAIN.dhist});save();showDiff()};
 // 제목 그림을 글자(크림색) 중심 기준으로 정중앙에 맞춰요 — 붕어빵·장식이 한쪽에 있어도 글자가 가운데 (그림을 바꿔도 자동)
 (function(){const im=$('logoImg');if(!im)return;
   const fix=()=>{try{const w=im.naturalWidth,h=im.naturalHeight;if(!w)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,w,h).data;
@@ -1025,6 +1028,16 @@ $('resetBtn').onclick=()=>{
     if(hi<0||n<50)return;const cen=((lo+hi)/2+sx/n)/2;const off=(w/2-cen)*(im.offsetWidth/w);im.style.transform='translateX('+off.toFixed(1)+'px)'}catch(e){}};
   if(im.complete)fix();else im.addEventListener('load',fix);addEventListener('resize',fix)})();
 function openMine(){
+  if(MAIN.mode!=='endless'){
+    const D=MAIN.dbest||{},dh=MAIN.dhist||[],rk=Math.max(D.rank||0,MAIN.bestRank||0),RN=['','🥉 동메달','🥈 은메달','🥇 금메달'];
+    document.querySelector('#ovMine h2').textContent='🏅 10일 도전 내 기록';$('mineHead').textContent='최근 완주 기록';
+    $('mineStats').innerHTML=[['10일 최고 수입',D.tot?won(D.tot):'-'],['최고 등급',rk?RN[rk]:'-'],['가장 멀리 간 날',D.day?D.day+'일차':'-'],['10일 완주 횟수',(D.n||0)+'번'],['최고 콤보',D.combo?D.combo+'콤보':'-'],['황금 붕어빵 최다',D.gold?D.gold+'개':'-']].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+    const ol=$('mineList');ol.innerHTML='';
+    if(!dh.length)ol.innerHTML='<li class="msg">아직 10일을 끝까지 해낸 기록이 없어요!</li>';
+    dh.slice(0,10).forEach(x=>{const d=new Date(x.d),li=document.createElement('li'),sp=document.createElement('span'),em=document.createElement('em');sp.textContent=(d.getMonth()+1)+'/'+d.getDate()+'  '+(RN[x.r]||'').slice(0,2);em.textContent=won(x.e);li.append(sp,em);ol.appendChild(li)});
+    $('ovMine').hidden=false;return;
+  }
+  document.querySelector('#ovMine h2').textContent='🏆 무한 도전 내 최고 기록';$('mineHead').textContent='최근 기록';
   const R=MAIN.rec||{n:0,time:0,combo:0,served:0,gold:0},b=MAIN.best[MAIN.diff]||0,mm=t=>Math.floor(t/60)+'분 '+t%60+'초';
   $('mineStats').innerHTML=[['최고 매출',won(b)],['가장 오래 버틴 시간',R.time?mm(R.time):'-'],['최고 콤보',R.combo||'-'],['가장 많이 받은 손님',R.served?R.served+'명':'-'],['황금 붕어빵 최다 판매',R.gold?R.gold+'개':'-'],['도전 횟수',R.n+'번']].map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
   const h=MAIN.hist||[],ol=$('mineList');ol.innerHTML='';
