@@ -145,7 +145,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #burners .bn.lock:before{content:"";position:absolute;inset:0;background:#000a;border-radius:12px;z-index:3}
 #burners .bn.lock:after{z-index:4;left:50%;top:50%;transform:translate(-50%,-50%)}
 #burners .stk{position:absolute;inset:0;width:auto;aspect-ratio:auto;pointer-events:none}
-#burners .stk .fl{position:absolute;left:-11%;width:122%;top:-31%;height:auto;z-index:1;animation:flk .18s infinite alternate;transform-origin:50% 74%}
+#burners .stk .fl{position:absolute;left:1%;width:98%;top:-13%;height:auto;z-index:1;animation:flk .18s infinite alternate;transform-origin:50% 74%}
 @keyframes flk{to{transform:scale(1.03,1.06)}}
 #burners .stk .pt{position:absolute;left:2%;width:96%;top:50%;bottom:auto;transform:translateY(-68.86%);z-index:2}
 #burners .bn.over .stk .pt{animation:wobp .25s infinite alternate}
@@ -318,8 +318,8 @@ const TOP={
   tteok:{n:'떡',e:'🍡',g:'drop'},mandu:{n:'만두',e:'🥟',g:'drop'}
 };
 const TOOLS=[
-  {k:'water',e:'💧',n:'물'},{k:'noodle',e:'🍜',n:'면'},{k:'soup',e:'🧂',n:'스프'},{k:'spice',e:'🌶️',n:'고추'},{k:'serve',e:'🥢',n:'담기'},
-  {k:'pa',e:'🌿',n:'파'},{k:'egg',e:'🥚',n:'계란'},{k:'cheese',e:'🧀',n:'치즈'},{k:'tteok',e:'🍡',n:'떡'},{k:'mandu',e:'🥟',n:'만두'}
+  {k:'water',e:'💧',n:'물'},{k:'noodle',e:'🍜',n:'면'},{k:'soup',e:'🧂',n:'스프'},{k:'egg',e:'🥚',n:'계란'},{k:'serve',e:'🥢',n:'담기'},
+  {k:'pa',e:'🌿',n:'파'},{k:'spice',e:'🌶️',n:'고추'},{k:'cheese',e:'🧀',n:'치즈'},{k:'tteok',e:'🍡',n:'떡'},{k:'mandu',e:'🥟',n:'만두'}
 ];
 const PREF={k:'꼬들',n:'보통',p:'푹'};
 // 익힘 게이지: 0~1.5 (덜익음 <.55 · 꼬들 .55~.85 · 보통 .85~1.15 · 푹 1.15~1.4 · 퍼짐 1.4↑)
@@ -339,7 +339,7 @@ const MIS=[
  {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:54000,note:'마지막 날! 최고의 라면을 보여줘요'}
 ];
 // 무한 도전 해금 (레벨은 20초마다 1씩)
-const EUNL=L=>({burn:4,tops:['pa','egg'].concat(L>=4?['cheese']:[],L>=6?['tteok']:[],L>=8?['mandu']:[]),spice:L>=3?(L>=7?3:L>=5?2:1):0,prefs:['n'].concat(L>=2?['k']:[],L>=5?['p']:[])});
+const EUNL=L=>({burn:4,tops:['egg'].concat(L>=4?['pa']:[],L>=6?['cheese']:[],L>=8?['tteok']:[],L>=10?['mandu']:[]),spice:L>=5?(L>=11?3:L>=8?2:1):0,prefs:['n'].concat(L>=4?['k']:[],L>=7?['p']:[])});
 
 const BGS=['밤 포장마차','한강 편의점','동네 분식집','눈 오는 골목','비 오는 날'];
 
@@ -355,8 +355,8 @@ let G=null,tool=null,paused=true,raf=0,last=0;
 const ENDLESS=()=>G&&G.endless;
 const cfg=()=>G.endless?EUNL(G.lv):Object.assign({},MIS[Math.min(SAVE.day,10)-1],{burn:SAVE.burn});
 
-// 난이도 (Lv.10까지 일정하게, 그 뒤엔 완만하게 — 붕어빵 무한 도전과 같은 방식)
-const lvF=L=>L<=10?(L-1)/9:1+(L-10)*.04;
+// 난이도 (Lv.12까지 일정하게, 그 뒤엔 완만하게 — 붕어빵 무한 도전과 같은 방식)
+const lvF=L=>L<=12?(L-1)/11:1+(L-12)*.04;
 function diff(){
   const x=G.endless?Math.min(1.8,lvF(G.lv)):(SAVE.day-1)/9;
   return {
