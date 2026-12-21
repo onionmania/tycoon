@@ -637,6 +637,17 @@ $('mineBtn').onclick=()=>{sfx('tap');openMine()};
 $('resetBtn').onclick=()=>{sfx('tap');SAVE.day=1;SAVE.wallet=0;SAVE.log={};SAVE.burn=1;SAVE.rc=0;save();showStart()};
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('pauseBtn').onclick=()=>{if(!G||$('ovStart').hidden===false||!$('ovEnd').hidden)return;paused=true;$('ovPause').hidden=false};
+// 게임 중 뒤로가기 → 바로 나가지 않고 '잠깐 쉬어요'로
+{
+  const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
+  try{history.replaceState({g:0},'');push()}catch(e){}
+  addEventListener('popstate',()=>{
+    const playing=G&&$('ovStart').hidden&&$('ovEnd').hidden&&$('ovPause').hidden&&$('ovRank').hidden;
+    if(playing){paused=true;$('ovPause').hidden=false;push()}
+    else if(!$('ovRank').hidden){$('ovRank').hidden=true;push()}
+    else{try{history.back()}catch(e){}}
+  });
+}
 $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false};
 $('quitBtn').onclick=()=>toStart();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused&&$('ovStart').hidden&&$('ovEnd').hidden){paused=true;$('ovPause').hidden=false}});

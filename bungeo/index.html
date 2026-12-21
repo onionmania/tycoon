@@ -1190,7 +1190,10 @@ $('rkSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
   const closeExit=()=>{$('ovExit').hidden=true;if(exitWas){paused=false;last=performance.now()}exitWas=false};
   addEventListener('popstate',()=>{
     if(exiting)return;
-    if($('ovExit').hidden)openExit();else closeExit();
+    const playing=G&&$('ovStart').hidden&&$('ovEnd').hidden&&$('ovPause').hidden&&$('ovExit').hidden&&$('ovRank').hidden;
+    if(!$('ovExit').hidden)closeExit();
+    else if(playing){paused=true;$('ovPause').hidden=false} // 게임 중 뒤로가기 → 먼저 '잠깐 쉬는 중'
+    else openExit();
     push();
   });
   $('exitStay').onclick=closeExit;
