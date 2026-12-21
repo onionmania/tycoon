@@ -122,7 +122,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 #combo.pop{animation:cpop .35s ease-out}
 @keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-4deg)}100%{transform:scale(1)}}
 #street{position:relative;min-height:168px;padding:0 8px 52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:end}
-#street{background:url(assets/bg_street.jpg) center 38%/cover no-repeat}
+#street{background:url(assets/bg_street.jpg) center 30%/cover no-repeat;margin-top:-57px;padding-top:57px;box-sizing:content-box}
+#hud{position:relative;z-index:5}
 #street::before{content:"";position:absolute;inset:auto 0 0 0;height:40px;background:linear-gradient(#0000,#0004)}
 .cust{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .35s,opacity .35s}
 .cust.off{opacity:0;transform:translateY(30px)}
@@ -1005,7 +1006,10 @@ function renderShop(){
   });
 }
 
-function startDay(){newDay();paused=false;last=performance.now()}
+const BGL=['bg_street'];['bg_dusk','bg_rain','bg_market','bg_autumn'].forEach(n=>{const i=new Image();i.onload=()=>{if(!BGL.includes(n))BGL.push(n)};i.src='assets/'+n+'.jpg'});
+let lastBg='bg_street';
+function pickBg(){const c=BGL.filter(n=>n!==lastBg),n=c.length?c[Math.floor(Math.random()*c.length)]:lastBg;lastBg=n;$('street').style.backgroundImage='url(assets/'+n+'.jpg)'}
+function startDay(){pickBg();newDay();paused=false;last=performance.now()}
 function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{diff:MAIN.diff,molds:2,tray:2}):MAIN;if(!ENDLESS&&(MAIN.day>10||MAIN.day<1))MAIN.day=1;applyDiff();startDay()}
 function toStart(){$('ovStart').hidden=false;showDiff()}
 function showDiff(){
