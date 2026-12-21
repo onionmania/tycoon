@@ -206,6 +206,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .seg button.on{background:#f0b33c;box-shadow:0 4px 0 #b8801e}
 .big{display:block;width:100%;border:0;border-radius:18px;padding:13px;margin-top:10px;font-family:inherit;font-size:21px;background:#d23c2c;color:#fff;box-shadow:0 5px 0 #8e2218}
 .big.sub{background:#7a6a58;box-shadow:0 5px 0 #4e4236;font-size:18px}
+.srow{display:flex;gap:8px;margin-top:10px}.srow .big{width:auto;margin-top:0;min-width:0;padding:13px 4px}#startBtn{flex:6}#resetBtn{flex:4;font-size:16px;line-height:1.15}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .stats div{background:#fff;border-radius:12px;padding:7px}
 .stats small{display:block;font-size:12px;color:#8a6a48}.stats b{font-size:18px;font-weight:normal}
@@ -262,11 +263,10 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
       <button data-m="day">10일 도전<small>처음 하는 친구도 쉬워요</small></button>
     </div>
     <p id="bestL" style="color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
-    <button class="big" id="startBtn">가게 열기</button>
+    <div class="srow"><button class="big" id="startBtn">가게 열기</button><button class="big sub" id="resetBtn">처음부터 다시</button></div>
     <button class="big sub" id="upBtn" style="display:none"></button>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
     <button class="big sub" id="mineBtn">🏅 내 최고 기록</button>
-    <button class="big sub" id="resetBtn">처음부터 다시</button>
     <button class="big sub" id="menuBtn" style="background:none;box-shadow:none;color:#8a6a48;font-size:16px;margin-top:2px">← 다른 게임 고르기</button>
   </div></div>
   <div class="ov" id="ovMine" hidden style="z-index:45"><div class="card"><h2>🏆 내 최고 기록</h2>

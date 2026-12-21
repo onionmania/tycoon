@@ -269,6 +269,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .big{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--red);color:#fff;font-family:Jua;font-size:22px;box-shadow:0 5px 0 var(--red2);margin-top:12px}
 .big[hidden]{display:none}
 .big.sub{background:#7a6a5a;box-shadow:0 5px 0 #4f4338;font-size:18px}
+.srow{display:flex;gap:8px;margin-top:12px}.srow .big{width:auto;margin-top:0;min-width:0;padding:0 4px}#startBtn{flex:6}#resetBtn{flex:4;font-size:16px;line-height:1.15}
 .hero{display:flex;justify-content:center}
 .hero img{display:block;width:300px;max-width:100%;height:auto;margin:0 auto;filter:drop-shadow(0 6px 4px #0004)}
 .shop{display:grid;gap:8px;margin:12px 0;text-align:left}
@@ -336,10 +337,9 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
       <button data-d="normal">보통<small>기본</small></button>
     </div>
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
-    <button class="big" id="startBtn">가게 열기</button>
+    <div class="srow"><button class="big" id="startBtn">가게 열기</button><button class="big sub" id="resetBtn">처음부터 다시</button></div>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
     <button class="big sub" id="mineBtn">🏅 내 최고 기록</button>
-    <button class="big sub" id="resetBtn">처음부터 다시</button>
     <button class="big sub" id="menuBtn" hidden style="display:none;background:none;box-shadow:none;color:#8a6a48;font-size:16px;margin-top:2px">← 다른 게임 고르기</button>
   </div>
 </div>
