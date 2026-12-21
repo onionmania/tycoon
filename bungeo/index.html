@@ -650,7 +650,7 @@ $('tray').addEventListener('pointerdown',e=>{
   const end=ev=>{
     window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
     gh.remove();const b=$('bin');if(b)b.classList.remove('hot');im.style.opacity='';
-    const tap=Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<12&&!isG;
+    const tap=Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<12;
     if(ev.type!=='pointerup'||paused||!G||!(hit(ev.clientX,ev.clientY)||tap))return;
     const ids=[];G.tray.forEach((x,q)=>{if(x.f===k&&!!x.g===isG)ids.push(q)});if(!ids.length)return;
     G.tray.splice(ids[Math.min(idx,ids.length-1)],1);sfx('trash');
