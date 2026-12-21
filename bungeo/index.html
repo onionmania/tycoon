@@ -139,6 +139,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .pat i{display:block;height:100%;background:#6fd36f}
 .shake{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#hud .tm:not(.end){z-index:6;width:46px;height:44px;align-items:center;background:url(assets/hud_plank_sq.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0007)}
+#hud .tm:not(.end) #tmBar{width:33px;height:38px;margin:0}
 </style>
 <div id="hud">
   <div class="day" id="dayL">1일차</div>
