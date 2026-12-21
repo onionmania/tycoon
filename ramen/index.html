@@ -213,6 +213,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .fly{position:absolute;z-index:31;color:#ffe066;font-size:20px;pointer-events:none;text-shadow:0 2px 0 #0008;animation:fly 1s forwards}
 @keyframes fly{to{transform:translateY(-50px);opacity:0}}
 .help{font-size:14px;text-align:left;background:#fff;border-radius:14px;padding:8px 12px;margin:8px 0;line-height:1.5}
+#modeSeg{align-items:stretch}#modeSeg button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:68px}#modeSeg button small{line-height:1.25;margin-top:3px;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -256,8 +257,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
   <div class="ov" id="ovStart"><div class="card">
     <img class="lg" src="assets/logo.png" alt="라면 타이쿤">
     <div class="seg" id="modeSeg">
-      <button data-m="day">10일 도전<small>10일 동안 목표 달성</small></button>
-      <button data-m="endless">무한 도전<small>놓치면 하트가 줄어요</small></button>
+      <button data-m="endless">무한 도전<small>짧게 한 판!</small></button>
+      <button data-m="day">10일 도전<small>어린 친구들도 쉽게 적응하는 모드</small></button>
     </div>
     <p id="bestL" style="color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <button class="big" id="startBtn">가게 열기</button>
@@ -272,7 +273,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     <p id="mineHead" style="color:#a8731a;margin:4px 0">최근 기록</p>
     <ol id="mineList"></ol><button class="big sub" id="mineClose">닫기</button></div></div>
   <div class="ov" id="ovRank" hidden style="z-index:45"><div class="card"><h2>🏆 순위</h2>
-    <div class="seg" id="rkSeg"><button data-m="day">10일 도전</button><button data-m="endless">무한 도전</button></div>
+    <div class="seg" id="rkSeg"><button data-m="endless">무한 도전</button><button data-m="day">10일 도전</button></div>
     <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
   <div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬어요</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
   <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
@@ -352,9 +353,10 @@ const BGS=['밤 포장마차','한강 편의점','동네 분식집','눈 오는 
 
 // ---------- 저장 ----------
 const KEY='ramen-tycoon-v1';
-let SAVE={day:1,wallet:0,mode:'day',best:0,bestDay:0,log:{},burn:1,rec:{n:0,time:0,combo:0,served:0},hist:[]};
+let SAVE={day:1,wallet:0,mode:'endless',best:0,bestDay:0,log:{},burn:1,rec:{n:0,time:0,combo:0,served:0},hist:[]};
 const UPC=[0,15000,30000,50000];
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+try{if(!localStorage.getItem('ramen-mdef')){SAVE.mode='endless';localStorage.setItem('ramen-mdef','1')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 
 // ---------- 상태 ----------
@@ -695,7 +697,7 @@ function lbBind(mode,score,sub,combo){
     catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
   };
 }
-let rkMode='day';
+let rkMode='endless';
 function openRank(mode){rkMode=mode||rkMode;$('ovRank').hidden=false;drawRank()}
 async function drawRank(){
   document.querySelectorAll('#rkSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===rkMode));

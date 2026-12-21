@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .j{font-family:"Jua",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#1d2744,#34406a 30%,#5a3a3a)}
+#modeSeg{align-items:stretch}#modeSeg button{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:68px}#modeSeg button small{line-height:1.25;margin-top:3px;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -323,8 +324,8 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     <div class="hero"><img id="logoImg" src="assets/logo.png" alt="붕어빵 타이쿤" width="300"></div>
     <p id="visL" style="font-family:Jua;font-size:13px;color:#a8731a;opacity:.85;margin:2px 0 6px;height:18px;line-height:18px;text-align:center;white-space:nowrap">&nbsp;</p>
     <div class="seg" id="modeSeg">
-      <button data-m="day">10일 도전<small>10일 동안 목표 달성</small></button>
-      <button data-m="endless">무한 도전<small>놓치면 하트가 줄어요</small></button>
+      <button data-m="endless">무한 도전<small>짧게 한 판!</small></button>
+      <button data-m="day">10일 도전<small>어린 친구들도 쉽게 적응하는 모드</small></button>
     </div>
     <div class="seg" id="seg" hidden style="display:none">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
@@ -343,7 +344,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
   <p id="mineHead" style="font-family:Jua;color:#a8731a;margin:4px 0">최근 기록</p>
   <ol id="mineList"></ol><button class="big sub" id="mineClose">닫기</button></div></div>
 <div class="ov" id="ovRank" hidden style="z-index:35"><div class="card"><h2>🏆 순위</h2>
-  <div class="seg" id="rkSeg"><button data-m="day">10일 도전</button><button data-m="endless">무한 도전</button></div>
+  <div class="seg" id="rkSeg"><button data-m="endless">무한 도전</button><button data-m="day">10일 도전</button></div>
   <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
 <div class="ov" id="ovExit" hidden style="z-index:40"><div class="card"><h2>게임을 끝낼까요?</h2><p id="exitMsg" style="margin:6px 0 0;color:#7a4b22;font-size:15px"></p><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
@@ -393,9 +394,10 @@ const UP={
   tray:{n:'진열대 넓히기',d:'진열대에 더 많이 놓아요',lv:[8,12,16],cost:[8000,18000]}
 };
 const LS='golmok-bungeo-v1';
-const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'easy',mode:'day',best:{easy:0,normal:0}});
+const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'easy',mode:'endless',best:{easy:0,normal:0}});
 let S=BASE();
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&x.day)S=Object.assign(S,x)}catch(e){}
+try{if(!localStorage.getItem('golmok-mdef')){S.mode='endless';localStorage.setItem('golmok-mdef','1')}}catch(e){}
 S.diff='easy';let MAIN=S,ENDLESS=false;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(MAIN))}catch(e){}};
 const lock=(el,ms)=>{el.classList.add('lock');setTimeout(()=>el.classList.remove('lock'),ms)};
@@ -1099,7 +1101,7 @@ function lbBind(mode,score,sub,combo){
     catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
   };
 }
-let rkMode='day',rkMe=null;
+let rkMode='endless',rkMe=null;
 async function openRank(mode,name,score){
   rkMode=mode||rkMode;rkMe=name?{name,score}:null;$('ovRank').hidden=false;drawRank();
 }
