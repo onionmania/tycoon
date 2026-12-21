@@ -710,7 +710,7 @@ async function drawRank(){
     const a=await lbTop(mode);if(mode!==rkMode)return;
     if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
     ol.innerHTML='';
-    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'생존':'결과')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
+    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'시간':'결과')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
     a.forEach((x,i)=>{
       const li=document.createElement('li');
       const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);

@@ -1122,7 +1122,7 @@ async function drawRank(){
     if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
     const me=rkMe&&rkMe.name||lbMe();let hit=false;
     ol.innerHTML='';
-    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'생존':'등급')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
+    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'시간':'등급')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
     a.forEach((x,i)=>{
       const li=document.createElement('li');
       const mine=!hit&&me&&x.name===me&&(!rkMe||x.score===rkMe.score);if(mine)hit=true;
