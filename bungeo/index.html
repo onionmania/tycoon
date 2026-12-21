@@ -1212,10 +1212,18 @@ function layoutGrill(){
   const W=FW-2*px,H=FH-2*py0;let best=null;
   for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw,r}}
   const mw=Math.max(40,Math.floor(best.mw)),mh=mw*268/320,content=best.r*mh+gap*(best.r-1);
-  const fh=Math.min(FH,Math.round(content/.82));
+  let fh=Math.min(FH,Math.round(content/.82)),mw2=mw,mh2=mh,best2=best,content2=content,px2=px;
   g.style.flex='none';g.style.height=fh+'px';g.style.margin='0 2px';sl.style.flex='none';st.style.height='';st.style.flex='1';
-  g.style.padding=Math.round((fh-content)/2)+'px '+px+'px';
-  g.style.gridTemplateColumns='repeat('+best.c+','+mw+'px)';g.style.justifyContent='center';
+  // 손님 머리 위 여백의 절반을 화로 높이로 돌려줘요 (틀도 그만큼 키워요)
+  const gap0=st.offsetHeight-57-parseFloat(getComputedStyle(st).paddingBottom)-147,extra=Math.max(0,Math.floor(gap0/2));
+  if(extra>0&&window.GRILL_GROW!==false){
+    const fhN=Math.min(FH,fh+extra),pxN=Math.round(FW*.065),WN=FW-2*pxN,HN=Math.round(fhN*.82);let bN=null;
+    for(let c=1;c<=Math.min(n,6);c++){const r=Math.ceil(n/c),cw=(WN-gap*(c-1))/c,ch=(HN-gap*(r-1))/r,m=Math.min(cw,ch*320/268);if(!bN||m>bN.mw+.5)bN={c,mw:m,r}}
+    const mwN=Math.max(40,Math.floor(bN.mw)),mhN=mwN*268/320,cN=bN.r*mhN+gap*(bN.r-1);
+    if(mwN>mw){best2=bN;mw2=mwN;mh2=mhN;content2=cN;px2=pxN;fh=Math.min(fhN,Math.round(cN/.82));g.style.height=fh+'px'}
+  }
+  g.style.padding=Math.round((fh-content2)/2)+'px '+px2+'px';
+  g.style.gridTemplateColumns='repeat('+best2.c+','+mw2+'px)';g.style.justifyContent='center';
 }
 function fit(){
   const app=$('app'),vw=innerWidth,vh=innerHeight,k=Math.min(2,Math.max(1,Math.min(vw/480,vh/844))),w=Math.min(vw/k,720);
