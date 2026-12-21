@@ -1018,8 +1018,8 @@ function showDiff(){
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.d==='easy'));
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===(e?'endless':'day')));
   const had=MAIN.day>1||MAIN.wallet>0;
-  $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'도전 시작';
-  $('mineBtn').textContent=e?'🏅 내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'🏅 내 최고 기록';$('resetBtn').style.visibility=(!e&&had)?'':'hidden';
+  $('startBtn').textContent=e?'시작하기':had?MAIN.day+'일차 이어하기':'시작하기';
+  $('mineBtn').textContent=e?'🏅 내 최고 기록 · '+won(MAIN.best[MAIN.diff]||0):'🏅 내 최고 기록';$('resetBtn').style.display=(!e&&had)?'':'none';
   $('bestL').style.display='none';
 }
 $('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAIN.diff=b.dataset.d;save();sfx('tap');showDiff()});

@@ -614,8 +614,8 @@ function showStart(){
   const e=SAVE.mode==='endless';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===SAVE.mode));
   const had=SAVE.day>1||SAVE.burn>1;
-  $('startBtn').textContent=e?'시작하기':had?SAVE.day+'일차 이어하기':'도전 시작';
-  $('resetBtn').style.visibility=(!e&&had)?'':'hidden';
+  $('startBtn').textContent=e?'시작하기':had?SAVE.day+'일차 이어하기':'시작하기';
+  $('resetBtn').style.display=(!e&&had)?'':'none';
   $('mineBtn').textContent=e?'🏅 내 최고 기록 · '+won(SAVE.best):'🏅 내 최고 기록';
   $('bestL').style.display='none';
   const up=$('upBtn');up.style.display=(!e&&SAVE.burn<4)?'':'none';if(!e&&SAVE.burn<4)upBind(up);
