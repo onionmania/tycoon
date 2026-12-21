@@ -175,12 +175,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #mineList li.msg{justify-content:center;color:#7a4b22;background:#ffffffaa}
 #rkSeg button{min-height:44px;font-size:18px}
 #rkList{list-style:none;margin:8px 0 10px;padding:0 4px 3px;max-height:48vh;overflow:auto;text-align:left}
-#rkList li{display:grid;grid-template-columns:22px minmax(0,1fr) 40px 32px 60px;align-items:center;gap:3px;padding:7px 8px;border-radius:10px;background:#fff;margin-bottom:5px;font-size:15px}
+#rkList li{display:grid;grid-template-columns:18px minmax(0,1fr) 30px 34px 26px 54px;align-items:center;gap:2px;padding:7px 5px;border-radius:10px;background:#fff;margin-bottom:5px;font-size:15px}
 #rkList li b{text-align:center;color:#a8731a;font-weight:400}
 #rkList li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
-#rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:11px;line-height:1.15}
-#rkList li .nc{min-width:0}#rkList li .nc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rkList li .nc i.dt{display:block;text-align:left;font-size:10px;line-height:1.2;margin-top:1px;white-space:nowrap}#rkList li i.cb{color:#a8731a;font-size:13px}
+#rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:10px;line-height:1.2}#rkList li i.dt b{display:block;font:inherit;color:inherit;text-align:center}
+#rkList li .nc{min-width:0;font-size:14px}#rkList li .nc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rkList li i.cb{color:#a8731a;font-size:13px}
 #rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
 #rkList li.hd{background:#fdf3dc;padding-top:5px;padding-bottom:4px;border-radius:0;margin-bottom:0;position:sticky;top:0;z-index:3;box-shadow:0 4px 0 #fdf3dc}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
@@ -670,24 +670,28 @@ $('mineClose').onclick=()=>{sfx('tap');$('ovMine').hidden=true};
 const LB={pid:'tycoon-85007',key:'AIzaSyBI1lOBfZCWs6k231fnFH7CqGNGbpei7fM',col:{day:'ramen_day',endless:'ramen_endless'}};
 const LBBOX='<div class="lb"><input id="lbName" maxlength="6" placeholder="별명 (6자까지)" autocomplete="off"><button id="lbPost">🏆 순위에 올리기</button></div><p class="lbm" id="lbMsg"></p>';
 const lbUrl=p=>'https://firestore.googleapis.com/v1/projects/'+LB.pid+'/databases/(default)/documents'+p;
-const LBBAD=/시발|씨발|병신|좆|지랄|새끼|fuck|shit/i;
+const LBBADW=['시발','씨발','씹','병신','븅신','좆','존나','졸라게','지랄','새끼','개새','느금','니미','니애미','애미','애비','엿먹','창녀','걸레','섹스','야동','포르노','자위','한남','김치녀','맘충','일베','뒤져','뒈져','죽어','죽여','자살','살인','강간','나치','히틀러','마약','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ','ㅈㄹ','ㄷㅊ','ㅈㄴ','ㅅㅍ','fuck','shit','bitch','dick','pussy','cunt','nigger','nigga','porn','sex','rape','nazi','hitler','asshole','whore','slut','fxxk'];
+const lbNorm2=v=>String(v||'').toLowerCase().replace(/[^가-힣ㄱ-ㅎa-z]/g,'').replace(/(.)\1+/g,'$1');
+const lbNorm=v=>{const m={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};return String(v||'').toLowerCase().replace(/[0134578@$!]/g,c=>m[c]).replace(/[^가-힣ㄱ-ㅎa-z]/g,'').replace(/(.)\1+/g,'$1')};
+const lbBad=n=>{const a=lbNorm(n),b=lbNorm2(n);return LBBADW.some(w=>{const x=lbNorm2(w);return a.includes(lbNorm(w))||b.includes(x)})};
 const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,6);
 const lbMe=()=>{try{return localStorage.getItem('golmok-name')||''}catch(e){return ''}};
 async function lbPost(mode,name,score,sub,combo){
-  LBC={};
-  name=lbClean(name);if(!name)throw'name';if(LBBAD.test(name))throw'bad';
+  lbClear();
+  name=lbClean(name);if(!name)throw'name';if(lbBad(name))throw'bad';
   const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
   if(combo>0)body.fields.combo={integerValue:String(Math.min(9999,Math.round(combo)))};
   const r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
 }
 let LBC={};
+const lbClear=()=>{LBC={};try{Object.keys(LB.col).forEach(k=>localStorage.removeItem('lbc-'+k))}catch(e){}};
 async function lbTop(mode){
-  const hit=LBC[mode];if(hit&&Date.now()-hit.t<60000)return hit.a;
+  let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+mode)||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<180000&&Array.isArray(hit.a))return hit.a;
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})});
   if(!r.ok)throw'net';const a=await r.json();
   const out=a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',combo:+((f.combo&&f.combo.integerValue)||0),at:+((f.at&&f.at.integerValue)||0)}});
-  LBC[mode]={t:Date.now(),a:out};return out;
+  LBC[mode]={t:Date.now(),a:out};try{localStorage.setItem('lbc-'+mode,JSON.stringify(LBC[mode]))}catch(e){}return out;
 }
 function lbBind(mode,score,sub,combo){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
@@ -706,18 +710,18 @@ async function drawRank(){
     const a=await lbTop(mode);if(mode!==rkMode)return;
     if(!a.length){ol.innerHTML='<li class="msg">아직 기록이 없어요. 첫 번째가 되어 봐요!</li>';return}
     ol.innerHTML='';
-    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명 · 일시</span><i>'+(mode==='endless'?'생존':'결과')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
+    {const h=document.createElement('li');h.className='hd';h.innerHTML='<b></b><span>별명</span><i>일시</i><i>'+(mode==='endless'?'생존':'결과')+'</i><i>콤보</i><em>금액</em>';ol.appendChild(h)}
     a.forEach((x,i)=>{
       const li=document.createElement('li');
       const b=document.createElement('b');b.textContent=i<3?['🥇','🥈','🥉'][i]:String(i+1);
-      const sp=document.createElement('div');sp.className='nc';const nmS=document.createElement('span');nmS.textContent=x.name;sp.appendChild(nmS);
+      const sp=document.createElement('div');sp.className='nc';const nmS=document.createElement('span');nmS.textContent=lbBad(x.name)?'익명':x.name;sp.appendChild(nmS);
       const d=x.at?new Date(x.at):null,p2=n=>String(n).padStart(2,'0');
-      const dt=document.createElement('i');dt.className='dt';dt.textContent=d?p2(d.getMonth()+1)+'/'+p2(d.getDate())+' '+p2(d.getHours())+':'+p2(d.getMinutes()):'-';sp.appendChild(dt);
+      const dt=document.createElement('i');dt.className='dt';if(d){dt.innerHTML='<b>'+p2(d.getMonth()+1)+'/'+p2(d.getDate())+'</b><b>'+p2(d.getHours())+':'+p2(d.getMinutes())+'</b>'}else dt.textContent='-';
       dt.addEventListener('pointerup',()=>admTap(x,li));
       const tm=document.createElement('i');tm.textContent=mode==='endless'?((x.sub||'-').replace(/(\d+)분 (\d+)초/,(a,m,sc)=>m+':'+sc.padStart(2,'0'))):((x.sub||'').split(' ')[0]||'-');
       const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
       const cb=document.createElement('i');cb.className='cb';cb.textContent=x.combo>0?x.combo:'-';
-      li.append(b,sp,tm,cb,em);ol.appendChild(li);
+      li.append(b,sp,dt,tm,cb,em);ol.appendChild(li);
     });
   }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">순위를 불러올 수 없어요</li>'}
 }
@@ -737,7 +741,7 @@ async function admTap(x,li){
   admN=0;
   if(!await admAsk('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원','지우기','취소'))return;
   try{
-    LBC={};const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
+    lbClear();const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
     if(!r.ok)throw r.status;
     sfx('trash');li.remove();
   }catch(e){admAsk('지우지 못했어요 ('+e+')\nFirebase 규칙에서 삭제를 허용했는지 확인해 주세요','확인')}
