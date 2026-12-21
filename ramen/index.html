@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .cust .face{width:104px;height:120px;position:relative;display:flex;align-items:flex-end;justify-content:center;font-size:64px}
 .cust .face img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:120px;display:none}
 .cust .face img.on{display:block}
+.cust .face img.bw{height:auto;width:60px;bottom:14px;z-index:2;filter:drop-shadow(0 2px 2px #0005)}
 .cust .bub{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:5px 8px 6px;min-width:84px;box-shadow:0 3px 0 #0003;text-align:center;font-size:13px;line-height:1.15;z-index:2}
 .cust .bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub .ic{font-size:19px;letter-spacing:-2px}
@@ -501,8 +502,8 @@ function spawn(){
 }
 function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;c.st=st;
-  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.png" onerror="this.parentNode.dataset.err=1">`).join('')}
-    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',k===st));return}}
+  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.png" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
+    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?st===3:k===st));return}}
   f.textContent=st===4?'😠':st===3?'😋':EMO[c.ch];
 }
 function tapCust(i){
