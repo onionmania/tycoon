@@ -638,7 +638,7 @@ function buildTools(){
 // ---- tray ----
 $('tray').addEventListener('pointerdown',e=>{
   if(paused||!G)return;
-  if(e.target.closest&&e.target.closest('#bin')){hint('붕어빵을 꾹 눌러 쓰레기통으로 끌어요');return}
+  if(e.target.closest&&e.target.closest('#bin')){hint('붕어빵을 톡 누르면 쓰레기통으로 가요');return}
   const im=e.target.closest&&e.target.closest('img.fs');if(!im)return;const isG=im.classList.contains('g');
   e.preventDefault();
   const k=im.dataset.k,row=im.parentNode,idx=[...row.querySelectorAll(isG?'img.fs.g':'img.fs:not(.g)')].indexOf(im);
@@ -650,7 +650,8 @@ $('tray').addEventListener('pointerdown',e=>{
   const end=ev=>{
     window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);
     gh.remove();const b=$('bin');if(b)b.classList.remove('hot');im.style.opacity='';
-    if(ev.type!=='pointerup'||paused||!G||!hit(ev.clientX,ev.clientY))return;
+    const tap=Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<12&&!isG;
+    if(ev.type!=='pointerup'||paused||!G||!(hit(ev.clientX,ev.clientY)||tap))return;
     const ids=[];G.tray.forEach((x,q)=>{if(x.f===k&&!!x.g===isG)ids.push(q)});if(!ids.length)return;
     G.tray.splice(ids[Math.min(idx,ids.length-1)],1);sfx('trash');
     if(b){b.classList.add('shake');float(b,'버림',-14)}
