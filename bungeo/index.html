@@ -1181,7 +1181,9 @@ $('rkSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
 {
   let exiting=false,exitWas=false;
   const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
-  try{history.replaceState({g:0},'');push()}catch(e){}
+  try{history.replaceState({g:0},'')}catch(e){}
+  // 터치 한 번 후에 기록을 쌓아요 (터치 없이 쌓은 기록은 크롬이 건너뛰어서 한 번에 나가져요)
+  addEventListener('pointerup',push,{capture:true,once:true});
   const openExit=()=>{
     exitWas=!!(G&&!paused&&$('ovEnd').hidden&&$('ovPause').hidden);
     if(exitWas)paused=true;

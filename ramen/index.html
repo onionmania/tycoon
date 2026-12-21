@@ -276,6 +276,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
   <div class="ov" id="ovRank" hidden style="z-index:45"><div class="card"><h2>🏆 순위</h2>
     <div class="seg" id="rkSeg"><button data-m="endless">무한 도전</button><button data-m="day">10일 도전</button></div>
     <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
+  <div class="ov" id="ovExit" hidden style="z-index:60"><div class="card"><h2>게임을 끝낼까요?</h2><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
   <div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬어요</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
   <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
 </div>
@@ -637,16 +638,29 @@ $('mineBtn').onclick=()=>{sfx('tap');openMine()};
 $('resetBtn').onclick=()=>{sfx('tap');SAVE.day=1;SAVE.wallet=0;SAVE.log={};SAVE.burn=1;SAVE.rc=0;save();showStart()};
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('pauseBtn').onclick=()=>{if(!G||$('ovStart').hidden===false||!$('ovEnd').hidden)return;paused=true;$('ovPause').hidden=false};
-// 게임 중 뒤로가기 → 바로 나가지 않고 '잠깐 쉬어요'로
+// 게임 중 뒤로가기 → 먼저 '잠깐 쉬어요', 한 번 더 누르면 나갈지 물어봐요
 {
+  let exiting=false;
   const push=()=>{try{history.pushState({g:1},'')}catch(e){}};
-  try{history.replaceState({g:0},'');push()}catch(e){}
+  try{history.replaceState({g:0},'')}catch(e){}
+  addEventListener('pointerup',push,{capture:true,once:true});
+  const openExit=()=>{$('ovExit').hidden=false},closeExit=()=>{$('ovExit').hidden=true};
   addEventListener('popstate',()=>{
-    const playing=G&&$('ovStart').hidden&&$('ovEnd').hidden&&$('ovPause').hidden&&$('ovRank').hidden;
-    if(playing){paused=true;$('ovPause').hidden=false;push()}
-    else if(!$('ovRank').hidden){$('ovRank').hidden=true;push()}
-    else{try{history.back()}catch(e){}}
+    if(exiting)return;
+    const playing=G&&$('ovStart').hidden&&$('ovEnd').hidden&&$('ovPause').hidden&&$('ovExit').hidden&&$('ovRank').hidden;
+    if(!$('ovExit').hidden)closeExit();
+    else if(playing){paused=true;$('ovPause').hidden=false}
+    else if(!$('ovRank').hidden)$('ovRank').hidden=true;
+    else openExit();
+    push();
   });
+  $('exitStay').onclick=closeExit;
+  $('exitGo').onclick=()=>{
+    exiting=true;
+    try{history.go(-1)}catch(e){}
+    setTimeout(()=>{try{history.go(-1)}catch(e){}},150);
+    setTimeout(()=>{try{window.close()}catch(e){}},450);
+  };
 }
 $('resumeBtn').onclick=()=>{$('ovPause').hidden=true;paused=false};
 $('quitBtn').onclick=()=>toStart();
