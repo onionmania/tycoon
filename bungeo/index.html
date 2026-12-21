@@ -247,6 +247,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 .float.cb.hot{font-size:40px;-webkit-text-stroke:5px #8a0f3c;color:#ffe45a;text-shadow:0 4px 0 #4a0720,0 0 18px #ff4a8a}
 @keyframes incUp{0%{transform:translateX(-50%) translateY(0);opacity:1}70%{opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
 @keyframes cbPop{0%{transform:translateX(-50%) scale(.3);opacity:0}12%{transform:translateX(-50%) scale(1.35) rotate(-4deg);opacity:1}24%{transform:translateX(-50%) scale(1) rotate(0)}75%{transform:translateX(-50%) translateY(-6px);opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
+.float.binf{width:64px;text-align:center;font-size:19px;color:#fff;text-shadow:0 2px 0 #3a2410,0 0 6px #0008;animation-duration:1.3s;z-index:12}
 .float{position:absolute;font-family:Jua;font-size:20px;color:#ffe05a;text-shadow:0 2px 0 #7a3b00;pointer-events:none;animation:fl 2.6s ease-out forwards;z-index:9;white-space:nowrap}
 @keyframes fl{0%{transform:translateY(0);opacity:1}70%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 </style>
@@ -622,7 +623,7 @@ function tapMold(i){
   }else if(m.st==='burnt'){
     // 탄 붕어빵은 보관함에 가지 않고 언제나 바로 쓰레기통으로
     unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('trash');
-    const b=$('bin');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');float(b,'버림',-14)}
+    const b=$('bin');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');binFloat(b)}
   }
   drawMold(i);
 }
@@ -656,7 +657,7 @@ $('tray').addEventListener('pointerdown',e=>{
     if(ev.type!=='pointerup'||paused||!G||!(hit(ev.clientX,ev.clientY)||tap))return;
     const ids=[];G.tray.forEach((x,q)=>{if(x.f===k&&!!x.g===isG)ids.push(q)});if(!ids.length)return;
     G.tray.splice(ids[Math.min(idx,ids.length-1)],1);sfx('trash');
-    if(b){b.classList.add('shake');float(b,'버림',-14)}
+    if(b){b.classList.add('shake');binFloat(b)}
     renderTray();hud();
   };
   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);mv(e);
@@ -754,6 +755,7 @@ let hT=0;
 function hint(t,ms=1400){const s=$('hintS');s.textContent=t;s.classList.add('on');clearTimeout(hT);hT=setTimeout(()=>s.classList.remove('on'),ms)}
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');sfx('bonk')}
 function float(el,txt,dy=0,cls=''){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float'+(cls?' '+cls:'');d.textContent=txt;d.style.left=Math.max(4,Math.min(a.width/S-150,(r.left-a.left)/S+r.width/S/2-40))+'px';if(cls)d.style.left=Math.max(70,Math.min(a.width/S-70,(r.left-a.left)/S+r.width/S/2))+'px';d.style.top=((r.top-a.top)/S+20+dy)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),2600)}
+function binFloat(el){const r=el.getBoundingClientRect(),a=$('app').getBoundingClientRect(),S=a.width/($('app').offsetWidth||1)||1;const d=document.createElement('div');d.className='float binf';d.textContent='버림';d.style.left=((r.left-a.left)/S+r.width/S/2-32)+'px';d.style.top=((r.top-a.top)/S-26)+'px';$('app').appendChild(d);setTimeout(()=>d.remove(),1400)}
 function pop(el,txt){float(el,txt)}
 
 // 금액이 오를 때 숫자가 차르륵 올라가요
