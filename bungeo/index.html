@@ -326,7 +326,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     <p id="visL" style="font-family:Jua;font-size:13px;color:#a8731a;opacity:.85;margin:2px 0 6px;height:18px;line-height:18px;text-align:center;white-space:nowrap">&nbsp;</p>
     <div class="seg" id="modeSeg">
       <button data-m="endless">무한 도전<small>짧게 한 판!</small></button>
-      <button data-m="day">10일 도전<small>어린 친구들도 쉽게 적응하는 모드</small></button>
+      <button data-m="day">10일 도전<small>처음 하는 친구도 쉬워요</small></button>
     </div>
     <div class="seg" id="seg" hidden style="display:none">
       <button data-d="easy">쉬움<small>아이와 함께</small></button>
@@ -609,14 +609,14 @@ function tapMold(i){
       drawMold(i);return;
     }
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
-    m.q1=m.p>=PF0&&m.p<=PF1;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.dirFrom=m.dir|0;m.dir=1-(m.dir|0);m.st='c2';m.p=0;sfx('flip');
+    m.q1=m.p>=PF0&&m.p<=PF1;m.s1=m.p>PF1?2:m.p<PF0?1:0;m.prevSrc=G.els[i].src;m.flipAt=performance.now();m.dirFrom=m.dir|0;m.dir=1-(m.dir|0);m.st='c2';m.p=0;sfx('flip');
     if(m.q1){pop(el,'좋아요!');setTimeout(()=>sfx('ding',i+2),380)}
   }else if(m.st==='c2'){
     if(m.p<OK){hint('아직 덜 익었어요');bump(el);return}
     if(G.tray.length>=UP.tray.lv[S.tray]){hint('진열대가 꽉 찼어요! 쓰레기통에 버리거나 팔아요');bump(el);return}
     const gold=m.q1&&m.p>=PF0&&m.p<=PF1;
-    G.tray.push({f:m.f,g:gold});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
-    unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx(gold?'gold':'take');renderTray();
+    const s2=m.p>PF1?2:m.p<PF0?1:0,dn=Math.max(m.s1||0,s2);G.tray.push({f:m.f,g:gold,d:dn===2?'dark':dn===1?'under':'good'});G.pop={f:m.f,g:gold};if(gold){G.gold++;pop(el,'황금 ✨');const sp=document.createElement('img');sp.className='sp';sp.src='assets/icon_sparkle.png';el.appendChild(sp);setTimeout(()=>sp.remove(),850);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+    unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,s1:0,fp:0});sfx(gold?'gold':'take');renderTray();
   }else if(m.st==='burnt'){
     // 탄 붕어빵은 보관함에 가지 않고 언제나 바로 쓰레기통으로
     unflip(i);Object.assign(m,{st:'empty',f:null,p:0,q1:false,fp:0});sfx('trash');
@@ -679,7 +679,7 @@ function renderTray(){
     const gl=G.tray.filter(x=>x.f===k&&x.g),nl=G.tray.filter(x=>x.f===k&&!x.g),gold=gl.length,norm=nl.length;
     const pg=G.pop&&G.pop.f===k&&G.pop.g,pn=G.pop&&G.pop.f===k&&!G.pop.g;
     const img=(src,i,t,pp,gd)=>`<img class="fs${gd?' g':''}${pp&&i===t-1?' pop':''}" data-k="${k}" src="${src}" alt="">`;
-    return `<div class="tr${k==='burnt'?' bt':''}"><img class="ic" src="${k==='burnt'?'assets/icon_smoke.png':IMG['fill_'+k]}" alt="">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+Array.from({length:norm},(_,i)=>img(k==='burnt'?IMG.fish_burnt:IMG.fish_good,i,norm,pn)).join('')+'</div>';
+    return `<div class="tr${k==='burnt'?' bt':''}"><img class="ic" src="${k==='burnt'?'assets/icon_smoke.png':IMG['fill_'+k]}" alt="">`+Array.from({length:gold},(_,i)=>img(IMG.fish_gold,i,gold,pg,1)).join('')+nl.map((x,i)=>img(k==='burnt'?IMG.fish_burnt:IMG['fish_'+(x.d||'good')],i,norm,pn)).join('')+'</div>';
   }).join('');
   G.pop=null;
   tr.innerHTML=`<div class="lbl${n>=cap?' full':''}">보관 ${n}/${cap}</div><div class="rows">${rows}</div><div id="bin" aria-label="쓰레기통">${BINOK?'<img src="assets/bin.png" alt="">':BIN}</div>`;
