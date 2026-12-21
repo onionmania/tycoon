@@ -392,10 +392,10 @@ function setFace(i,st){
   else f.textContent=EXP_EMO[st]||c.ch.e;
 }
 const UP={
-  molds:{n:'붕어빵 틀 추가',d:'한 번에 더 많이 구워요',lv:[4,6,9],cost:[3000,6000]},
-  fire:{n:'화력 강화',d:'더 빨리 익어요',lv:[1,1.2,1.4,1.6],cost:[12000,26000,45000]},
-  stove:{n:'손님용 난로',d:'손님이 더 오래 기다려요',lv:[1,1.25,1.5,1.75],cost:[10000,22000,38000]},
-  tray:{n:'진열대 넓히기',d:'진열대에 더 많이 놓아요',lv:[8,12,16],cost:[8000,18000]}
+  molds:{n:'붕어빵 틀 늘리기',d:'한 번에 더 많이 구워요',lv:[4,6,9],cost:[25000,60000]},
+  fire:{n:'화력 강화',d:'더 빨리 익어요',lv:[1,1.2,1.4,1.6],cost:[25000,55000,100000]},
+  stove:{n:'손님용 난로',d:'손님이 더 오래 기다려요',lv:[1,1.25,1.5,1.75],cost:[20000,45000,80000]},
+  tray:{n:'진열대 넓히기',d:'진열대에 더 많이 놓아요',lv:[8,12,16],cost:[15000,35000]}
 };
 const LS='golmok-bungeo-v1';
 const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'easy',mode:'endless',best:{easy:0,normal:0}});
@@ -520,9 +520,9 @@ let G=null,tool='batter',raf=0,last=0,paused=true;
 const MIS=[
  {molds:4,menus:['red'],goal:15000,rush:[],cold:0,gr:0,pricey:0,note:'첫 장사! 틀은 2×2예요'},
  {molds:4,menus:['red'],goal:22000,rush:[],cold:0,gr:0,pricey:0,note:'조금 익숙해졌죠? 손님이 조금 늘어요'},
- {molds:6,menus:['red'],goal:28000,rush:[.45],cold:0,gr:0,pricey:0,note:'틀이 6개(2×3)로 늘었어요 · 🔔 점심 몰림이 와요'},
+ {molds:6,menus:['red'],goal:28000,rush:[.45],cold:0,gr:0,pricey:0,note:'🔔 점심 몰림이 와요 · 가게정비에서 틀을 늘려 보세요'},
  {molds:6,menus:['red','cream'],goal:30000,rush:[],cold:0,gr:0,pricey:0,note:'슈크림 등장 · 노랑 구간이 조금 좁아져요'},
- {molds:9,menus:['red','cream'],goal:34000,rush:[],cold:0,gr:.1,pricey:0,note:'틀 3×3! ✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
+ {molds:9,menus:['red','cream'],goal:34000,rush:[],cold:0,gr:.1,pricey:0,note:'✨ 황금 단골이 와요 (황금 붕어빵만 받아요)'},
  {molds:9,menus:['red','cream','sweet'],goal:38000,rush:[.5],cold:1,gr:.12,pricey:0,note:'고구마 등장 · 🥶 추운 날 + 🔔 몰림'},
  {molds:9,menus:['red','cream','sweet'],goal:44000,rush:[],cold:0,gr:.3,pricey:0,note:'✨ 단골의 날! 황금 단골이 자주 와요'},
  {molds:9,menus:['red','cream','sweet','pizza'],goal:48000,rush:[.3,.68],cold:0,gr:.12,pricey:1,note:'피자 등장 · 🎉 대목! 비싼 메뉴 주문이 늘고 몰림이 두 번 와요'},
@@ -540,7 +540,7 @@ const mis=()=>MIS[Math.min(S.day,10)-1];
 function newDay(){
   if(!ENDLESS){S.unlocked=mis().menus.slice();PF1=PF0+(DF.pf1-PF0)*(S.day>=4?Math.max(.55,1-.03*(S.day-3)):1)}else PF1=DF.pf1;
   G={t:ENDLESS?Infinity:DF.day,endless:ENDLESS,el:0,lives:DF.lives,earned:0,goal:ENDLESS?0:mis().goal,ev:ENDLESS?null:{rush:mis().rush.map(f=>f*DF.day),ri:0,until:0,cold:!!mis().cold},served:0,angry:0,gold:0,burnt:0,combo:0,bestCombo:0,comboBonus:0,goldSold:0,
-     molds:Array.from({length:ENDLESS?UP.molds.lv[S.molds]:mis().molds},()=>({st:'empty',f:null,p:0,q1:false})),
+     molds:Array.from({length:UP.molds.lv[S.molds]},()=>({st:'empty',f:null,p:0,q1:false})),
      cust:[null,null,null],spawn:1.5,tray:[]};
   tool='batter';
   renderTray();buildGrill();buildTools();buildStreet();hud();
@@ -998,9 +998,8 @@ function gameOver(){
 function renderShop(){
   const rows=[];
   for(const[k,u]of Object.entries(UP)){
-    if(k==='molds')continue;
-    const l=S[k],maxed=l>=u.cost.length;
-    rows.push({ic:'assets/icon_'+({molds:'mold',fire:'fire',stove:'stove',tray:'tray'})[k]+'.png',id:'u-'+k,n:u.n+(maxed?' (최대)':` ${l+1}단계`),d:u.d,cost:maxed?null:u.cost[l]});
+    const l=S[k],maxed=l>=u.cost.length,MG=['2×2','2×3','3×3'];
+    rows.push({ic:'assets/icon_'+({molds:'mold',fire:'fire',stove:'stove',tray:'tray'})[k]+'.png',id:'u-'+k,n:k==='molds'?(maxed?'틀 (최대 3×3)':'틀 '+MG[l]+' → '+MG[l+1]):u.n+(maxed?' (최대)':` ${l+1}단계`),d:u.d,cost:maxed?null:u.cost[l]});
   }
   $('shop').innerHTML=rows.map(r=>`<div class="up"><img class="ic" src="${r.ic}" alt=""><div class="t"><b>${r.n}</b><small>${r.d}</small></div><button data-id="${r.id}" ${r.cost==null||S.wallet<r.cost?'disabled':''}>${r.cost==null?'완료':won(r.cost)}</button></div>`).join('');
   $('shop').querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -1015,7 +1014,7 @@ const BGL=['bg_street'];['bg_dusk','bg_rain','bg_market','bg_autumn'].forEach(n=
 let lastBg='bg_street';
 function pickBg(){const c=BGL.filter(n=>n!==lastBg),n=c.length?c[Math.floor(Math.random()*c.length)]:lastBg;lastBg=n;$('street').style.backgroundImage='url(assets/'+n+'.jpg)'}
 function startDay(){pickBg();newDay();paused=false;last=performance.now()}
-function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{diff:MAIN.diff,molds:2,tray:2}):MAIN;if(!ENDLESS&&(MAIN.day>10||MAIN.day<1))MAIN.day=1;applyDiff();startDay()}
+function begin(){ENDLESS=MAIN.mode==='endless';S=ENDLESS?Object.assign(BASE(),{diff:MAIN.diff,molds:2,tray:2}):MAIN;if(!ENDLESS&&(MAIN.day>10||MAIN.day<1))MAIN.day=1;if(!ENDLESS&&!MAIN.mm){MAIN.mm=1;MAIN.molds=Math.max(MAIN.molds||0,MAIN.day>=5?2:MAIN.day>=3?1:0)}applyDiff();startDay()}
 function toStart(){$('ovStart').hidden=false;showDiff()}
 function showDiff(){
   applyDiff();const e=MAIN.mode==='endless';
