@@ -20,14 +20,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #app.bg4{background:linear-gradient(#26313a 0%,#3d4d5a 45%,#56636b 70%,#2c2622 100%)}
 #bgName{position:absolute;left:0;right:0;top:64px;text-align:center;color:#fff8;font-size:13px;pointer-events:none}
 /* HUD */
-#hud{display:flex;align-items:center;gap:6px;padding:10px 10px 4px;padding-top:max(10px,env(safe-area-inset-top))}
-.pill{background:#0006;color:#fff;border-radius:999px;padding:6px 12px;font-size:17px;white-space:nowrap}
-#dayL{min-width:70px;text-align:center}
-#timeL{min-width:64px;text-align:center}
-#money{margin-left:auto;text-align:right;line-height:1.05}
-#money b{font-size:19px}#money small{display:block;font-size:11px;opacity:.75}
-#comboL{min-width:56px;text-align:center}
-#pauseBtn{border:0;width:38px;height:38px;border-radius:50%;background:#0006;color:#fff;font-size:16px}
+#hud{display:flex;align-items:center;gap:6px;padding:8px 8px 5px;padding-top:max(8px,env(safe-area-inset-top))}
+#dayL,#timeL,#money{box-sizing:border-box;height:44px;display:flex;align-items:center;justify-content:center;flex:none;padding:0 12px;border:0 solid transparent;border-radius:0;border-image:url(assets/hud_plank.png) 62 fill/16px stretch;background:none;filter:drop-shadow(0 3px 2px #0007);color:#ffe9c4;text-shadow:0 1px 0 #3b2112;font-size:19px;white-space:nowrap;line-height:1}
+#dayL{min-width:62px}#dayL.hearts{padding:0 9px;gap:2px}#dayL .hs{width:21px;height:21px;display:block;flex:none;object-fit:contain}
+#timeL{min-width:56px;padding:0 9px}
+#money{flex:1;min-width:0;flex-direction:column;gap:3px;padding:2px 8px 4px;text-align:center}
+#money b{font-size:17px;font-weight:400}#money small{display:block;font-size:11px;opacity:.85}
+#comboL{box-sizing:border-box;height:44px;display:flex;align-items:center;justify-content:center;flex:none;gap:3px;padding:0 9px;border:0 solid transparent;border-radius:0;border-image:url(assets/hud_combo.png) 60 fill/16px stretch;background:none;filter:drop-shadow(0 3px 2px #0007);color:#fff;text-shadow:0 1px 0 #6a1a0c,0 0 4px #7a1f10;line-height:1;white-space:nowrap}
+#comboL b{font-size:22px;font-weight:400;min-width:14px;text-align:center}#comboL small{font-size:13px}
+#comboL.c0{filter:saturate(.45) brightness(.82) drop-shadow(0 3px 2px #0007);opacity:.92}
+#comboL.on{filter:drop-shadow(0 0 8px #ff9a2eaa) drop-shadow(0 3px 2px #0007)}
+#comboL.hot{filter:saturate(1.35) drop-shadow(0 0 12px #ff4a1ecc) drop-shadow(0 3px 2px #0007)}
+#comboL.pop{animation:cpop .35s ease-out}
+@keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.3) rotate(-4deg)}100%{transform:scale(1)}}
+#pauseBtn{border:0;width:44px;height:44px;flex:none;border-radius:0;background:url(assets/hud_plank_sq.png) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0007);color:#ffe9c4;text-shadow:0 1px 0 #3b2112;font-size:17px;padding:0}
 /* 손님 */
 #street{position:relative;height:200px;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;padding:0 8px;margin-top:14px}
 .cust{position:relative;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .35s,opacity .35s}
@@ -228,10 +234,10 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 
 <div id="app" class="bg0">
   <div id="hud">
-    <div class="pill" id="dayL">1일차</div>
-    <div class="pill" id="timeL">3:00</div>
-    <div class="pill" id="money"><b id="moneyL">0원</b><small id="goalL">목표 12,000원</small></div>
-    <div class="pill" id="comboL">0콤보</div>
+    <div id="dayL">1일차</div>
+    <div id="timeL">3:00</div>
+    <div id="money"><b id="moneyL">0원</b><small id="goalL">목표 12,000원</small></div>
+    <div id="comboL" class="c0"><b id="comboN">0</b><small>콤보</small></div>
     <button id="pauseBtn">❚❚</button>
   </div>
   <div id="bgName"></div>
@@ -552,9 +558,10 @@ function loop(now){
   if(!G.endless&&G.t<=0){paused=true;endDay()}
 }
 function hud(){
-  if(G.endless){$('dayL').textContent='❤'.repeat(Math.max(0,G.lives))+'♡'.repeat(Math.max(0,3-G.lives));const t=Math.floor(G.el);$('timeL').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('goalL').textContent='Lv.'+G.lv}
-  else{$('dayL').textContent=SAVE.day+'일차';const t=Math.max(0,Math.ceil(G.t));$('timeL').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('goalL').textContent='목표 '+won(G.goal)}
-  $('moneyL').textContent=won(G.earned);$('comboL').textContent=G.combo+'콤보';
+  if(G.endless){$('dayL').classList.add('hearts');$('dayL').innerHTML=[0,1,2].map(i=>'<img class="hs" src="assets/hud_heart'+(i<G.lives?1:0)+'.png" alt="">').join('');const t=Math.floor(G.el);$('timeL').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('goalL').textContent='Lv.'+G.lv}
+  else{$('dayL').classList.remove('hearts');$('dayL').textContent=SAVE.day+'일차';const t=Math.max(0,Math.ceil(G.t));$('timeL').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('goalL').textContent='목표 '+won(G.goal)}
+  $('moneyL').textContent=won(G.earned);const cm=$('comboL');$('comboN').textContent=G.combo;cm.classList.toggle('c0',G.combo<=0);cm.classList.toggle('on',G.combo>0);cm.classList.toggle('hot',G.combo>=10);
+  if(G.combo>(hud.pc||0)){cm.classList.remove('pop');void cm.offsetWidth;cm.classList.add('pop')}hud.pc=G.combo;
 }
 
 // ---------- 하루 시작/끝 ----------
