@@ -240,12 +240,33 @@ body.kbd .kb{display:block}
 .tool{position:relative}.tool .kb{left:4px;top:4px}
 .cust>.kb{left:4px;bottom:16px}
 .tr{position:relative}.tr .kb.dk{left:-3px;top:-4px;background:#7a2a1ee0}
-#kbRow{display:none;margin:8px 0 0;text-align:center;font-family:Jua;font-size:14px;color:#8a6a48}
-body.kbd #kbRow{display:block}
-#kbRow .kbs{display:inline-flex;gap:6px;margin-left:6px;vertical-align:middle}
-#kbRow button{border:0;border-radius:10px;padding:6px 10px;background:#fff;box-shadow:0 2px 0 #cdb58a;font:inherit;color:var(--ink)}
-#kbRow button.on{background:var(--gold);box-shadow:0 0 0 #a8731a;transform:translateY(2px)}
-#kbHelp{font:12px/1.4 "Gowun Dodum",sans-serif;opacity:.85;margin-top:6px}
+#kbBox{display:none;margin-top:12px;padding:10px 10px 12px;border-radius:16px;background:#fff;box-shadow:0 3px 0 #cdb58a}
+body.kbok #kbBox{display:block}
+#kbBox .kbt{font-family:Jua;font-size:17px;color:var(--ink)}#kbBox .kbt small{font:12px "Gowun Dodum",sans-serif;opacity:.7}
+.kbs3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.kbs3 button{border:0;border-radius:10px;padding:9px 2px;background:#f3ead2;box-shadow:0 2px 0 #cdb58a;font-family:Jua;font-size:15px;color:var(--ink)}
+.kbs3 button.on{background:var(--gold);box-shadow:0 0 0 #a8731a;transform:translateY(2px)}
+#kbBox .big{min-height:44px;font-size:16px;margin-top:8px}
+#ovKeys{z-index:36}#ovKeys .card{padding:16px 14px}
+#ovKeys h2{margin:0 0 4px}
+.kst{font-family:Jua;font-size:15px;color:#a8731a;margin:2px 0 8px;line-height:1.35}
+.kpic{background:#2b2f3d;border-radius:14px;padding:10px 6px 8px}
+.kr{display:flex;gap:3px;justify-content:center;margin-bottom:3px}
+.kr:nth-child(3){padding-left:4%}.kr:nth-child(4){padding-left:9%}
+.k{flex:1;max-width:34px;aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font:700 13px Jua,sans-serif;font-style:normal;background:#444a5c;color:#8e94a8;box-shadow:0 2px 0 #1a1d28}
+.k.m{background:#f39a3a;color:#fff}.k.f{background:#ffd24a;color:#5a3d00}.k.c{background:#5aa8f0;color:#fff}.k.d{background:#e4574b;color:#fff}.k.s{background:#5fc46a;color:#fff}.k.p{background:#b9bfcf;color:#333}
+.k.hit{transform:translateY(2px);box-shadow:0 0 0 #000,0 0 10px 3px #fff}
+.k.spc{max-width:none;flex:none;width:60%;aspect-ratio:auto;height:26px;font-size:13px}
+.kpad{margin-top:6px;color:#aab;font:12px "Gowun Dodum",sans-serif}
+.kpad .kr{width:56%;margin:3px auto 0}
+.kleg{list-style:none;margin:10px 0 0;padding:0;text-align:left;font:14px/1.35 "Gowun Dodum",sans-serif;color:var(--ink)}
+.kleg li{display:flex;gap:8px;align-items:flex-start;margin:5px 0}
+.kleg .chip{flex:none;width:16px;height:16px;border-radius:5px;margin-top:2px}
+.kleg b{font-family:Jua;font-weight:400}
+.chip.m{background:#f39a3a}.chip.f{background:#ffd24a}.chip.c{background:#5aa8f0}.chip.d{background:#e4574b}.chip.s{background:#5fc46a}.chip.p{background:#b9bfcf}
+.ktab{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.ktab button{border:0;border-radius:10px;padding:8px 2px;background:#f3ead2;box-shadow:0 2px 0 #cdb58a;font-family:Jua;font-size:15px;color:var(--ink)}
+.ktab button.on{background:var(--gold);box-shadow:0 0 0 #a8731a;transform:translateY(2px)}
 .tool{flex:1;min-height:62px;border:0;border-radius:14px;background:var(--cream);box-shadow:0 4px 0 #b88c55;font-family:Jua;font-size:14px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
 .tool img{height:34px;width:auto;max-width:100%;filter:drop-shadow(0 2px 1px #0004)}
 .tool.lock img{filter:grayscale(1)}
@@ -325,7 +346,7 @@ body.kbd #kbRow{display:block}
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
 #rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:10px;line-height:1.2}#rkList li i.dt b{display:block;font:inherit;color:inherit;text-align:center}
 #rkList li .nc{min-width:0;font-size:14px}#rkList li .nc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rkList li i.cb{color:#a8731a;font-size:13px}
-#rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
+#rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}#rkList li em u{display:inline-block;width:.56em;text-align:center;text-decoration:none}
 #rkList li.hd{background:var(--cream);padding-top:5px;padding-bottom:4px;border-radius:0;margin-bottom:0;font-size:12px;color:#8a6a48;position:sticky;top:0;z-index:3;box-shadow:0 4px 0 var(--cream)}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
 #rkList li.me{background:#fff2b8;box-shadow:0 0 0 2px #f2b52b}
@@ -350,7 +371,6 @@ body.kbd #kbRow{display:block}
     </div>
     <p id="bestL" style="font-family:Jua;color:#a8731a;height:24px;line-height:24px;margin:8px 0 4px;white-space:nowrap">&nbsp;</p>
     <div class="srow"><button class="big" id="startBtn">가게 열기</button><button class="big sub" id="resetBtn">처음부터 다시</button></div>
-    <div id="kbRow">⌨️ 키보드<span class="kbs"><button data-k="A">왼손 (QWE)</button><button data-k="B">숫자패드</button></span><div id="kbHelp"></div></div>
     <button class="big sub" id="rankBtn">🏆 순위 보기</button>
     <button class="big sub" id="mineBtn">🏅 내 최고 기록</button>
     <button class="big sub" id="menuBtn" hidden style="display:none;background:none;box-shadow:none;color:#8a6a48;font-size:16px;margin-top:2px">← 다른 게임 고르기</button>
@@ -365,7 +385,13 @@ body.kbd #kbRow{display:block}
   <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
 <div class="ov" id="ovEnd" hidden><div class="card" id="endCard"></div></div>
 <div class="ov" id="ovExit" hidden style="z-index:40"><div class="card"><h2>게임을 끝낼까요?</h2><p id="exitMsg" style="margin:6px 0 0;color:#7a4b22;font-size:15px"></p><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
-<div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="resumeBtn">계속하기</button><button class="big sub" id="mute"></button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
+<div class="ov" id="ovPause" hidden><div class="card"><h2>잠깐 쉬는 중</h2><button class="big" id="resumeBtn">계속하기</button><div id="kbBox"><div class="kbt">⌨️ 키보드로 하기 <small>컴퓨터에서만</small></div><div class="kbs3"><button data-k="off">끄기</button><button data-k="A">왼손</button><button data-k="B">숫자패드</button></div><button class="big sub" id="kbHow">📖 키보드 사용법 보기</button></div><button class="big sub" id="mute"></button><button class="big sub" id="quitBtn">처음 화면으로</button></div></div>
+<div class="ov" id="ovKeys" hidden><div class="card"><h2>⌨️ 키보드로 하는 법</h2>
+<p class="kst">① 1~5로 재료 고르기 → ② 틀 키 누르기 → ③ 손님 키 누르기</p>
+<div class="ktab"><button data-v="A">왼손 방식</button><button data-v="B">숫자패드 방식</button></div>
+<div class="kpic" id="kbPic"></div><ul class="kleg" id="kbLeg"></ul>
+<p style="font:13px/1.4 'Gowun Dodum',sans-serif;opacity:.8;margin:8px 0 0">아무 키나 눌러 보세요. 그림에서 불이 켜져요 ✨</p>
+<button class="big" id="kbOn">이 방식으로 켜기</button><button class="big sub" id="kbClose">닫기</button></div></div>
 
 <svg width="0" height="0" style="position:absolute">
   <defs>
@@ -1151,7 +1177,7 @@ async function drawRank(){
       const dt=document.createElement('i');dt.className='dt';if(d){dt.innerHTML='<b>'+p2(d.getMonth()+1)+'/'+p2(d.getDate())+'</b><b>'+p2(d.getHours())+':'+p2(d.getMinutes())+'</b>'}else dt.textContent='-';
       dt.addEventListener('pointerup',()=>admTap(x,li));
       const tm=document.createElement('i');tm.textContent=mode==='endless'?((x.sub||'-').replace(/(\d+)분 (\d+)초/,(a,m,sc)=>m+':'+sc.padStart(2,'0'))):((x.sub||'').split(' ')[0]||'-');
-      const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
+      const em=document.createElement('em');em.innerHTML=x.score.toLocaleString('ko-KR').replace(/\d/g,d=>'<u>'+d+'</u>');
       const cb=document.createElement('i');cb.className='cb';cb.textContent=x.combo>0?x.combo:'-';
       li.append(b,sp,dt,tm,cb,em);ol.appendChild(li);
     });
@@ -1208,6 +1234,7 @@ $('rkSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
   addEventListener('popstate',()=>{
     if(exiting)return;
     const playing=G&&$('ovStart').hidden&&$('ovEnd').hidden&&$('ovPause').hidden&&$('ovExit').hidden&&$('ovRank').hidden;
+    if(!$('ovKeys').hidden){$('ovKeys').hidden=true;push();return}
     if(!$('ovExit').hidden)closeExit();
     else if(playing){paused=true;$('ovPause').hidden=false} // 게임 중 뒤로가기 → 먼저 '잠깐 쉬는 중'
     else openExit();
@@ -1254,7 +1281,7 @@ function fit(){
 
 // ---- 키보드 (컴퓨터) ----
 const KBOK=matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches;
-let KM='A';try{KM=localStorage.getItem('golmok-keymode')==='B'?'B':'A'}catch(e){}
+let KM='A',KON=false,vm='A';try{const v=localStorage.getItem('golmok-kbm');if(v==='A'||v==='B'){KM=v;KON=true}}catch(e){}
 const KB_ROWS={A:[['KeyQ','KeyW','KeyE'],['KeyA','KeyS','KeyD'],['KeyZ','KeyX','KeyC']],B:[['Numpad7','Numpad8','Numpad9'],['Numpad4','Numpad5','Numpad6'],['Numpad1','Numpad2','Numpad3']]};
 const KB_CUST={A:['KeyJ','KeyK','KeyL'],B:['KeyA','KeyS','KeyD']};
 const KB_DISC={A:['Digit7','Digit8','Digit9','Digit0'],B:['KeyZ','KeyX','KeyC','KeyV']};
@@ -1269,12 +1296,50 @@ function kbLabels(){
   G.cel&&G.cel.forEach((el,i)=>bad(el,null,KB_LBL(KB_CUST[KM][i])));
   $('tray').querySelectorAll('.tr:not(.bt)').forEach(row=>{const f=row.querySelector('img.fs');if(!f)return;const ix=KEYS.indexOf(f.dataset.k);let k=row.querySelector(':scope>.kb.dk');if(!k){k=document.createElement('i');k.className='kb dk';row.appendChild(k)}k.textContent=ix>=0?KB_LBL(KB_DISC[KM][ix]||''):''});
 }
-const KB_HELP={A:'틀 QWE/ASD/ZXC · 재료 1~5 · 손님 JKL · 버리기 7890 · 한 번에 주기 Space · 쉬기 P',B:'틀 숫자패드 789/456/123 · 재료 1~5 · 손님 ASD · 버리기 ZXCV · 주기 Enter(패드) · 쉬기 P'};
-function setKM(m){KM=m;try{localStorage.setItem('golmok-keymode',m)}catch(e){}
-  document.querySelectorAll('#kbRow button').forEach(b=>b.classList.toggle('on',b.dataset.k===m));$('kbHelp').textContent=KB_HELP[m];kbLabels()}
-document.body.classList.toggle('kbd',KBOK);
-document.querySelectorAll('#kbRow button').forEach(b=>b.addEventListener('pointerdown',()=>{sfx('tap');setKM(b.dataset.k)}));
-setKM(KM);
+const KB_TXT={
+ m:['틀','틀 키 하나로 반죽 → 속재료 → 뒤집기 → 꺼내기를 알아서 해요'],
+ f:['재료','1 반죽 · 2 팥 · 3 슈크림 · 4 고구마 · 5 피자 (골라 두고 틀을 눌러요)'],
+ c:['손님','왼쪽 손님부터 차례로 눌러요 (눌러서 붕어빵 주기)'],
+ d:['버리기','7 팥 · 8 슈크림 · 9 고구마 · 0 피자 — 덜 익고 탄 것부터 버려요'],
+ s:['한 번에 주기','맞는 손님에게 알아서 줘요 (가장 급한 손님부터)'],
+ p:['쉬기','P 키로 잠깐 쉬어요 (Esc도 돼요)']};
+function drawKeys(){
+  const mode=vm,cat={};
+  ['Digit1','Digit2','Digit3','Digit4','Digit5'].forEach(k=>cat[k]='f');
+  ['Digit7','Digit8','Digit9','Digit0'].forEach(k=>cat[k]='d');
+  KB_ROWS[mode].flat().forEach(k=>cat[k]='m');
+  KB_CUST[mode].forEach(k=>cat[k]='c');
+  if(mode==='B')['KeyZ','KeyX','KeyC','KeyV'].forEach(k=>cat[k]='d');
+  cat.Space='s';cat.KeyP='p';cat.NumpadEnter='s';cat.NumpadAdd='s';
+  const key=(c,l,x)=>`<i class="k ${cat[c]||'x'}${x?' '+x:''}" data-c="${c}">${l}</i>`;
+  const row=a=>`<div class="kr">${a.join('')}</div>`;
+  const L=t=>t.split('').map(l=>key('Key'+l,l));
+  const nums=['1','2','3','4','5','6','7','8','9','0'].map(n=>key('Digit'+n,n));
+  let h=row(nums)+row(L('QWERTYUIOP'))+row(L('ASDFGHJKL'))+row(L('ZXCVBNM'))+row([key('Space','Space','spc')]);
+  if(mode==='B'){const P=r=>row(r.map(n=>key('Numpad'+n,n)));h+=`<div class="kpad">오른쪽 숫자패드 (틀)${P([7,8,9])}${P([4,5,6])}${P([1,2,3])}${row([key('NumpadAdd','+'),key('NumpadEnter','Enter')])}</div>`}
+  $('kbPic').innerHTML=h;
+  const used=mode==='B'?['m','f','c','d','s','p']:['m','f','c','d','s','p'];
+  const txt=Object.assign({},KB_TXT);
+  if(mode==='A'){txt.m=['틀','Q W E / A S D / Z X C — 화면의 틀 모양 그대로예요. 틀 키 하나로 반죽 → 속재료 → 뒤집기 → 꺼내기를 알아서 해요'];txt.c=['손님','J K L — 왼쪽 손님부터 차례로'];txt.s=['한 번에 주기','Space — 맞는 손님에게 알아서 줘요 (가장 급한 손님부터)']}
+  else{txt.m=['틀','숫자패드 7 8 9 / 4 5 6 / 1 2 3 — 화면의 틀 모양 그대로예요. 틀 키 하나로 반죽 → 속재료 → 뒤집기 → 꺼내기를 알아서 해요'];txt.c=['손님','A S D — 왼쪽 손님부터 차례로'];txt.d=['버리기','7 8 9 0 (또는 Z X C V) — 팥 · 슈크림 · 고구마 · 피자, 덜 익고 탄 것부터'];txt.s=['한 번에 주기','숫자패드 Enter 또는 + (Space도 돼요)']}
+  $('kbLeg').innerHTML=used.map(k=>`<li><i class="chip ${k}"></i><span><b>${txt[k][0]}</b> ${txt[k][1]}</span></li>`).join('');
+  document.querySelectorAll('.ktab button').forEach(b=>b.classList.toggle('on',b.dataset.v===vm));
+  $('kbOn').textContent=KON&&KM===vm?'✔ 지금 이 방식으로 켜져 있어요':'이 방식으로 켜기';
+}
+function setKM(m){
+  if(m==='off')KON=false;else{KM=m;KON=true}
+  try{localStorage.setItem('golmok-kbm',KON?KM:'off')}catch(e){}
+  document.body.classList.toggle('kbd',KBOK&&KON);
+  document.querySelectorAll('#kbBox .kbs3 button').forEach(b=>b.classList.toggle('on',b.dataset.k===(KON?KM:'off')));
+  kbLabels();if(!$('ovKeys').hidden)drawKeys();
+}
+document.body.classList.toggle('kbok',KBOK);
+document.querySelectorAll('#kbBox .kbs3 button').forEach(b=>b.addEventListener('pointerdown',()=>{sfx('tap');setKM(b.dataset.k)}));
+$('kbHow').onclick=()=>{sfx('tap');vm=KON?KM:'A';$('ovKeys').hidden=false;drawKeys()};
+document.querySelectorAll('.ktab button').forEach(b=>b.addEventListener('pointerdown',()=>{sfx('tap');vm=b.dataset.v;drawKeys()}));
+$('kbOn').onclick=()=>{sfx('tap');setKM(vm);$('ovKeys').hidden=true};
+$('kbClose').onclick=()=>{sfx('tap');$('ovKeys').hidden=true};
+setKM(KON?KM:'off');
 function discardF(f){
   const rk=x=>x.g?3:x.d==='dark'?0:x.d==='under'?1:2;let bj=-1;
   G.tray.forEach((x,j)=>{if(x.f===f&&(bj<0||rk(x)<rk(G.tray[bj])))bj=j});
@@ -1292,7 +1357,13 @@ addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select'))return;
   const c=e.code,vis=id=>$(id)&&!$(id).hidden;
-  const play=G&&!paused&&!['ovStart','ovEnd','ovPause','ovExit','ovRank','ovMine'].some(vis);
+  if(vis('ovKeys')){
+    const k=document.querySelector('#kbPic .k[data-c="'+c+'"]');if(k){k.classList.add('hit');setTimeout(()=>k.classList.remove('hit'),260);e.preventDefault()}
+    if(c==='Escape'){$('ovKeys').hidden=true;e.preventDefault()}
+    return;
+  }
+  if(!KBOK||!KON)return;
+  const play=G&&!paused&&!['ovStart','ovEnd','ovPause','ovExit','ovRank','ovMine','ovKeys'].some(vis);
   if(c==='Escape'||c==='KeyP'){
     if(play){paused=true;$('ovPause').hidden=false;e.preventDefault()}
     else if(vis('ovPause')&&!vis('ovExit')){$('resumeBtn').click();e.preventDefault()}
@@ -1320,7 +1391,7 @@ addEventListener('keydown',e=>{
   }
   const di=KB_DISC[KM].indexOf(c);if(di>=0&&KEYS[di]){handled();if(!e.repeat)discardF(KEYS[di])}
 });
-addEventListener('keyup',e=>{if(e.code==='Space'&&G&&!paused)e.preventDefault()});
+addEventListener('keyup',e=>{if(e.code==='Space'&&G&&!paused&&KON)e.preventDefault()});
 addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
 fit();
 newDay();

@@ -182,7 +182,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #rkList li i{font-style:normal;font-size:12px;color:#8a6a48;text-align:center;white-space:nowrap}
 #rkList li i.dt{touch-action:manipulation;cursor:pointer;font-size:10px;line-height:1.2}#rkList li i.dt b{display:block;font:inherit;color:inherit;text-align:center}
 #rkList li .nc{min-width:0;font-size:14px}#rkList li .nc span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rkList li i.cb{color:#a8731a;font-size:13px}
-#rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}
+#rkList li em{font-style:normal;color:#c8322a;text-align:right;white-space:nowrap;font-size:14px}#rkList li em u{display:inline-block;width:.56em;text-align:center;text-decoration:none}
 #rkList li.hd{background:#fdf3dc;padding-top:5px;padding-bottom:4px;border-radius:0;margin-bottom:0;position:sticky;top:0;z-index:3;box-shadow:0 4px 0 #fdf3dc}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
 #rkList li.msg{display:flex;justify-content:center;color:#7a4b22;background:#ffffffaa}
@@ -745,7 +745,7 @@ async function drawRank(){
       const dt=document.createElement('i');dt.className='dt';if(d){dt.innerHTML='<b>'+p2(d.getMonth()+1)+'/'+p2(d.getDate())+'</b><b>'+p2(d.getHours())+':'+p2(d.getMinutes())+'</b>'}else dt.textContent='-';
       dt.addEventListener('pointerup',()=>admTap(x,li));
       const tm=document.createElement('i');tm.textContent=mode==='endless'?((x.sub||'-').replace(/(\d+)분 (\d+)초/,(a,m,sc)=>m+':'+sc.padStart(2,'0'))):((x.sub||'').split(' ')[0]||'-');
-      const em=document.createElement('em');em.textContent=x.score.toLocaleString('ko-KR');
+      const em=document.createElement('em');em.innerHTML=x.score.toLocaleString('ko-KR').replace(/\d/g,d=>'<u>'+d+'</u>');
       const cb=document.createElement('i');cb.className='cb';cb.textContent=x.combo>0?x.combo:'-';
       li.append(b,sp,dt,tm,cb,em);ol.appendChild(li);
     });
