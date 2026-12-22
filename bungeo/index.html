@@ -1151,7 +1151,7 @@ async function lbPost(mode,name,score,sub,combo){
 let LBC={};
 const lbClear=()=>{LBC={};try{Object.keys(LB.col).forEach(k=>localStorage.removeItem('lbc-'+k))}catch(e){}};
 async function lbTop(mode){
-  let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+mode)||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<180000&&Array.isArray(hit.a))return hit.a;
+  let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+mode)||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<600000&&Array.isArray(hit.a))return hit.a;
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:100}})});
   if(!r.ok)throw'net';const a=await r.json();
   const out=a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',combo:+((f.combo&&f.combo.integerValue)||0),at:+((f.at&&f.at.integerValue)||0)}});
