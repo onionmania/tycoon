@@ -1146,14 +1146,14 @@ async function lbPost(mode,name,score,sub,combo){
   const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
   if(combo>0)body.fields.combo={integerValue:String(Math.min(9999,Math.round(combo)))};
   const r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
+  if(r.status===429)throw'quota';if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
 }
 let LBC={};
 const lbClear=()=>{LBC={};try{Object.keys(LB.col).forEach(k=>localStorage.removeItem('lbc-'+k))}catch(e){}};
 async function lbTop(mode){
   let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+mode)||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<600000&&Array.isArray(hit.a))return hit.a;
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:50}})});
-  if(!r.ok)throw'net';const a=await r.json();
+  if(r.status===429)throw'quota';if(!r.ok)throw'net';const a=await r.json();
   const out=a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',combo:+((f.combo&&f.combo.integerValue)||0),at:+((f.at&&f.at.integerValue)||0)}});
   LBC[mode]={t:Date.now(),a:out};try{localStorage.setItem('lbc-'+mode,JSON.stringify(LBC[mode]))}catch(e){}return out;
 }
@@ -1162,7 +1162,7 @@ function lbBind(mode,score,sub,combo){
   btn.onclick=async()=>{
     btn.disabled=true;msg.textContent='올리는 중…';
     try{const nm=await lbPost(mode,inp.value,score,sub,combo);msg.textContent='올렸어요! 순위를 볼까요?';btn.textContent='🏆 순위 보기';btn.disabled=false;btn.onclick=()=>openRank(mode,nm,score);inp.disabled=true;sfx('gold')}
-    catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
+    catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':e==='quota'?'무료 DB 사용량 초과로 지금은 기록을 올릴 수 없어요. 내일 다시 해봐요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
   };
 }
 let rkMode='endless',rkMe=null;
@@ -1191,7 +1191,7 @@ async function drawRank(){
       const cb=document.createElement('i');cb.className='cb';cb.textContent=x.combo>0?x.combo:'-';
       li.append(b,sp,dt,tm,cb,em);ol.appendChild(li);
     });
-  }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">순위를 불러올 수 없어요</li>'}
+  }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">'+(e==='quota'?'무료 DB 사용량 초과로<br>순위를 잠시 불러오지 못합니다.<br>잠시 후 다시 확인해 주세요 🙏':'순위를 불러올 수 없어요')+'</li>'}
 }
 // 관리자 숨김 기능: 순위표의 '일시'를 7번 연속 누르면 그 기록을 지울 수 있어요
 let admN=0,admT=0,admId=null;
