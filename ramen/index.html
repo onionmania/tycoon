@@ -186,6 +186,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #rkList li.hd{background:#fdf3dc;padding-top:5px;padding-bottom:4px;border-radius:0;margin-bottom:0;position:sticky;top:0;z-index:3;box-shadow:0 4px 0 #fdf3dc}
 #rkList li.hd *{color:#8a6a48!important;font-size:12px!important}
 #rkList li.msg{display:flex;justify-content:center;color:#7a4b22;background:#ffffffaa}
+.top50{font:12px/1 "Gowun Dodum",sans-serif;color:#a8731a;background:#fff3d6;border-radius:8px;padding:3px 7px;margin-left:4px;vertical-align:middle}
+#rkList li.note{display:block;text-align:center;font:12px/1.55 "Gowun Dodum",sans-serif;color:#8a6a48;background:none;box-shadow:none;padding:12px 6px 6px}#rkList li.note b{display:block;color:#c8322a;font:inherit;font-size:13px;margin-bottom:3px}
 .lb{display:flex;gap:6px;margin:10px 0 4px}
 .lb input{flex:1;min-width:0;height:44px;border:2px solid #d6c19a;border-radius:12px;padding:0 10px;font-family:inherit;font-size:17px;color:#3a2414;background:#fff}
 .lb button{flex:none;height:44px;border:0;border-radius:12px;background:#f0b33c;box-shadow:0 3px 0 #b8801e;font-family:inherit;font-size:16px;color:#3a2414;padding:0 12px}
@@ -273,7 +275,7 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
     <div class="stats" id="mineStats"></div>
     <p id="mineHead" style="color:#a8731a;margin:4px 0">최근 기록</p>
     <ol id="mineList"></ol><button class="big sub" id="mineClose">닫기</button></div></div>
-  <div class="ov" id="ovRank" hidden style="z-index:45"><div class="card"><h2>🏆 순위</h2>
+  <div class="ov" id="ovRank" hidden style="z-index:45"><div class="card"><h2>🏆 순위 <small class="top50">TOP 50</small></h2>
     <div class="seg" id="rkSeg"><button data-m="endless">무한 도전</button><button data-m="day">10일 도전</button></div>
     <ol id="rkList"></ol><button class="big sub" id="rkClose">닫기</button></div></div>
   <div class="ov" id="ovExit" hidden style="z-index:60"><div class="card"><h2>게임을 끝낼까요?</h2><button class="big" id="exitStay">계속 놀기</button><button class="big sub" id="exitGo">끝내기</button></div></div>
@@ -768,6 +770,7 @@ async function drawRank(){
       const cb=document.createElement('i');cb.className='cb';cb.textContent=x.combo>0?x.combo:'-';
       li.append(b,sp,dt,tm,cb,em);ol.appendChild(li);
     });
+    {const n=document.createElement('li');n.className='note';n.innerHTML=(typeof hit!=='undefined'&&!hit&&typeof rkMe!=='undefined'&&rkMe?'<b>내 기록은 아직 50위 밖이에요. 조금만 더 힘내요! 💪</b>':'')+'🏆 TOP 50까지만 보여 드려요.<br>사용하는 친구들이 많아져서 서버를 아끼고 있어요 🙏';ol.appendChild(n)}
   }catch(e){if(mode===rkMode)ol.innerHTML='<li class="msg">'+(e==='quota'?'무료 DB 사용량 초과로<br>순위를 잠시 불러오지 못합니다.<br>잠시 후 다시 확인해 주세요 🙏':'순위를 불러올 수 없어요')+'</li>'}
 }
 // 관리자 숨김 기능: 순위표의 '일시'를 7번 연속 누르면 그 기록을 지울 수 있어요
