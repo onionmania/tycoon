@@ -1145,24 +1145,43 @@ async function lbPost(mode,name,score,sub,combo){
   name=lbClean(name);if(!name)throw'name';if(lbBad(name))throw'bad';
   const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
   if(combo>0)body.fields.combo={integerValue:String(Math.min(9999,Math.round(combo)))};
-  const r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(r.status===429)throw'quota';if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
+  let r;try{r=await fetch(lbUrl('/'+LB.col[mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){lbPend({mode,name,score,sub,combo});throw'saved'}
+  if(r.status===429||r.status>=500){lbPend({mode,name,score,sub,combo});throw'saved'}if(!r.ok)throw'net';try{localStorage.setItem('golmok-name',name)}catch(e){}return name;
 }
 let LBC={};
-const lbClear=()=>{LBC={};try{Object.keys(LB.col).forEach(k=>localStorage.removeItem('lbc-'+k))}catch(e){}};
+const lbClear=()=>{LBC={};try{Object.keys(LB.col).forEach(k=>localStorage.removeItem('lbc-'+LB.col[k]))}catch(e){}};
 async function lbTop(mode){
-  let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+mode)||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<600000&&Array.isArray(hit.a))return hit.a;
+  let hit=LBC[mode];if(!hit)try{hit=JSON.parse(localStorage.getItem('lbc-'+LB.col[mode])||'null')}catch(e){hit=null}if(hit&&Date.now()-hit.t<600000&&Array.isArray(hit.a))return hit.a;
   const r=await fetch(lbUrl(':runQuery')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:LB.col[mode]}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:50}})});
   if(r.status===429)throw'quota';if(!r.ok)throw'net';const a=await r.json();
   const out=a.filter(x=>x.document).map(x=>{const f=x.document.fields||{};return{id:x.document.name,name:(f.name&&f.name.stringValue)||'?',score:+((f.score&&f.score.integerValue)||0),sub:(f.sub&&f.sub.stringValue)||'',combo:+((f.combo&&f.combo.integerValue)||0),at:+((f.at&&f.at.integerValue)||0)}});
-  LBC[mode]={t:Date.now(),a:out};try{localStorage.setItem('lbc-'+mode,JSON.stringify(LBC[mode]))}catch(e){}return out;
+  LBC[mode]={t:Date.now(),a:out};try{localStorage.setItem('lbc-'+LB.col[mode],JSON.stringify(LBC[mode]))}catch(e){}return out;
 }
+
+// ---- 올리지 못한 기록은 기기에 잠시 저장했다가 나중에 자동으로 올려요 ----
+const LBPK='lb-pend-b';
+function lbPend(o){try{const a=JSON.parse(localStorage.getItem(LBPK)||'[]');a.push({mode:o.mode,name:o.name,score:Math.max(0,Math.round(o.score)),sub:String(o.sub||'').slice(0,20),combo:o.combo>0?Math.min(9999,Math.round(o.combo)):0,at:Date.now()});localStorage.setItem(LBPK,JSON.stringify(a.slice(-10)))}catch(e){}}
+let lbFlushing=false;
+async function lbFlush(){
+  if(lbFlushing)return;let a=[];try{a=JSON.parse(localStorage.getItem(LBPK)||'[]')}catch(e){}if(!a.length)return;
+  lbFlushing=true;let rest=[],sent=0,i=0;
+  try{for(i=0;i<a.length;i++){const o=a[i];if(!LB.col[o.mode]||lbBad(o.name)){continue}
+    const body={fields:{name:{stringValue:o.name},mode:{stringValue:o.mode},score:{integerValue:String(o.score)},sub:{stringValue:o.sub},at:{integerValue:String(o.at)}}};
+    if(o.combo>0)body.fields.combo={integerValue:String(o.combo)};
+    const r=await fetch(lbUrl('/'+LB.col[o.mode])+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){sent++;continue}
+    if(r.status===429||r.status>=500){rest=a.slice(i);break}
+  }}catch(e){rest=a.slice(i)}
+  try{if(rest.length)localStorage.setItem(LBPK,JSON.stringify(rest));else localStorage.removeItem(LBPK)}catch(e){}
+  if(sent)lbClear();lbFlushing=false;
+}
+setTimeout(lbFlush,2500);setInterval(lbFlush,300000);
 function lbBind(mode,score,sub,combo){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
   btn.onclick=async()=>{
     btn.disabled=true;msg.textContent='올리는 중…';
     try{const nm=await lbPost(mode,inp.value,score,sub,combo);msg.textContent='올렸어요! 순위를 볼까요?';btn.textContent='🏆 순위 보기';btn.disabled=false;btn.onclick=()=>openRank(mode,nm,score);inp.disabled=true;sfx('gold')}
-    catch(e){btn.disabled=false;msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':e==='quota'?'무료 DB 사용량 초과로 지금은 기록을 올릴 수 없어요. 내일 다시 해봐요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
+    catch(e){btn.disabled=false;if(e==='saved'){btn.disabled=true;inp.disabled=true;btn.textContent='🏆 기록 보관 중';msg.textContent='지금은 서버가 바빠요. 기록을 이 기기에 저장해 뒀어요. 나중에 접속하면 자동으로 올릴게요 👍';return}msg.textContent=e==='name'?'별명을 적어 주세요':e==='bad'?'다른 별명을 써 주세요':e==='quota'?'무료 DB 사용량 초과로 지금은 기록을 올릴 수 없어요. 내일 다시 해봐요':'지금은 올릴 수 없어요. 나중에 다시 해봐요'}
   };
 }
 let rkMode='endless',rkMe=null;
