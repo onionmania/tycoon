@@ -231,7 +231,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #ld p i:nth-child(2){animation-delay:.2s}#ld p i:nth-child(3){animation-delay:.4s}
 @keyframes ldd{0%,100%{opacity:.2}50%{opacity:1}}
 </style>
-<div id="ld"><img id="ldlogo" src="../loading_logo.png" alt="골목타이쿤"><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
+<div id="ld"><img id="ldlogo" src="../loading_logo.webp" alt="골목타이쿤"><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
 <script>
 (function(){var d=document.getElementById('ld');try{if(sessionStorage.getItem('tycoon-ld')){d.remove();return}sessionStorage.setItem('tycoon-ld','1')}catch(e){}
 setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},500)},2500)})();
@@ -320,7 +320,7 @@ const sfx=k=>{try{SFX[k]&&SFX[k]()}catch(e){}};
 // ---------- 손님 그림 (붕어빵 타이쿤과 같은 손님) ----------
 const CH=['boy','girl','student','office','grandma','rider','santa','mschool','police','courier','nurse','grandpa','tourist','dogmom','soldier'];
 const EMO=['🧒','👧','🧑‍🎓','👨','👵','👷','🧑‍🎄','👧','👮','📦','🧑‍⚕️','👴','🧳','🐶','🧑‍✈️'];
-let AP=null;{const t=new Image();t.onload=()=>AP='../bungeo/assets/';t.onerror=()=>{const u=new Image();u.onload=()=>AP='assets/';u.onerror=()=>AP='';u.src='assets/cust_boy_1.png'};t.src='../bungeo/assets/cust_boy_1.png'}
+let AP=null;{const t=new Image();t.onload=()=>AP='../bungeo/assets/';t.onerror=()=>{const u=new Image();u.onload=()=>AP='assets/';u.onerror=()=>AP='';u.src='assets/cust_boy_1.webp'};t.src='../bungeo/assets/cust_boy_1.webp'}
 
 // ---------- 재료 ----------
 const IM=(n,c='')=>`<img${c?' class="'+c+'"':''} src="assets/${n}.png" alt="" draggable="false">`;
@@ -505,7 +505,7 @@ function spawn(){
 }
 function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;c.st=st;
-  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.png" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
+  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.webp" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
     if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?st===3:k===st));return}}
   f.textContent=st===4?'😠':st===3?'😋':EMO[c.ch];
 }
@@ -781,6 +781,20 @@ function admAsk(msg,yes,no){return new Promise(res=>{
   o.querySelector('p').textContent=msg;const bx=o.querySelector('.bx');
   const mk=(t,v,c)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='flex:1;font:inherit;font-size:16px;padding:11px;border:0;border-radius:12px;color:#fff;background:'+c;b.onclick=()=>{o.remove();res(v)};bx.appendChild(b)};
   if(no)mk(no,false,'#9a8a78');mk(yes,true,'#c8322a');document.body.appendChild(o)})}
+// 관리자 로그인: Firebase에 등록한 관리자 계정만 지울 수 있어요 (비밀번호는 저장하지 않아요)
+let admTok=null;
+function admLogin(){return new Promise(res=>{
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px';
+  const IS='display:block;width:100%;height:44px;margin:0 0 8px;border:2px solid #cdb58a;border-radius:12px;padding:0 12px;font:16px sans-serif;background:#fff;color:#3a2410;user-select:text;-webkit-user-select:text';
+  o.innerHTML='<form style="background:#fff3d6;border-radius:18px;padding:20px 18px;max-width:300px;width:100%;text-align:center;font-family:Jua,sans-serif;color:#5a3a1a;box-shadow:0 8px 30px #0008"><p style="margin:0 0 12px;font-size:18px">🔒 관리자 로그인</p><input type="email" autocomplete="username" placeholder="이메일" style="'+IS+'"><input type="password" autocomplete="current-password" placeholder="비밀번호" style="'+IS+'"><p class="er" style="margin:0 0 8px;min-height:18px;font-size:14px;color:#c8322a"></p><div style="display:flex;gap:14px"><button type="button" style="flex:1;font:inherit;font-size:16px;padding:11px;border:0;border-radius:12px;color:#fff;background:#9a8a78">취소</button><button type="submit" style="flex:1;font:inherit;font-size:16px;padding:11px;border:0;border-radius:12px;color:#fff;background:#c8322a">로그인</button></div></form>';
+  const f=o.querySelector('form'),[em,pw]=o.querySelectorAll('input'),er=o.querySelector('.er'),[no,ok]=o.querySelectorAll('button');
+  no.onclick=()=>{o.remove();res(false)};
+  f.onsubmit=async e=>{e.preventDefault();ok.disabled=true;er.textContent='확인하는 중…';
+    try{const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em.value.trim(),password:pw.value,returnSecureToken:true})});
+      const j=await r.json();if(!r.ok||!j.idToken)throw (j.error&&j.error.message)||r.status;
+      admTok={t:j.idToken,x:Date.now()+50*60000};o.remove();res(true)}
+    catch(x){ok.disabled=false;pw.value='';er.textContent=/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(String(x))?'Firebase에서 이메일 로그인을 켜 주세요':/TOO_MANY/.test(String(x))?'잠시 후 다시 해 주세요':/INVALID|NOT_FOUND|MISSING/.test(String(x))?'이메일이나 비밀번호가 달라요':'로그인하지 못했어요'}};
+  document.body.appendChild(o);em.focus()})}
 async function admTap(x,li){
   const now=Date.now();
   if(admId!==x.id||now-admT>700)admN=0;
@@ -788,11 +802,12 @@ async function admTap(x,li){
   if(admN<7)return;
   admN=0;
   if(!await admAsk('이 기록을 지울까요?\n\n'+x.name+' · '+x.score.toLocaleString('ko-KR')+'원','지우기','취소'))return;
+  if(!(admTok&&admTok.x>Date.now())&&!await admLogin())return;
   try{
-    lbClear();const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE'});
-    if(!r.ok)throw r.status;
+    const r=await fetch('https://firestore.googleapis.com/v1/'+x.id+'?key='+LB.key,{method:'DELETE',headers:{Authorization:'Bearer '+admTok.t}});
+    if(!r.ok){if(r.status===401||r.status===403)admTok=null;throw r.status}lbClear();
     sfx('trash');li.remove();
-  }catch(e){admAsk('지우지 못했어요 ('+e+')\nFirebase 규칙에서 삭제를 허용했는지 확인해 주세요','확인')}
+  }catch(e){admAsk('지우지 못했어요 ('+e+')\nFirebase 규칙에 관리자 계정이 등록됐는지 확인해 주세요','확인')}
 }
 $('rankBtn').onclick=()=>{sfx('tap');openRank(SAVE.mode==='endless'?'endless':'day')};
 $('rkClose').onclick=()=>{sfx('tap');$('ovRank').hidden=true};
