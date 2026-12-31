@@ -126,6 +126,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .tl.on small{color:#ffd24a}
 .bub .ic img{height:22px;width:auto;vertical-align:middle;margin:0 -1px}
 .bub .ic img.bw{height:30px;margin-right:2px}
+.bub .ic img.eg{height:25px;filter:drop-shadow(0 0 1px #7a5a2a) drop-shadow(0 1px 1px #0006)}
 .bub .sp img{height:16px;width:auto;vertical-align:middle}
 .leek{width:82%!important;height:130px!important;background:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
 .leek img{width:74%;transform:rotate(46deg)}
@@ -615,7 +616,7 @@ function spawn(){
   const pat=D.pat*(1+nt*T.patTop+spice*T.patSpice);
   G.cust[i]={ch,tops,spice,pref,pat,max:pat,leaving:false,st:0};
   const el=G.cel[i];el.classList.remove('off','shake');
-  el.querySelector('.bub').innerHTML=`<div class="ic">${IM('bowl','bw')}${tops.map(k=>IM('top_'+k)).join('')}</div>${spice?'<div class="sp">'+IM('fx_chili').repeat(spice)+'</div>':''}<span class="tg ${pref}">${PREF[pref]}</span>`;
+  el.querySelector('.bub').innerHTML=`<div class="ic">${IM('bowl','bw')}${tops.map(k=>k==='egg'?IM('top_egg_raw','eg'):IM('top_'+k)).join('')}</div>${spice?'<div class="sp">'+IM('fx_chili').repeat(spice)+'</div>':''}<span class="tg ${pref}">${PREF[pref]}</span>`;
   setFace(i,0);sfx('arrive');
 }
 function setFace(i,st){
