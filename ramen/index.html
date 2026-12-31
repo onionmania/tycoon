@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .cust .face img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:120px;display:none}
 .cust .face img.on{display:block}
 .cust .face img.bw{height:auto;width:60px;bottom:14px;z-index:2;filter:drop-shadow(0 2px 2px #0005)}
-.cust .bub{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:5px 8px 6px;min-width:84px;box-shadow:0 3px 0 #0003;text-align:center;font-size:13px;line-height:1.15;z-index:2}
+.cust .bub{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;background:#fff;border-radius:16px;padding:5px 8px 6px;min-width:84px;box-shadow:0 3px 0 #0003;text-align:center;font-size:13px;line-height:1.15;z-index:2}
 .cust .bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub .ic{font-size:19px;letter-spacing:-2px}
 .bub .tg{display:inline-block;border-radius:8px;padding:1px 6px;margin-top:2px;font-size:12px;color:#fff}
@@ -124,10 +124,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .tl small{font-size:12px;color:#ffe9c4;line-height:1}
 .tl.on img,.tl.on .tile{filter:drop-shadow(0 0 7px #ffd24a);transform:translateY(-2px)}
 .tl.on small{color:#ffd24a}
-.bub .ic img{height:22px;width:auto;vertical-align:middle;margin:0 -1px}
-.bub .ic img.bw{height:30px;margin-right:2px}
-.bub .ic img.eg{height:25px;filter:drop-shadow(0 0 1px #7a5a2a) drop-shadow(0 1px 1px #0006)}
-.bub .sp img{height:16px;width:auto;vertical-align:middle}
+.bub .ic{display:grid;justify-content:center;gap:1px 2px;letter-spacing:0}
+.bub .ic b{display:flex;align-items:center;justify-content:center;height:24px;min-width:24px;font-weight:normal}
+.bub .ic img{height:22px;width:auto;max-width:30px;object-fit:contain}
+.bub .ic img.bw{height:24px}
+.bub .ic img.eg{height:24px;filter:drop-shadow(0 0 1px #7a5a2a) drop-shadow(0 1px 1px #0006)}
+.bub .sp{display:flex;align-items:center}.bub .ic .sp img{height:16px;margin:0 -3px}
+.bub .ic.c4{gap:1px 1px}.bub .ic.c4 b{height:21px;min-width:22px}
+.bub .ic.c4 img{height:18px;max-width:23px}.bub .ic.c4 img.bw,.bub .ic.c4 img.eg{height:20px}.bub .ic.c4 .sp img{height:14px;margin:0 -3.5px}
+.cust .bub:has(.c4){padding-left:4px;padding-right:4px;min-width:0}
 .leek{width:82%!important;height:130px!important;background:none!important;border-radius:0!important;display:flex;align-items:center;justify-content:center}
 .leek img{width:74%;transform:rotate(46deg)}
 .leek i{top:20%!important;height:60%!important}
@@ -158,10 +163,11 @@ svg.fold{width:100%;height:100%}
 /* 화구 한 대 (업소용 4구 레인지 그림) */
 #burners{position:relative;display:block;flex:0 0 auto;min-height:0;width:100%;max-width:100%;aspect-ratio:873/674;align-self:center;margin:auto 0;background:url(assets/range.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 5px #0008);gap:0;padding:0}
 #burners .bn{position:absolute;width:34%;height:40%;background:none;border-radius:12px;box-shadow:none;padding:0;overflow:visible;display:block;transform:translate(-50%,-50%)}
-#burners .bn[data-i="0"]{left:30.9%;top:17.5%}
-#burners .bn[data-i="1"]{left:69.6%;top:17.5%}
-#burners .bn[data-i="2"]{left:28.3%;top:51.6%;width:39%}
-#burners .bn[data-i="3"]{left:71.6%;top:51.6%;width:39%}
+/* 0·1번이 아래(2구로 시작), 2번은 왼쪽 위(3구), 3번은 오른쪽 위(4구). 아래 냄비가 앞에 보여요 */
+#burners .bn[data-i="0"]{left:28.3%;top:51.6%;width:39%;z-index:2}
+#burners .bn[data-i="1"]{left:71.6%;top:51.6%;width:39%;z-index:2}
+#burners .bn[data-i="2"]{left:30.9%;top:17.5%;z-index:1}
+#burners .bn[data-i="3"]{left:69.6%;top:17.5%;z-index:1}
 #burners .bn.held{outline:4px solid #ffe066;outline-offset:-2px}
 #burners .bn.lock .stk{opacity:.3}
 #burners .bn.lock:before{content:"";position:absolute;inset:0;background:#000a;border-radius:12px;z-index:3}
@@ -515,6 +521,13 @@ function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.
 function addChili(i){const p=G.pots[i];if(!p||p.st==='empty'||p.ruined||p.spice>=3)return;p.spice++;sfx('pepper');drawPot(i)}
 // 토핑 자리는 올라간 개수에 따라: 1개는 가운데, 2개는 좌우, 3개는 세모, 4개는 네모. 5개는 style 의 t-… 자리
 const TOPPOS={1:[[50,18]],2:[[29,18],[71,18]],3:[[29,4],[71,4],[50,42]],4:[[28,2],[72,2],[28,44],[72,44]]};
+// 주문 말풍선: 그릇 + 토핑 + 고추를 칸에 담아요. 3칸까지는 한 줄, 더 많으면 반씩 두 줄
+function orderHtml(tops,spice){
+  const a=[IM('bowl','bw')].concat(tops.map(k=>k==='egg'?IM('top_egg_raw','eg'):IM('top_'+k)));
+  if(spice)a.push('<span class="sp">'+IM('fx_chili').repeat(spice)+'</span>');
+  const cols=a.length<=3?a.length:Math.ceil(a.length/2);
+  return `<div class="ic${cols>3?' c4':''}" style="grid-template-columns:repeat(${cols},auto)">${a.map(x=>'<b>'+x+'</b>').join('')}</div>`;
+}
 function topsHtml(tops){
   const L=['egg','pa','cheese','tteok','mandu'].filter(k=>tops.includes(k)),P=TOPPOS[L.length];
   return L.map((k,j)=>{let h=IM(k==='egg'?'top_egg_raw':'top_'+k,'t-'+k);if(!P)return h;
@@ -615,7 +628,7 @@ function spawn(){
   const pat=D.pat*(1+nt*T.patTop+spice*T.patSpice);
   G.cust[i]={ch,tops,spice,pref,pat,max:pat,leaving:false,st:0};
   const el=G.cel[i];el.classList.remove('off','shake');
-  el.querySelector('.bub').innerHTML=`<div class="ic">${IM('bowl','bw')}${tops.map(k=>k==='egg'?IM('top_egg_raw','eg'):IM('top_'+k)).join('')}</div>${spice?'<div class="sp">'+IM('fx_chili').repeat(spice)+'</div>':''}<span class="tg ${pref}">${PREF[pref]}</span>`;
+  el.querySelector('.bub').innerHTML=orderHtml(tops,spice)+`<span class="tg ${pref}">${PREF[pref]}</span>`;
   setFace(i,0);sfx('arrive');
 }
 function setFace(i,st){
