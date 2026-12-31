@@ -518,7 +518,7 @@ $('fbin').addEventListener('pointerdown',()=>{
   tool=tool==='bin'?null:'bin';sfx('tap');buildTools();binHot();if(tool==='bin')hint('버릴 냄비를 눌러요');
 });
 function bump(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
-function addChili(i){const p=G.pots[i];if(!p||p.st==='empty'||p.ruined||p.spice>=3)return;p.spice++;sfx('pepper');drawPot(i)}
+function addChili(i){const p=G.pots[i];if(!p||p.st==='empty'||p.ruined||p.spice>=3)return;p.spice++;sfx('plop');drawPot(i)}
 // 토핑 자리는 올라간 개수에 따라: 1개는 가운데, 2개는 좌우, 3개는 세모, 4개는 네모. 5개는 style 의 t-… 자리
 const TOPPOS={1:[[50,18]],2:[[29,18],[71,18]],3:[[29,4],[71,4],[50,42]],4:[[28,2],[72,2],[28,44],[72,44]]};
 // 주문 말풍선: 그릇 + 토핑 + 고추를 칸에 담아요. 3칸까지는 한 줄, 더 많으면 반씩 두 줄
