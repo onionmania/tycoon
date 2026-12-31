@@ -542,7 +542,7 @@ function drawPot(i){
   const pouring=!lock&&p.st!=='empty'&&p.pour<T.pourSec;el.classList.toggle('pouring',pouring);el.classList.toggle('ruined',p.ruined);
   setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
     pouring?['pot_w1','pot_w2','pot_w3','pot_water'][Math.min(3,p.pour/T.pourSec*4|0)]:p.b>=1?'pot_boil':p.b>=.7?'pot_b2':p.b>=.35?'pot_b1':'pot_water');
-  {const fn=(lock||p.st==='empty'||p.ruined||pouring)?0:p.over?3:(!p.noodle&&p.b<1)?1:2;if(fn){setImg(bu,'fl_'+fn);bu.style.display='block'}else bu.style.display='none'}
+  bu.style.display=(lock||p.st==='empty'||p.ruined||pouring)?'none':'block';   // 불은 늘 작은 파란 불꽃
   el.querySelector('.tops').innerHTML=topsHtml(p.tops)+[0,1,2].slice(0,p.spice).map(n=>IM('fx_chili','ch c'+n)).join('');
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=.7&&!p.over&&!p.ruined)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
