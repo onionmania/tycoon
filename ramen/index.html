@@ -410,14 +410,14 @@ const GMAX=T.spillAt-.05; // 게이지 오른쪽 끝
 // ---------- 10일 미션 (목표는 임시값) ----------
 const MIS=[
  {burn:2,tops:['pa','egg'],spice:0,prefs:['n'],goal:12000,note:'첫 장사! 물 → 면 → 스프 순서예요'},
- {burn:2,tops:['pa','egg'],spice:1,prefs:['n','k'],goal:16000,note:'🌶️ 매운 걸 찾는 손님 · 꼬들 손님이 와요'},
- {burn:3,tops:['pa','egg','cheese'],spice:1,prefs:['n','k'],goal:22000,note:'🧀 치즈 등장 (옆으로 벗겨요)'},
- {burn:3,tops:['pa','egg','cheese','tteok'],spice:2,prefs:['n','k','p'],goal:26000,note:'🍡 떡 등장 · 푹 익힌 걸 좋아하는 손님도 와요'},
- {burn:4,tops:['pa','egg','cheese','tteok'],spice:2,prefs:['n','k','p'],goal:32000,note:'손님이 늘어요'},
- {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:36000,note:'🥟 만두 등장 · 아주 매운 주문도 와요'},
- {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:40000,note:'토핑이 많은 주문이 늘어요'},
- {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:44000,note:'손님이 조금 더 급해요'},
- {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:48000,note:'점심 손님이 몰려요'},
+ {burn:2,tops:['pa','egg'],spice:1,prefs:['n'],goal:16000,note:'🌶️ 매운 걸 찾는 손님이 와요'},
+ {burn:3,tops:['pa','egg','cheese'],spice:1,prefs:['n','k'],goal:22000,note:'🧀 치즈 등장 (옆으로 벗겨요) · 꼬들 손님이 와요'},
+ {burn:3,tops:['pa','egg','cheese'],spice:2,prefs:['n','k'],goal:26000,note:'🌶️🌶️ 더 매운 주문이 와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok'],spice:2,prefs:['n','k','p'],goal:32000,note:'🍡 떡 등장 · 푹 익힌 걸 좋아하는 손님도 와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok'],spice:3,prefs:['n','k','p'],goal:36000,note:'🌶️🌶️🌶️ 아주 매운 주문도 와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:40000,note:'🥟 만두 등장 · 이제 토핑이 전부 나와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:44000,note:'점심 손님이 몰려와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:48000,note:'손님이 조금 더 급해요'},
  {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:54000,note:'마지막 날! 최고의 라면을 보여줘요'}
 ];
 MIS.forEach((m,i)=>{m.goal=T['day.'+i+'.goal'];m.spice=T['day.'+i+'.spice']});
