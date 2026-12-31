@@ -660,7 +660,7 @@ function tapCust(i){
   if(perfect){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);G.perfect++}else G.combo=0;
   const cb=perfect?Math.min(T.comboMax,(G.combo-1)*T.comboStep):0,pay=Math.round(base*m*(1+cb)/100)*100;
   G.earned+=pay;G.served++;if(perfect&&G.combo>1)G.comboBonus+=Math.round(base*cb/100)*100;
-  fly('+'+won(pay)+(perfect&&G.combo>1?' '+G.combo+'콤보':''),G.cel[i]);sfx('coin');if(EXT.serve)sfx('serve');
+  fly('+'+won(pay)+(perfect&&G.combo>1?' '+G.combo+'콤보':''),G.cel[i]);sfx(EXT.serve?'serve':'coin');
   say(i,perfect?rnd(['최고예요!','딱 좋아요!','맛있다!','또 올게요!']):why[0]||'고마워요');
   G.pots[G.held]=newPot();drawPot(G.held);holdClear();if(tool==='serve'){tool=null;buildTools()}
   leave(i,3);
