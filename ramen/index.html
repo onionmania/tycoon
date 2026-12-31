@@ -235,6 +235,7 @@ svg.fold{width:100%;height:100%}
 .seg button small{display:block;font-size:13px;color:#8a6a48}
 .seg button.on{background:#f0b33c;box-shadow:0 4px 0 #b8801e}
 .big{display:block;width:100%;border:0;border-radius:18px;padding:13px;margin-top:12px;min-height:54px;font-family:inherit;font-size:22px;background:#d23c2c;color:#fff;box-shadow:0 5px 0 #8e2218}
+.big,.seg button{transition:transform .08s,box-shadow .08s}.big:active{transform:translateY(4px);box-shadow:0 1px 0 #8e2218}.seg button:active{transform:translateY(3px);box-shadow:0 1px 0 #d6c19a}
 .big.sub{background:#7a6a58;box-shadow:0 5px 0 #4e4236;font-size:18px}
 .srow{display:flex;gap:8px;margin-top:10px}.srow .big{width:auto;margin-top:0;min-width:0;padding:13px 4px}#startBtn{flex:6}#resetBtn{flex:4;font-size:16px;line-height:1.15}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
@@ -273,24 +274,7 @@ svg.fold{width:100%;height:100%}
 </style>
 </head>
 <body>
-<!-- 로딩 화면: 앱을 켤 때 한 번만 2.5초 -->
-<style>
-#ld{position:fixed;inset:0;z-index:99999;background:#0e1626 url(../loading.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
-#ld.out{opacity:0;pointer-events:none}
-#ldlogo{position:absolute;top:33%;left:50%;width:min(64vw,300px);transform:translateX(-50%);filter:drop-shadow(0 6px 10px #000a)}
-#ld p{position:absolute;bottom:5.5%;left:0;right:0;margin:0;text-align:center;font:18px Jua,sans-serif;color:#ffe9c4;text-shadow:0 2px 6px #000}
-#ld p i{display:inline-block;animation:ldd 1s infinite;font-style:normal}
-#ld p i:nth-child(2){animation-delay:.2s}#ld p i:nth-child(3){animation-delay:.4s}
-@keyframes ldd{0%,100%{opacity:.2}50%{opacity:1}}
-#dayL{min-width:68px}#timeL{width:62px;min-width:62px;padding:0}
-#comboL{width:68px;padding:0}#comboL b{font-size:20px}
-</style>
-<div id="ld"><img id="ldlogo" src="../loading_logo.webp" alt="골목타이쿤"><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
-<script>
-(function(){var d=document.getElementById('ld');try{if(sessionStorage.getItem('tycoon-ld')){d.remove();return}sessionStorage.setItem('tycoon-ld','1')}catch(e){}
-setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},500)},2500)})();
-</script>
-
+<script src="../loader.js" data-pic="assets/menu_ramen.png" data-msg="물 올리는 중" data-load="assets/pot_empty.png assets/pot_water.png assets/pot_boil.png assets/pot_noodle.png assets/pot_soup.png assets/pot_done.png assets/pot_s1.png assets/pot_s5.png assets/pot_s8.png assets/tool_water.png assets/tool_noodle.png assets/tool_soup.png assets/tool_serve.png assets/range.png assets/table.png assets/logo.png assets/hud_plank.png assets/hud_plank_sq.png assets/bg_stall.jpg"></script>
 <div id="app" class="bg0">
   <div id="hud">
     <div id="dayL">1일차</div>
@@ -939,5 +923,6 @@ showStart();
  const fit=()=>{el.style.fontSize='';const max=box.clientWidth-14;if(max<=0)return;let f=parseFloat(getComputedStyle(el).fontSize);while(f>9&&el.offsetWidth>max){f-=.5;el.style.fontSize=f+'px'}};
  new MutationObserver(fit).observe(el,{childList:true,characterData:true,subtree:true});new ResizeObserver(fit).observe(box);}
 </script>
+<script src="../visit.js"></script>
 </body>
 </html>

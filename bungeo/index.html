@@ -31,21 +31,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 </style>
 </head>
 <body>
-<!-- 로딩 화면: 앱을 켤 때 한 번만 2.5초 -->
-<style>
-#ld{position:fixed;inset:0;z-index:99999;background:#0e1626 url(../loading.jpg) center/cover no-repeat;display:flex;flex-direction:column;align-items:center;transition:opacity .45s}
-#ld.out{opacity:0;pointer-events:none}
-#ldlogo{position:absolute;top:33%;left:50%;width:min(64vw,300px);transform:translateX(-50%);filter:drop-shadow(0 6px 10px #000a)}
-#ld p{position:absolute;bottom:5.5%;left:0;right:0;margin:0;text-align:center;font:18px Jua,sans-serif;color:#ffe9c4;text-shadow:0 2px 6px #000}
-#ld p i{display:inline-block;animation:ldd 1s infinite;font-style:normal}
-#ld p i:nth-child(2){animation-delay:.2s}#ld p i:nth-child(3){animation-delay:.4s}
-@keyframes ldd{0%,100%{opacity:.2}50%{opacity:1}}
-</style>
-<div id="ld"><img id="ldlogo" src="../loading_logo.webp" alt="골목타이쿤"><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
-<script>
-(function(){var d=document.getElementById('ld');try{if(sessionStorage.getItem('tycoon-ld')){d.remove();return}sessionStorage.setItem('tycoon-ld','1')}catch(e){}
-setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},500)},2500)})();
-</script>
+<script src="../loader.js" data-pic="assets/fish_gold.webp" data-msg="불 피우는 중" data-load="assets/bg_street.jpg assets/logo.webp assets/mold_empty.webp assets/tool_batter.webp assets/fill_red.webp assets/fill_cream.webp assets/fill_sweet.webp assets/fill_pizza.webp assets/fish_raw.webp assets/fish_good.webp assets/fish_gold.webp assets/fish_dark.webp assets/tray.webp assets/bin.webp assets/hud_plank.webp assets/hud_plank_sq.webp"></script>
 
 <div id="app">
 <style>
@@ -371,7 +357,6 @@ body.kbok #kbBox{display:block}
 <div class="ov" id="ovStart">
   <div class="card">
     <div class="hero"><img id="logoImg" src="assets/logo.webp" alt="붕어빵 타이쿤" width="300"></div>
-    <p id="visL" style="font-family:Jua;font-size:13px;color:#a8731a;opacity:.85;margin:2px 0 6px;height:18px;line-height:18px;text-align:center;white-space:nowrap">&nbsp;</p>
     <div class="seg" id="modeSeg">
       <button data-m="endless">무한 도전<small>짧게 한 판!</small></button>
       <button data-m="day">10일 도전<small>처음 하는 친구도 쉬워요</small></button>
@@ -1136,31 +1121,6 @@ $('quitBtn').onclick=()=>{$('ovPause').hidden=true;toStart()};
 const LB={pid:'tycoon-85007',key:'AIzaSyBI1lOBfZCWs6k231fnFH7CqGNGbpei7fM',col:{day:'scores_day',endless:'scores_endless'},nm:{day:'10일 도전',endless:'무한 도전'}};
 const LBBOX='<div class="lb"><input id="lbName" maxlength="6" placeholder="별명 (6자까지)" autocomplete="off"><button id="lbPost">🏆 순위에 올리기</button></div><p class="lbm" id="lbMsg"></p>';
 const lbUrl=p=>'https://firestore.googleapis.com/v1/projects/'+LB.pid+'/databases/(default)/documents'+p;
-// ---- 접속 수 (한 번 켤 때 1씩 세어요) ----
-(async()=>{
-  const el=document.getElementById('visL');if(!el)return;
-  const show=(t,d)=>{if(t>0)el.textContent='Today '+d.toLocaleString('ko-KR')+'명 · Total '+t.toLocaleString('ko-KR')+'명'};
-  let last=null;try{last=JSON.parse(localStorage.getItem('vis-last')||'null')}catch(e){}
-  if(last&&last.t>0)show(last.t,last.d);
-  try{
-    const dk=new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,'');
-    const P={t:'/visits/total',d:'/visits/d'+dk};
-    let t=0,d=0,counted=false;try{counted=!!sessionStorage.getItem('vis-c')}catch(e){}
-    if(!/^(localhost|127\.)/.test(location.hostname)&&!counted){
-      const body={writes:['t','d'].map(k=>({transform:{document:'projects/'+LB.pid+'/databases/(default)/documents'+P[k],fieldTransforms:[{fieldPath:'n',increment:{integerValue:'1'}}]}}))};
-      const r=await fetch(lbUrl(':commit')+'?key='+LB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      if(r.ok){const j=await r.json(),w=j.writeResults||[];
-        t=+((w[0]&&w[0].transformResults&&w[0].transformResults[0]&&w[0].transformResults[0].integerValue)||0);
-        d=+((w[1]&&w[1].transformResults&&w[1].transformResults[0]&&w[1].transformResults[0].integerValue)||0);
-        try{sessionStorage.setItem('vis-c','1')}catch(e){}}
-    }
-    if(!(t>0)&&!(last&&last.dk===dk&&last.t>0)){
-      const get=async k=>{const r=await fetch(lbUrl(P[k])+'?key='+LB.key);if(!r.ok)return 0;const j=await r.json();return +((j.fields&&j.fields.n&&j.fields.n.integerValue)||0)};
-      [t,d]=await Promise.all([get('t'),get('d')]);
-    }
-    if(t>0){show(t,d);try{localStorage.setItem('vis-last',JSON.stringify({t,d,dk}))}catch(e){}}
-  }catch(e){}
-})();
 const LBBADW=['시발','씨발','씹','병신','븅신','좆','존나','졸라게','지랄','새끼','개새','느금','니미','니애미','애미','애비','엿먹','창녀','걸레','섹스','야동','포르노','자위','한남','김치녀','맘충','일베','뒤져','뒈져','죽어','죽여','자살','살인','강간','나치','히틀러','마약','ㅅㅂ','ㅆㅂ','ㅂㅅ','ㅄ','ㅈㄹ','ㄷㅊ','ㅈㄴ','ㅅㅍ','fuck','shit','bitch','dick','pussy','cunt','nigger','nigga','porn','sex','rape','nazi','hitler','asshole','whore','slut','fxxk'];
 const lbNorm2=v=>String(v||'').toLowerCase().replace(/[^가-힣ㄱ-ㅎa-z]/g,'').replace(/(.)\1+/g,'$1');
 const lbNorm=v=>{const m={'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s','!':'i'};return String(v||'').toLowerCase().replace(/[0134578@$!]/g,c=>m[c]).replace(/[^가-힣ㄱ-ㅎa-z]/g,'').replace(/(.)\1+/g,'$1')};
@@ -1459,5 +1419,6 @@ try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEven
  const fit=()=>{el.style.fontSize='';const max=box.clientWidth-14;if(max<=0)return;let f=parseFloat(getComputedStyle(el).fontSize);while(f>9&&el.offsetWidth>max){f-=.5;el.style.fontSize=f+'px'}};
  new MutationObserver(fit).observe(el,{childList:true,characterData:true,subtree:true});new ResizeObserver(fit).observe(box);}
 </script>
+<script src="../visit.js"></script>
 </body>
 </html>

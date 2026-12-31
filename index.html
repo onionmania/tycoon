@@ -24,7 +24,9 @@ a.game:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
 .game .pic img{width:100%;height:100%;object-fit:contain}
 .game b{flex:1;font-weight:normal;font-size:24px;white-space:nowrap}
 .game.soon{background:#cfc6b4e6;box-shadow:0 5px 0 #8f846e,0 8px 18px #0007;color:#5d5345}
-.game.soon .pic{filter:grayscale(1);opacity:.7}
+.game.soon .pic{filter:grayscale(.35);opacity:.85}
+.game{-webkit-touch-callout:none}a.game.press{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
+#visL{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));margin:0;text-align:center;font-size:14px;color:#ffe9c4;text-shadow:0 1px 3px #000,0 0 6px #000}
 .game.soon b small{font-size:15px}
 </style>
 </head>
@@ -41,11 +43,16 @@ a.game:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
       <b>라면 타이쿤</b>
     </a>
     <div class="game soon" aria-disabled="true">
-      <div class="pic">🍲</div>
+      <div class="pic"><img src="gukbap/assets/menu_gukbap.png" alt="" onerror="this.parentNode.textContent='🍲'"></div>
       <b>국밥 타이쿤 <small>(제작중)</small></b>
     </div>
   </div>
+  <p id="visL"></p>
 </div>
+<script src="visit.js"></script>
+<script>/* 눌리는 모습이 보인 뒤에 넘어가요 */
+document.querySelectorAll('a.game').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();a.classList.add('press');setTimeout(()=>{location.href=a.getAttribute('href')},160)}));
+addEventListener('pageshow',()=>document.querySelectorAll('.press').forEach(a=>a.classList.remove('press')));</script>
 <script>try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}</script>
 </body>
 </html>
