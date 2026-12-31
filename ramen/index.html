@@ -422,9 +422,10 @@ const BGS=['밤 포장마차','한강 편의점','동네 분식집','눈 오는 
 
 // ---------- 저장 ----------
 const KEY='ramen-tycoon-v1'+(TUNED?'-tune':'');
-let SAVE={day:1,wallet:0,mode:'endless',best:0,bestDay:0,log:{},burn:1,rec:{n:0,time:0,combo:0,served:0},hist:[]};
+let SAVE={day:1,wallet:0,mode:'endless',best:0,bestDay:0,log:{},burn:2,rec:{n:0,time:0,combo:0,served:0},hist:[]};
 const UPC=[0].concat([0,1,2].map(i=>T['up.'+i+'.cost']));
 try{Object.assign(SAVE,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+SAVE.burn=Math.min(4,Math.max(2,SAVE.burn|0));   // 화구는 2구부터 시작
 try{if(!localStorage.getItem('ramen-mdef')){SAVE.mode='endless';localStorage.setItem('ramen-mdef','1')}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 
@@ -736,13 +737,13 @@ function toStart(){cancelAnimationFrame(raf);bubbles(0,0);paused=true;$('ovEnd')
 function showStart(){
   const e=SAVE.mode==='endless';
   document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===SAVE.mode));
-  const had=SAVE.day>1||SAVE.burn>1;
+  const had=SAVE.day>1||SAVE.burn>2;
   $('startBtn').textContent=e?'시작하기':had?SAVE.day+'일차 이어하기':'시작하기';
   $('resetBtn').style.display=(!e&&had)?'':'none';
   $('mineBtn').textContent=e?'🏅 내 최고 기록 · '+won(SAVE.best):'🏅 내 최고 기록';
   $('bestL').style.display='none';
 }
-// ---- 가게 정비: 하루가 끝난 뒤에 화구를 늘려요 (1구에서 4구까지) ----
+// ---- 가게 정비: 하루가 끝난 뒤에 화구를 늘려요 (2구에서 4구까지) ----
 // 결과창이 뜨자마자 누르던 손에 눌리지 않게 잠깐 잠가요
 function lock(el,ms){el.style.pointerEvents='none';setTimeout(()=>el.style.pointerEvents='',ms)}
 function shopStage(ok){
@@ -765,7 +766,7 @@ function renderShop(){
 $('modeSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;SAVE.mode=b.dataset.m;save();sfx('tap');showStart()});
 $('startBtn').onclick=()=>{ac();sfx('tap');begin(SAVE.mode)};
 $('mineBtn').onclick=()=>{sfx('tap');openMine()};
-$('resetBtn').onclick=()=>{sfx('tap');SAVE.day=1;SAVE.wallet=0;SAVE.log={};SAVE.burn=1;SAVE.rc=0;save();showStart()};
+$('resetBtn').onclick=()=>{sfx('tap');SAVE.day=1;SAVE.wallet=0;SAVE.log={};SAVE.burn=2;SAVE.rc=0;save();showStart()};
 $('menuBtn').onclick=()=>{sfx('tap');location.href='../'};
 $('pauseBtn').onclick=()=>{if(!G||$('ovStart').hidden===false||!$('ovEnd').hidden)return;paused=true;$('ovPause').hidden=false};
 // 게임 중 뒤로가기 → 먼저 '잠깐 쉬어요', 한 번 더 누르면 나갈지 물어봐요
