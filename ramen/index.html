@@ -483,7 +483,7 @@ function fly(t,el){const r=el.getBoundingClientRect(),a=$('app').getBoundingClie
 function say(i,t){const el=G.cel[i],s=document.createElement('div');s.className='say';s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),1600)}
 
 // ---------- 냄비 ----------
-const newPot=()=>({st:'empty',pour:0,ruined:false,b:0,noodle:false,soggy:false,d:0,soup:false,mixed:false,sT:0,spice:0,tops:[],over:false,overT:0,wipe:0,idle:0});
+const newPot=()=>({st:'empty',pour:0,ruined:false,b:0,noodle:false,d:0,soup:false,mixed:false,sT:0,spice:0,tops:[],over:false,overT:0,wipe:0,idle:0});
 function tapPot(i){
   if(paused||i>=cfg().burn)return;
   const p=G.pots[i],el=G.bel[i];
@@ -500,7 +500,7 @@ function tapPot(i){
   if(TL==='water'){if(p.st!=='empty'){hint('이미 물이 있어요');sfx('no');return}p.st='water';p.b=0;p.pour=0;sfx('water');drawPot(i);return}
   if(p.st==='empty'){hint('먼저 💧물을 부어요');sfx('no');bump(el);return}
   if(p.pour<T.pourSec){hint('물을 붓는 중이에요');return}
-  if(TL==='noodle'){if(p.noodle){hint('면은 이미 넣었어요');return}p.noodle=true;p.d=0;if(p.b<1){p.soggy=true;hint('앗, 물이 안 끓었는데 넣어서 면이 불어요');}sfx('noodle');drawPot(i);return}
+  if(TL==='noodle'){if(p.noodle){hint('면은 이미 넣었어요');return}if(p.b<1){hint('아직 물이 안 끓었어요');sfx('no');bump(el);return}p.noodle=true;p.d=0;sfx('noodle');drawPot(i);return}
   if(TL==='soup'){if(p.soup){hint('스프는 이미 넣었어요');return}p.soup=true;p.mixed=false;p.sT=0;sfx('soup');drawPot(i);return}
   if(TL==='spice'){if(p.spice>=3){hint('더 매우면 못 먹어요!');return}openPrep('chili',i);return}
   if(TOP[TL]){if(p.tops.includes(TL)){hint(TOP[TL].n+'은(는) 이미 넣었어요');return}openPrep(TL,i);return}
@@ -654,7 +654,6 @@ function tapCust(i){
   const zi=['k','n','p'],zd=z==='mush'?9:Math.abs(zi.indexOf(z)-zi.indexOf(c.pref));
   if(z==='mush'){m*=T.mMush;why.push('퍼졌어요')}else if(zd===1){m*=T.mOne;why.push(PREF[c.pref]+' 좋아하는데')}else if(zd===2){m*=T.mTwo;why.push(PREF[c.pref]+' 좋아하는데')}
   const sd=Math.abs(p.spice-c.spice);if(sd){m*=1-T.mSpice*sd;why.push(p.spice>c.spice?'너무 매워요':'안 매워요')}
-  if(p.soggy){m*=T.mSoggy;why.push('면이 불었어요')}
   const extra=p.tops.length-c.tops.length;if(extra>0)m*=Math.pow(T.mExtra,extra);
   const base=T.pBase+T.pTop*c.tops.length+T.pSpice*c.spice;
   const perfect=m>=.999;
