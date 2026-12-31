@@ -410,6 +410,7 @@ body.kbok #kbBox{display:block}
 </svg>
 </div>
 
+<script src="../tune.js"></script>
 <script>
 {
 const FILL={
@@ -438,7 +439,8 @@ const UP={
   stove:{n:'손님용 난로',d:'손님이 더 오래 기다려요',lv:[1,1.25,1.5,1.75],cost:[20000,45000,80000]},
   tray:{n:'진열대 넓히기',d:'진열대에 더 많이 놓아요',lv:[8,12,16],cost:[15000,35000]}
 };
-const LS='golmok-bungeo-v1';
+const T=TUNE.load('b'),TUNED=T.tuned;if(TUNED)TUNE.badge();
+const LS='golmok-bungeo-v1'+(TUNED?'-tune':'');
 const BASE=()=>({day:1,wallet:0,molds:0,fire:0,stove:0,tray:0,unlocked:['red'],diff:'easy',mode:'endless',best:{easy:0,normal:0}});
 let S=BASE();
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x&&x.day)S=Object.assign(S,x)}catch(e){}
@@ -545,13 +547,15 @@ function sizzle(n){
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const STOPS=[[0,'#f7ebc6'],[.8,'#ecc074'],[1.05,'#e09a45'],[1.35,'#c9772c'],[1.7,'#5a3520'],[2,'#2a1a12']];
 const cookCol=p=>{for(let i=1;i<STOPS.length;i++)if(p<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i];return mix(ca,cb,(p-a)/(b-a))}return'#2a1a12'};
-const OK=.8,PF0=1.0;let MAXP=1.7,PF1=1.35;
+const OK=T.okAt,PF0=T.goldAt;let MAXP=T.burnAt,PF1=T.goldEnd;
 const DIFF={
-  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 3분이에요.',cook:1.9,pat:1.7,spawn:1.4,pf1:1.7,max:2.05,twice:false,day:180,goalMul:2},
+  easy:{d:'붕어빵이 천천히 익고 손님도 오래 기다려요. 노랑 구간이 길고, 반죽은 한 번만 부어요. 하루가 3분이에요.',cook:1.9,pat:1.7,spawn:1.4,pf1:T.goldEnd,max:T.burnAt,twice:false,day:T.daySec,goalMul:2},
   normal:{d:'기본 속도예요. 반죽 → 속재료 → 반죽을 한 번 더 덮어요.',cook:1.2,pat:1,spawn:1,pf1:1.35,max:1.7,twice:true,day:100,goalMul:1}
 };
-DIFF.easy.lives=3;DIFF.easy.unl=[['cream',4],['sweet',7],['pizza',10]];DIFF.easy.e='하트 3개로 시작해요. 20초마다 조금씩 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',2],['sweet',4],['pizza',6]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
+DIFF.easy.lives=T.lives;DIFF.easy.unl=[['cream',T.eCream],['sweet',T.eSweet],['pizza',T.ePizza]];DIFF.easy.e='하트 3개로 시작해요. 20초마다 조금씩 빨라져요.';DIFF.normal.lives=3;DIFF.normal.unl=[['cream',2],['sweet',4],['pizza',6]];DIFF.normal.e='하트 5개. 시간이 갈수록 빨라져요.';
 let DF=DIFF.easy;
+FILL.red.p=T.pRed;FILL.cream.p=T.pCream;FILL.sweet.p=T.pSweet;FILL.pizza.p=T.pPizza;
+['molds','fire','stove','tray'].forEach((k,i)=>{UP[k].cost=String(T['up.'+i+'.cost']).split(',').map(Number);UP[k].lv=String(T['up.'+i+'.lv']).split(',').map(Number)});
 const barGrad=()=>{const a=OK/MAXP*100,b=PF0/MAXP*100,c=PF1/MAXP*100;return `linear-gradient(90deg,#665 0 ${a}%,#7fd17f ${a}% ${b}%,#ffd24a ${b}% ${c}%,#f39a3a ${c}% 100%)`};
 function applyDiff(){DF=DIFF.easy;MAXP=DF.max;PF1=DF.pf1}
 
@@ -571,18 +575,19 @@ const MIS=[
  {molds:9,menus:['red','cream','sweet','pizza'],goal:66000,rush:[.2,.5,.8],cold:0,gr:.2,pricey:3,note:'🔥 마지막 대목! 몰림이 세 번 와요'}
 ];
 // 무한 도전 난이도: 레벨 10까지 일정하게(등차) 어려워지고, 10 이후는 더 완만하게
-const EFAC=L=>L<=10?1-.03*(L-1):Math.max(.4,.73-.012*(L-10));            // 굽기 시간 배율
-const EPAT=L=>(L<=10?47-2*(L-1):Math.max(20,29-.5*(L-10)))/1.7;           // 손님 기다림(평균)
-const EINT=L=>(L<=10?9.3-.7*(L-1):Math.max(2.2,3-.1*(L-10)))/1.4;        // 손님 간격(평균)
-const EMAXI=L=>Math.min(5,2+Math.floor((L-1)/3));                          // 최대 주문 개수
+const EFAC=L=>Math.max(T.eCookMin,L<=10?1-T.eCookStep*(L-1):1-9*T.eCookStep-T.eCookStep2*(L-10));            // 굽기 시간 배율
+const EPAT=L=>Math.max(T.ePatMin,L<=10?T.ePat0-T.ePatStep*(L-1):T.ePat0-9*T.ePatStep-T.ePatStep2*(L-10))/1.7;           // 손님 기다림(평균)
+const EINT=L=>Math.max(T.eGapMin,L<=10?T.eGap0-T.eGapStep*(L-1):T.eGap0-9*T.eGapStep-T.eGapStep2*(L-10))/1.4;        // 손님 간격(평균)
+const EMAXI=L=>Math.min(T.eItemMax,2+Math.floor((L-1)/3));                          // 최대 주문 개수
+MIS.forEach((m,i)=>{m.goal=T['day.'+i+'.goal'];m.gr=T['day.'+i+'.gold'];m.cold=T['day.'+i+'.cold'];m.rush=String(T['day.'+i+'.rush']).split(',').map(Number).filter(x=>x>0&&x<100).map(x=>x/100)});
 const mis=()=>MIS[Math.min(S.day,10)-1];
 
 
 function newDay(){
-  if(!ENDLESS){S.unlocked=mis().menus.slice();PF1=PF0+(DF.pf1-PF0)*(S.day>=4?Math.max(.55,1-.03*(S.day-3)):1)}else PF1=DF.pf1;
+  if(!ENDLESS){S.unlocked=mis().menus.slice();PF1=PF0+(DF.pf1-PF0)*(S.day>=4?Math.max(T.goldShrinkMin,1-T.goldShrink*(S.day-3)):1)}else PF1=DF.pf1;
   G={t:ENDLESS?Infinity:DF.day,endless:ENDLESS,el:0,lives:DF.lives,earned:0,goal:ENDLESS?0:mis().goal,ev:ENDLESS?null:{rush:mis().rush.map(f=>f*DF.day),ri:0,until:0,cold:!!mis().cold},served:0,angry:0,gold:0,burnt:0,combo:0,bestCombo:0,comboBonus:0,goldSold:0,
      molds:Array.from({length:UP.molds.lv[S.molds]},()=>({st:'empty',f:null,p:0,q1:false})),
-     cust:[null,null,null],spawn:1.5,tray:[]};
+     cust:[null,null,null],spawn:T.firstSpawn,tray:[]};
   tool='batter';
   renderTray();buildGrill();buildTools();buildStreet();hud();
   if(!ENDLESS)setTimeout(()=>hint(S.day+'일차 · '+mis().note,3400),350);
@@ -757,7 +762,7 @@ function spawn(){
   const wt=f=>M&&M.pricey?(f==='sweet'?1+.5*M.pricey:f==='pizza'?1+.8*M.pricey:1):1;
   const pick=()=>{const w=pool.map(wt),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t;for(let k=0;k<pool.length;k++){r-=w[k];if(r<=0)return pool[k]}return pool[0]};
   for(let k=0;k<items;k++){const f=pick();order[f]=(order[f]||0)+1}
-  const max=(ENDLESS?EPAT(S.day)*(20+items*5)/(20+2.5*(1+maxItems)):(20+items*5)*Math.max(.5,1-(S.day-1)*.055))*UP.stove.lv[S.stove]*(G.ev&&G.ev.cold?.8:1)*(gold?1.1:1)*DF.pat;
+  const max=(ENDLESS?EPAT(S.day)*(20+items*5)/(20+2.5*(1+maxItems))*DF.pat:(T.dPatBase+items*T.dPatItem)*Math.max(T.dPatMin,1-(S.day-1)*T.dPatDecay))*UP.stove.lv[S.stove]*(G.ev&&G.ev.cold?T.coldPat:1)*(gold?T.goldPat:1);
   const withImg=CH.filter(c=>c.ok),chs=withImg.length?withImg:CH;
   const inUse=new Set(G.cust.filter(Boolean).map(c=>c.ch)),fresh=chs.filter(c=>!inUse.has(c)),nl=fresh.filter(c=>c!==G.lastCh),pl=nl.length?nl:(fresh.length?fresh:chs),chPick=pl[Math.random()*pl.length|0];G.lastCh=chPick;
   G.cust[i]={ch:chPick,order,pat:max,max,leaving:false,stage:0,gold};
@@ -767,7 +772,7 @@ function spawn(){
   el.querySelector('.bub').innerHTML=(gold?'<span class="gtag">✨</span>':'')+Object.entries(order).map(([f,n])=>`<span class="o">${chip(f)}${n}</span>`).join('');
   el.classList.remove('off');sfx('arrive');
 }
-const BADP=.5; // 덜 익었거나 탄 붕어빵 값 (정상 값의 절반)
+const BADP=T.badRate; // 덜 익었거나 탄 붕어빵 값 (정상 값의 절반)
 function serve(i){
   const c=G.cust[i];if(paused||!c||c.leaving)return;
   const have={};G.tray.forEach(x=>have[x.f]=(have[x.f]||0)+1);
@@ -783,13 +788,13 @@ function serve(i){
       const rk=x=>x.g?0:x.d==='under'?2:x.d==='dark'?3:1;let j=-1;
       G.tray.forEach((x,q)=>{if(x.f===f&&(j<0||rk(x)<rk(G.tray[j])))j=q});
       const half=rk(G.tray[j])>1;if(half)bad++;
-      pay+=half?FILL[f].p*BADP:FILL[f].p+(G.tray[j].g?200:0);if(G.tray[j].g)G.goldSold++;else allGold=false;G.tray.splice(j,1);items++;
+      pay+=half?FILL[f].p*BADP:FILL[f].p+(G.tray[j].g?T.goldBonus:0);if(G.tray[j].g)G.goldSold++;else allGold=false;G.tray.splice(j,1);items++;
     }
   }
-  if(c.gold)pay*=2;
-  const tip=Math.round(c.pat/c.max*items*120/10)*10;pay+=tip;
+  if(c.gold)pay*=T.goldCust;
+  const tip=Math.round(c.pat/c.max*items*T.tipPer/10)*10;pay+=tip;
   let bonus=0,broke=G.combo>=2&&!allGold,prevC=G.combo;
-  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=G.combo>=2?Math.round(pay*G.combo*.01/10)*10:0;pay+=bonus;G.comboBonus+=bonus}
+  if(allGold){G.combo++;G.bestCombo=Math.max(G.bestCombo,G.combo);bonus=G.combo>=2?Math.round(pay*G.combo*T.comboPct/100/10)*10:0;pay+=bonus;G.comboBonus+=bonus}
   else G.combo=0;
   G.earned+=pay;S.wallet+=pay;G.served++;sfx('coin');
   float(G.cel[i].querySelector('.face'),'+'+won(pay),44,'inc');
@@ -802,7 +807,7 @@ function leave(i,st){
   const c=G.cust[i];c.leaving=true;
   const el=G.cel[i];setFace(i,st);if(st===4){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
   setTimeout(()=>{el.classList.add('off')},450);
-  setTimeout(()=>{G.cust[i]=null},800);
+  setTimeout(()=>{G.cust[i]=null},T.seatSec*1000);
 }
 
 // ---- fx ----
@@ -840,7 +845,7 @@ function hud(){
   $('tmBar').parentNode.classList.toggle('end',!!G.endless);
   const cb=$('combo'),cn=cb.querySelector('b');
   cb.className=G.combo>=10?'hot':G.combo>=2?'on':'c0';cb.style.setProperty('--cs',Math.min(1.7,1+G.combo*.06));
-  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+(G.combo>=2?G.combo:0)+'%';
+  cn.textContent=G.combo;cb.querySelector('em').textContent='+'+(G.combo>=2?+(G.combo*T.comboPct).toFixed(1):0)+'%';
   if(cb._n!==G.combo&&G.combo>=2){cb.classList.remove('pop');void cb.offsetWidth;cb.classList.add('pop')}cb._n=G.combo;
   $('earnL').style.color=!G.endless&&G.earned>=G.goal?'#8ff08f':'#ffe9a8';
   {const pc=Math.max(0,G.t/DF.day*100);$('tmBar').style.setProperty('--p',pc);$('tmBar').style.setProperty('--e',100-pc);$('tmBar').style.setProperty('--a',(100-pc)*3.6);$('tmBar').parentNode.classList.toggle('low',!G.endless&&pc<20)}
@@ -853,12 +858,12 @@ function loop(now){
   if(paused){if(sizz)sizzle(0);return}
   G.t-=dt;
   if(G.endless){
-    G.el+=dt;const nd=1+Math.floor(G.el/20);
+    G.el+=dt;const nd=1+Math.floor(G.el/T.levelSec);
     if(nd!==S.day){S.day=nd;DF.unl.forEach(([k,d])=>{if(nd>=d&&!S.unlocked.includes(k)){S.unlocked.push(k);buildTools();renderTray();hint('새 메뉴! '+FILL[k].n+' 붕어빵')}})}
   }
-  const sp=UP.fire.lv[S.fire],T=4.2/sp*DF.cook*(G.endless?EFAC(S.day):Math.max(.4,Math.pow(.98,S.day-1)));
+  const sp=UP.fire.lv[S.fire],cookT=T.cookSec/sp*(G.endless?EFAC(S.day):Math.max(T.dayCookMin,Math.pow(T.dayCookRate,S.day-1)));
   G.molds.forEach((m,i)=>{
-    if(m.st==='c1'||m.st==='c2'){m.p+=dt/T;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;sfx('burnt')}
+    if(m.st==='c1'||m.st==='c2'){m.p+=dt/cookT;if(m.p>=MAXP+.05){m.st='burnt';G.burnt++;sfx('burnt')}
       if(m.p>=PF0&&!m.cy){m.cy=1;sfx('ding',i)}if(m.p<PF0*.9)m.cy=0;
       if(m.p>=MAXP-.1&&m.st!=='burnt'&&!m.cw){m.cw=1;sfx('warn')}if(m.p<MAXP-.2)m.cw=0}
     drawMold(i);
@@ -867,8 +872,8 @@ function loop(now){
   G._ash=(G._ash==null?3:G._ash)-dt;if(G._ash<=0){G._ash=3+Math.random()*6;ashPuff()}
   G.spawn-=dt;
   const eld=DF.day-G.t;let rushing=false;
-  if(G.ev){const E=G.ev;if(E.ri<E.rush.length&&eld>=E.rush[E.ri]){E.ri++;E.until=eld+15;hint('🔔 몰림 시간! 손님이 몰려와요',2800);sfx('arrive')}rushing=eld<E.until}
-  if(G.spawn<=0&&G.t>6){spawn();G.spawn=rushing?.9+Math.random()*.9:(G.endless?EINT(S.day)*(.75+Math.random()*.5):Math.max(1.6,5.5-S.day*.35)+Math.random()*3)*DF.spawn}
+  if(G.ev){const E=G.ev;if(E.ri<E.rush.length&&eld>=E.rush[E.ri]){E.ri++;E.until=eld+T.rushSec;hint('🔔 몰림 시간! 손님이 몰려와요',2800);sfx('arrive')}rushing=eld<E.until}
+  if(G.spawn<=0&&G.t>T.noSpawnEnd){spawn();G.spawn=rushing?T.rushGapMin+Math.random()*T.rushGapRand:G.endless?EINT(S.day)*(.75+Math.random()*.5)*DF.spawn:Math.max(T.dGapMin,T.dGapBase-S.day*T.dGapStep)+Math.random()*T.dGapRand}
   G.cust.forEach((c,i)=>{
     if(!c||c.leaving)return;
     c.pat-=dt;const r=c.pat/c.max;
@@ -1154,6 +1159,7 @@ const lbBad=n=>{const a=lbNorm(n),b=lbNorm2(n);return LBBADW.some(w=>{const x=lb
 const lbClean=v=>(v||'').replace(/[<>&"'`\\\/]+/g,'').replace(/\s+/g,' ').trim().slice(0,6);
 const lbMe=()=>{try{return localStorage.getItem('golmok-name')||''}catch(e){return ''}};
 async function lbPost(mode,name,score,sub,combo){
+  if(TUNED)throw'tuned';
   lbClear();
   name=lbClean(name);if(!name)throw'name';if(lbBad(name))throw'bad';
   const body={fields:{name:{stringValue:name},mode:{stringValue:mode},score:{integerValue:String(Math.max(0,Math.round(score)))},sub:{stringValue:String(sub||'').slice(0,20)},at:{integerValue:String(Date.now())}}};
@@ -1191,6 +1197,7 @@ async function lbFlush(){
 setTimeout(lbFlush,2500);setInterval(lbFlush,300000);
 function lbBind(mode,score,sub,combo){
   const inp=$('lbName'),btn=$('lbPost'),msg=$('lbMsg');if(!inp)return;inp.value=lbMe();
+  if(TUNED){inp.disabled=true;btn.disabled=true;btn.textContent='🔧 테스트 중';msg.textContent='수치를 바꾼 상태라 순위에는 올리지 않아요';return}
   btn.onclick=async()=>{
     btn.disabled=true;msg.textContent='올리는 중…';
     try{const nm=await lbPost(mode,inp.value,score,sub,combo);msg.textContent='올렸어요! 순위를 볼까요?';btn.textContent='🏆 순위 보기';btn.disabled=false;btn.onclick=()=>openRank(mode,nm,score);inp.disabled=true;sfx('gold')}

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>골목타이쿤 관리</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf3e2;color:#3d2a17;font:15px/1.45 system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;padding-bottom:150px}
+header{background:#1d2744;color:#ffe9a8;padding:12px 14px}
+h1{font-size:18px;margin:0}
+header p{margin:2px 0 0;font-size:12.5px;color:#cfd6ee}
+nav{display:flex;position:sticky;top:0;z-index:3;background:#1d2744;padding:0 8px 8px;gap:6px}
+nav button{flex:1;border:0;border-radius:10px;padding:10px 4px;font:inherit;font-weight:700;background:#33406a;color:#cfd6ee}
+nav button[aria-selected=true]{background:#ffd24a;color:#3d2a17}
+main{max-width:640px;margin:0 auto;padding:10px}
+details{background:#fff;border:1px solid #ead9b8;border-radius:14px;margin-bottom:10px}
+summary{padding:13px 14px;font-weight:700;font-size:16px;cursor:pointer}
+.body{padding:0 12px 10px}
+.row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f1e6cf}
+.row .nm{flex:1;min-width:0}
+.row small{display:block;color:#8a7458;font-size:12px}
+input[type=number],input[type=text]{font:inherit;width:100%;border:1.5px solid #d9c49c;border-radius:8px;padding:7px 6px;background:#fffdf8;color:inherit;text-align:right}
+.row .in{width:92px;flex:none}
+.row .u{width:22px;flex:none;color:#8a7458;font-size:12.5px}
+input.ch{background:#fff0b8;border-color:#e0a100;font-weight:700}
+input.er{background:#ffdcd6;border-color:#c8322a}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11.5px;color:#8a7458;font-weight:600;padding:2px 2px 6px;line-height:1.25}
+td{padding:2px;border-top:1px solid #f1e6cf}
+td.d{font-size:12.5px;font-weight:700}
+td input[type=number],td input[type=text]{padding:6px 3px;font-size:14px}
+.up{border-top:1px solid #f1e6cf;padding:8px 0}
+.up b{display:block;margin-bottom:4px}
+.up label{display:block;font-size:12px;color:#8a7458;margin-bottom:6px}
+.up input{text-align:left!important}
+.calc{margin:8px 0 2px;padding:9px 10px;background:#eef4e4;border-radius:10px;font-size:13px}
+.calc table td{border:0;text-align:right;font-size:13px}
+.calc table td:first-child{text-align:left}
+footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ead9b8;padding:8px 10px 12px;box-shadow:0 -4px 14px #0001;z-index:4}
+footer .in{max-width:620px;margin:0 auto}
+footer button,footer a{white-space:nowrap;padding-left:2px!important;padding-right:2px!important;font-size:13px!important}
+#msg{margin:0 0 6px;font-size:13px;min-height:19px;white-space:pre-line;max-height:90px;overflow:auto}
+.btns{display:flex;gap:6px}
+.btn{border:0;border-radius:10px;padding:12px 6px;font:inherit;font-weight:700;background:#efe3c8;color:inherit;flex:1;text-align:center;text-decoration:none}
+.btn.go{background:#c8322a;color:#fff;flex:1.4}
+.btn:disabled{opacity:.45}
+.card{background:#fff;border:1px solid #ead9b8;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card h2{font-size:16px;margin:0 0 6px}
+.kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #f1e6cf;padding:6px 0}
+.kv span{color:#8a7458}
+textarea{width:100%;height:110px;margin-top:6px;font:12px monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🔧 골목타이쿤 관리</h1><p>여기서 적용한 값은 <b>이 기기에서만</b> 쓰여요. 바꾼 동안에는 진행·기록이 따로 저장되고 순위에는 안 올라가요.</p></header>
+<nav id="tabs">
+  <button data-t="b" aria-selected="true">붕어빵 수치</button>
+  <button data-t="r" aria-selected="false">라면 수치</button>
+  <button data-t="s" aria-selected="false">게임 상태</button>
+</nav>
+<main id="main"></main>
+<footer id="foot"><div class="in">
+  <p id="msg"></p>
+  <div class="btns">
+    <button class="btn" id="reset">기본값으로</button>
+    <button class="btn" id="copy">바꾼 값 복사</button>
+    <button class="btn go" id="apply">적용</button>
+    <a class="btn" id="play" href="../bungeo/">게임 열기</a>
+  </div>
+  <textarea id="out" hidden readonly></textarea>
+</div></footer>
+<script src="../tune.js"></script>
+<script>
+const $=s=>document.querySelector(s),TU=window.TUNE;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+let tab='b';
+const draft={b:{},r:{}};           // 입력 중인 값 (키 → 글자)
+const applied=()=>({b:TU.overrides('b'),r:TU.overrides('r')});
+for(const id of ['b','r']){const F=TU.fields(TU.games[id]),o=TU.overrides(id);for(const k in F)draft[id][k]=String(k in o?o[k]:F[k].d)}
+
+const val=(id,k)=>{const f=TU.fields(TU.games[id])[k],v=TU.clean(draft[id][k],f.u,f.min,f.max);return v===null?f.d:v};
+const isDefault=(id,k,f)=>TU.clean(draft[id][k],f.u,f.min,f.max)===f.d;
+
+function input(id,f){
+  const flag=f.u==='flag',txt=f.u==='text'||f.u==='list';
+  const i=el('input',{type:flag?'checkbox':txt?'text':'number'});
+  i.setAttribute('aria-label',f.n);
+  if(!txt&&!flag){i.step='any';i.min=f.min;i.max=f.max;i.inputMode='decimal'}
+  if(flag)i.checked=+draft[id][f.k]===1;else i.value=draft[id][f.k];
+  i.dataset.k=f.k;mark(id,i,f);
+  i.oninput=i.onchange=()=>{draft[id][f.k]=flag?(i.checked?'1':'0'):i.value;mark(id,i,f);calc();status()};
+  return i;
+}
+function mark(id,i,f){
+  const v=TU.clean(draft[id][f.k],f.u,f.min,f.max);
+  const bad=v===null||(!['text','list','flag'].includes(f.u)&&+draft[id][f.k]!==v);
+  i.classList.toggle('er',bad);i.classList.toggle('ch',!bad&&v!==f.d);
+}
+
+function render(){
+  const m=$('#main');m.textContent='';
+  $('#foot').hidden=tab==='s';
+  if(tab==='s')return renderState(m);
+  const id=tab,g=TU.games[id],F=TU.fields(g);
+  g.groups.forEach((gr,gi)=>{
+    const body=el('div',{className:'body'});
+    gr.rows.forEach(f=>{
+      const sub=el('small',{textContent:'기본 '+f.d+(f.h?' · '+f.h:'')});
+      body.append(el('div',{className:'row'},el('div',{className:'nm'},f.n,sub),el('div',{className:'in'},input(id,f)),el('div',{className:'u',textContent:f.u})));
+    });
+    const c=el('div',{className:'calc',hidden:true});c.dataset.g=gr.t;body.append(c);
+    m.append(el('details',{open:gi===0},el('summary',{textContent:gr.t}),body));
+  });
+  g.tables.forEach(tb=>{
+    const body=el('div',{className:'body'});
+    if(tb.cols.some(c=>c.u==='list')){
+      for(let i=0;i<tb.count;i++){
+        const box=el('div',{className:'up'},el('b',{textContent:tb.rowName(i)}));
+        tb.cols.forEach(c=>{const f=F[tb.key+'.'+i+'.'+c.k];box.append(el('label',{},(c.h?c.h[i]+' · 단계별':'가격 (단계 순서)')+' · 쉼표로 구분',input(id,f)))});
+        body.append(box);
+      }
+    }else{
+      const head=el('tr',{},el('th',{style:'width:44px'}));
+      tb.cols.forEach(c=>head.append(el('th',{textContent:c.n,style:c.u==='flag'?'width:40px':''})));
+      const t=el('table',{},head);
+      for(let i=0;i<tb.count;i++){
+        const tr=el('tr',{},el('td',{className:'d',textContent:tb.rowName(i)}));
+        tb.cols.forEach(c=>{const td=el('td',{},input(id,F[tb.key+'.'+i+'.'+c.k]));if(c.u==='flag')td.style.textAlign='center';tr.append(td)});
+        t.append(tr);
+      }
+      body.append(t);
+    }
+    m.append(el('details',{},el('summary',{textContent:tb.t}),body));
+  });
+  calc();status();
+}
+
+// ---- 지금 입력한 값이 실제로 몇 초인지 미리 보기 ----
+const s1=x=>(Math.round(x*10)/10)+'초';
+function table(rows){return el('table',{},...rows.map(r=>el('tr',{},...r.map(c=>el('td',{textContent:c})))))}
+function show(group,title,node){const c=document.querySelector('.calc[data-g="'+group+'"]');if(!c)return;c.hidden=false;c.textContent='';c.append(el('b',{textContent:title}),node)}
+function calc(){
+  if(tab==='s')return;
+  const V={};for(const k in draft[tab])V[k]=+val(tab,k);
+  const L=[1,3,5,10,15,20];
+  if(tab==='b'){
+    const c=V.cookSec;
+    show('굽기','Lv.1 · 업그레이드 없을 때',table([['뒤집기 가능',s1(c*V.okAt)],['황금색',s1(c*V.goldAt)+' ~ '+s1(c*V.goldEnd)],['타 버림',s1(c*(V.burnAt+.05))]]));
+    const pat=l=>Math.max(V.ePatMin,l<=10?V.ePat0-V.ePatStep*(l-1):V.ePat0-9*V.ePatStep-V.ePatStep2*(l-10));
+    const gap=l=>Math.max(V.eGapMin,l<=10?V.eGap0-V.eGapStep*(l-1):V.eGap0-9*V.eGapStep-V.eGapStep2*(l-10));
+    const cook=l=>c*Math.max(V.eCookMin,l<=10?1-V.eCookStep*(l-1):1-9*V.eCookStep-V.eCookStep2*(l-10));
+    show('손님 (무한 도전)','레벨별 미리 보기',table([['레벨','기다림','간격','굽기'],...L.map(l=>['Lv.'+l,s1(pat(l)),s1(gap(l)),s1(cook(l))])]));
+  }else{
+    const c=V.cook0,f=v=>s1(c*v);
+    show('냄비','처음 난이도에서, 면을 넣은 뒤',table([['꼬들',f(V.rawEnd)+' ~ '+f(V.kEnd)],['보통',f(V.kEnd)+' ~ '+f(V.nEnd)],['푹',f(V.nEnd)+' ~ '+f(V.pEnd)],['넘침',f(V.spillAt)]]));
+    const x=l=>Math.min(1.8,l<=12?(l-1)/11:1+(l-12)*.04),lerp=(a,b,l)=>a+(b-a)*Math.min(1,x(l));
+    show('손님','무한 도전 레벨별 미리 보기',table([['레벨','끓기','보통까지','기다림','간격'],...L.map(l=>['Lv.'+l,s1(lerp(V.boil0,V.boil1,l)),s1(lerp(V.cook0,V.cook1,l)-V.cookExtra*Math.max(0,x(l)-1)),s1(lerp(V.pat0,V.pat1,l)-V.patExtra*Math.max(0,x(l)-1)),s1(lerp(V.gap0,V.gap1,l)-V.gapExtra*Math.max(0,x(l)-1))])]));
+  }
+}
+
+// ---- 적용 / 되돌리기 / 복사 ----
+function diffs(id){const F=TU.fields(TU.games[id]);return Object.keys(F).filter(k=>!isDefault(id,k,F[k]))}
+function pending(id){
+  const F=TU.fields(TU.games[id]),o=TU.overrides(id);
+  return Object.keys(F).filter(k=>String(TU.clean(draft[id][k],F[k].u,F[k].min,F[k].max))!==String(k in o?o[k]:F[k].d));
+}
+function status(text){
+  if(tab==='s')return;
+  const p=pending(tab).length,n=Object.keys(TU.overrides(tab)).length;
+  $('#msg').textContent=text||(p?'아직 적용 안 한 값 '+p+'개':n?'기본값과 다른 값 '+n+'개가 적용 중':'모두 기본값이에요');
+  $('#apply').disabled=!p;$('#play').href=tab==='b'?'../bungeo/':'../ramen/';
+}
+$('#apply').onclick=()=>{
+  const g=TU.games[tab],F=TU.fields(g),V={},o={},bad=[];
+  for(const k in F){
+    const f=F[k],v=TU.clean(draft[tab][k],f.u,f.min,f.max);
+    if(v===null||(!['text','list','flag'].includes(f.u)&&+draft[tab][k]!==v))bad.push(`'${f.n}' 값을 확인해 주세요 (${f.u==='list'||f.u==='text'?'숫자와 쉼표만':f.min+' ~ '+f.max})`);
+    V[k]=v===null?f.d:v;if(V[k]!==f.d)o[k]=V[k];
+  }
+  bad.push(...TU.check(tab,V));
+  if(bad.length)return status('적용하지 못했어요\n'+bad.join('\n'));
+  try{if(Object.keys(o).length)localStorage.setItem(g.store,JSON.stringify(o));else localStorage.removeItem(g.store)}
+  catch(e){return status('이 브라우저에서는 저장할 수 없어요')}
+  render();status('✅ 적용했어요. 게임을 열거나 새로고침하면 반영돼요.');
+};
+$('#reset').onclick=()=>{
+  if(!confirm(TU.games[tab].name+'의 수치를 모두 기본값으로 되돌릴까요?'))return;
+  try{localStorage.removeItem(TU.games[tab].store)}catch(e){}
+  const F=TU.fields(TU.games[tab]);for(const k in F)draft[tab][k]=String(F[k].d);
+  render();status('기본값으로 되돌렸어요');
+};
+$('#copy').onclick=async()=>{
+  const out=[],json={};
+  for(const id of ['b','r']){
+    const F=TU.fields(TU.games[id]);
+    for(const k of diffs(id)){out.push(`[${TU.games[id].name}] ${F[k].n} (${k}): ${F[k].d} → ${val(id,k)}`);(json[id]=json[id]||{})[k]=val(id,k)}
+  }
+  if(!out.length)return status('바꾼 값이 없어요');
+  const text='이 값을 모두에게 적용해 줘\n'+out.join('\n')+'\n'+JSON.stringify(json);
+  try{await navigator.clipboard.writeText(text);$('#out').hidden=true;status('복사했어요 ('+out.length+'개). Claude 대화창에 붙여 넣으면 모두에게 적용해 드려요.')}
+  catch(e){const t=$('#out');t.hidden=false;t.value=text;t.select();status('아래 글을 길게 눌러 복사해 주세요')}
+};
+
+// ---- 게임 상태 ----
+const won=n=>Math.round(n||0).toLocaleString('ko-KR')+'원';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const card=(title,pairs,...more)=>el('div',{className:'card'},el('h2',{textContent:title}),...pairs.map(([a,b])=>el('div',{className:'kv'},el('span',{textContent:a}),el('b',{textContent:b}))),...more);
+let server=null;
+function renderState(m){
+  const B=read('golmok-bungeo-v1')||{},R=read('ramen-tycoon-v1')||{},o=applied();
+  const pend=k=>(read(k)||[]).length+'개';
+  m.append(card('수치',[['붕어빵',Object.keys(o.b).length?Object.keys(o.b).length+'개 바꿔서 시험 중':'기본값'],['라면',Object.keys(o.r).length?Object.keys(o.r).length+'개 바꿔서 시험 중':'기본값']]));
+  m.append(card('이 기기의 붕어빵 기록',[['10일 도전',(B.day||1)+'일차 · 지갑 '+won(B.wallet)],['가게 정비 (틀·화력·난로·진열대)',[B.molds,B.fire,B.stove,B.tray].map(x=>(x||0)+'단').join(' ')],['무한 도전 최고',won(B.best&&B.best.easy)],['올리려고 보관 중인 순위 기록',pend('lb-pend-b')]]));
+  m.append(card('이 기기의 라면 기록',[['10일 도전',(R.day||1)+'일차 · 지갑 '+won(R.wallet)+' · '+(R.burn||1)+'구'],['무한 도전 최고',won(R.best)],['올리려고 보관 중인 순위 기록',pend('lb-pend-r')]]));
+  const clear=el('button',{className:'btn',textContent:'시험용 진행·기록 지우기',style:'width:100%;margin-top:6px'});
+  clear.onclick=()=>{try{localStorage.removeItem('golmok-bungeo-v1-tune');localStorage.removeItem('ramen-tycoon-v1-tune')}catch(e){}clear.textContent='지웠어요'};
+  m.append(card('시험용 저장',[['원래 진행·기록','그대로 남아 있어요']],clear));
+  const b=el('button',{className:'btn go',textContent:'방문자·순위 불러오기',style:'width:100%;margin-top:6px'});
+  const box=el('div',{});
+  b.onclick=async()=>{b.disabled=true;b.textContent='불러오는 중…';server=await fetchServer();b.disabled=false;b.textContent='다시 불러오기';drawServer(box)};
+  if(server)drawServer(box);
+  m.append(card('서버',[['무료 사용량','불러올 때마다 읽기 22건쯤 써요']],b),box);
+}
+const BASEURL='https://firestore.googleapis.com/v1/projects/tycoon-85007/databases/(default)/documents',APIKEY='AIzaSyBI1lOBfZCWs6k231fnFH7CqGNGbpei7fM';
+async function fetchServer(){
+  const get=async p=>{const r=await fetch(BASEURL+p+'?key='+APIKEY);if(r.status===429)throw'quota';if(r.status===404)return 0;if(!r.ok)throw'net';const j=await r.json();return +((j.fields&&j.fields.n&&j.fields.n.integerValue)||0)};
+  const top=async col=>{const r=await fetch(BASEURL+':runQuery?key='+APIKEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:5}})});
+    if(r.status===429)throw'quota';if(!r.ok)throw'net';return (await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields||{};return [(f.name&&f.name.stringValue)||'?',+((f.score&&f.score.integerValue)||0)]})};
+  try{
+    const dk=new Date(Date.now()+9*36e5).toISOString().slice(0,10).replace(/-/g,'');
+    const [today,total]=await Promise.all([get('/visits/d'+dk),get('/visits/total')]);
+    const cols=[['붕어빵 무한 도전','scores_endless'],['붕어빵 10일 도전','scores_day'],['라면 무한 도전','ramen_endless'],['라면 10일 도전','ramen_day']];
+    const tops=await Promise.all(cols.map(async([n,c])=>[n,await top(c)]));
+    return {today,total,tops,at:new Date()};
+  }catch(e){return {err:e}}
+}
+function drawServer(box){
+  box.textContent='';
+  if(server.err)return box.append(card('불러오지 못했어요',[['이유',server.err==='quota'?'오늘 무료 사용량 초과':'인터넷 또는 서버 문제']]));
+  box.append(card('방문자 ('+server.at.toTimeString().slice(0,5)+' 기준)',[['오늘',server.today.toLocaleString('ko-KR')+'명'],['전체',server.total.toLocaleString('ko-KR')+'명']]));
+  server.tops.forEach(([n,a])=>box.append(card(n+' TOP 5',a.length?a.map(([nm,s],i)=>[(i+1)+'. '+nm,won(s)]):[['기록','아직 없어요']])));
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('#out').hidden=true;render();scrollTo(0,0)};
+render();
+</script>
+</body>
+</html>
