@@ -489,7 +489,7 @@ function tapPot(i){
   const p=G.pots[i],el=G.bel[i];
   if(tool==='bin'){dump(i);return}
   if(p.ruined&&!p.over){G.held=G.held===i?null:i;sfx('tap');G.bel.forEach((e,k)=>e.classList.toggle('held',k===G.held));if(G.held!=null)hint('🗑️ 음식물 쓰레기통을 눌러서 버려요');return}
-  if(p.over){p.wipe++;sfx('wipe');if(p.wipe>=T.wipeN){p.over=false;p.wipe=0;p.overT=0;p.idle=0;if(p.noodle){p.ruined=true;hint('넘친 라면은 못 팔아요 · 음식물 통에 버려요',2600)}else hint('깨끗해졌어요!')}drawPot(i);return}
+  if(p.over){p.wipe++;if(p.wipe===1)sfx('wipe');if(p.wipe>=T.wipeN){p.over=false;p.wipe=0;p.overT=0;p.idle=0;if(p.noodle){p.ruined=true;hint('넘친 라면은 못 팔아요 · 음식물 통에 버려요',2600)}else hint('깨끗해졌어요!')}drawPot(i);return}
   if(!tool){if(p.noodle){tool='serve';buildTools()}else{hint('아래에서 재료를 먼저 골라요');return}}
   const TL=tool;
   if(TL==='serve'){
