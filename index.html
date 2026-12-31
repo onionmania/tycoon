@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>try{sessionStorage.setItem('golmok-hub','1')}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d2744">
 <title>골목 타이쿤</title>
@@ -14,8 +15,8 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#12182c;font-family:Jua,system-ui,sans-serif;color:#3a2414;overflow:hidden}
-#app{position:relative;max-width:480px;height:100%;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0005,#0000 30%,#0000 60%,#0006),url(bungeo/assets/bg_street.jpg) center/cover}
-h1{margin:0;text-align:center;font-weight:normal;font-size:46px;color:#fff7e8;-webkit-text-stroke:2px #b8321e;text-shadow:0 4px 0 #7a1f12,0 6px 14px #000a}
+#app{position:relative;max-width:480px;height:100%;margin:0 auto;padding:max(8vh,env(safe-area-inset-top)) 18px max(13vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0005,#0000 30%,#0000 60%,#0006),url(bungeo/assets/bg_street.jpg) center/cover}
+h1{margin:0;text-align:center}h1 img{width:auto;height:auto;max-width:min(88%,340px);max-height:30vh;filter:drop-shadow(0 8px 14px #000a)}
 .list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;margin:0 auto}
 .game{display:flex;align-items:center;gap:12px;height:66px;padding:6px 16px;text-decoration:none;color:inherit;background:#fdf3dcf2;border-radius:20px;box-shadow:0 5px 0 #b89a6a,0 8px 18px #0007;transition:transform .1s}
 a.game:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
@@ -29,7 +30,7 @@ a.game:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
 </head>
 <body>
 <div id="app">
-  <h1>골목 타이쿤</h1>
+  <h1><img src="title.webp" alt="골목 타이쿤" width="720" height="538"></h1>
   <div class="list">
     <a class="game" href="bungeo/">
       <div class="pic"><img src="bungeo/assets/fish_gold.webp" alt="" onerror="this.parentNode.textContent='🐟'"></div>

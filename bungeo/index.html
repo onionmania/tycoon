@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 설치한 앱이 붕어빵부터 열리면 가게 고르는 화면으로 보내요 */
+try{if((matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone)&&!document.referrer&&!sessionStorage.getItem('golmok-hub')){sessionStorage.setItem('golmok-hub','1');location.replace('../')}}catch(e){}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>골목타이쿤</title>
 <meta name="claude:search" content="모바일 세로 화면용 붕어빵 가게 경영 게임. 일러스트 붕어빵과 무쇠 틀, 재료 그릇 그림을 쓴다. 틀에 반죽을 붓고 속을 넣고 알맞게 익었을 때 뒤집어 꺼낸 뒤 손님 주문대로 팔아 하루 목표 매출을 채운다. 번 돈으로 틀 추가, 화력, 난로, 새 메뉴를 산다. 타이쿤 장르, 요리 게임.">
@@ -335,7 +337,9 @@ body.kbok #kbBox{display:block}
 .lock{pointer-events:none;opacity:.45}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
 .seg button{min-height:62px;border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #cdb58a;font-family:Jua;font-size:22px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.seg button small{font:13px/1 "Gowun Dodum",sans-serif;opacity:.7}
+.seg button small{font:13px/1.25 "Jua",sans-serif;opacity:.7}
+.ov .card,.ov .card button{font-family:"Jua",sans-serif}
+.ov #modeSeg button small{letter-spacing:-.4px;white-space:nowrap}
 .seg button.on{background:var(--gold);box-shadow:0 1px 0 #a8731a;transform:translateY(3px)}
 #diffDesc{font-size:15px;min-height:46px;margin:4px 0 0}
 #rkSeg button{min-height:44px;font-size:18px}
