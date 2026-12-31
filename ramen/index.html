@@ -55,7 +55,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .say{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:#3a2414;color:#fff;font-size:13px;padding:4px 8px;border-radius:10px;white-space:nowrap;z-index:5;animation:fade 1.6s forwards}
 @keyframes fade{0%{opacity:0;transform:translate(-50%,6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
 /* 카운터 + 버너 */
-#counter{flex:1;margin:6px 8px 0;background:linear-gradient(#6b4630,#4a2f1f);border-radius:18px 18px 0 0;padding:10px 8px 6px;box-shadow:inset 0 3px 0 #8a5d40;display:flex;flex-direction:column;min-height:0}
+#counter{flex:1;margin:6px 0 0;background:linear-gradient(#6b4630,#4a2f1f);border-radius:18px 18px 0 0;padding:10px 8px 6px;box-shadow:inset 0 3px 0 #8a5d40;display:flex;flex-direction:column;min-height:0}
 #burners{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
 .bn{position:relative;background:#2b2b30;border-radius:14px;box-shadow:inset 0 -4px 0 #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden;min-height:0}
 .bn.lock{opacity:.35}
@@ -233,7 +233,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #burners .bn.pouring .kt,#burners .bn.pouring .ws{display:block}
 @keyframes ktin{from{transform:rotate(30deg) translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 @keyframes wsw{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
-#burners .bn.ruined .stk .pt{filter:saturate(.45) brightness(.78)}
 .gauge.ruined{background:#7a3b2e!important}
 </style>
 </head>
@@ -403,7 +402,7 @@ function diff(){
   };
 }
 
-['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_nd_k','pot_nd_n','pot_nd_p','pot_nd_mush','fwbin_1'].forEach(n=>{new Image().src='assets/'+n+'.png'});
+['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1'].forEach(n=>{new Image().src='assets/'+n+'.png'});
 
 // ---------- 화면 만들기 ----------
 function buildTools(){
@@ -476,7 +475,7 @@ function drawPot(i){
   el.classList.toggle('lock',lock);el.classList.toggle('over',p.over);
   const pt=el.querySelector('.pt'),bu=el.querySelector('.fl');
   const pouring=!lock&&p.st!=='empty'&&p.pour<T.pourSec;el.classList.toggle('pouring',pouring);el.classList.toggle('ruined',p.ruined);
-  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.soup?(p.mixed?'pot_nd_'+({raw:'k'}[zone(p.d)]||zone(p.d)):'pot_soup'):'pot_noodle'):
+  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
     pouring?['pot_w1','pot_w2','pot_w3','pot_water'][Math.min(3,p.pour/T.pourSec*4|0)]:p.b>=1?'pot_boil':p.b>=.7?'pot_b2':p.b>=.35?'pot_b1':'pot_water');
   {const fn=(lock||p.st==='empty'||p.ruined||pouring)?0:p.over?3:(!p.noodle&&p.b<1)?1:2;if(fn){setImg(bu,'fl_'+fn);bu.style.display='block'}else bu.style.display='none'}
   el.querySelector('.tops').innerHTML=p.tops.map(k=>IM('top_'+k)).join('')+(IM('fx_chili','ch')).repeat(p.spice);
