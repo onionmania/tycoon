@@ -272,6 +272,8 @@ svg.fold{width:100%;height:100%}
 #ld p i{display:inline-block;animation:ldd 1s infinite;font-style:normal}
 #ld p i:nth-child(2){animation-delay:.2s}#ld p i:nth-child(3){animation-delay:.4s}
 @keyframes ldd{0%,100%{opacity:.2}50%{opacity:1}}
+#dayL{min-width:68px}#timeL{width:62px;min-width:62px;padding:0}
+#comboL{width:68px;padding:0}#comboL b{font-size:20px}
 </style>
 <div id="ld"><img id="ldlogo" src="../loading_logo.webp" alt="골목타이쿤"><p>불 피우는 중<i>.</i><i>.</i><i>.</i></p></div>
 <script>
@@ -914,6 +916,12 @@ $('rkSeg').addEventListener('pointerdown',e=>{const b=e.target.closest('button')
 G={endless:false,lv:1,pots:[0,1,2,3].map(newPot),cust:[null,null,null],held:null};buildBurners();buildStreet();buildTools();G.pots.forEach((_,i)=>drawPot(i));
 showStart();
 }
+</script>
+<script>
+// 상단 칸 폭은 고정, 번 돈만 자릿수가 늘면 글씨를 줄여요
+{const el=document.getElementById('moneyL'),box=el.closest('#money');
+ const fit=()=>{el.style.fontSize='';const max=box.clientWidth-14;if(max<=0)return;let f=parseFloat(getComputedStyle(el).fontSize);while(f>9&&el.offsetWidth>max){f-=.5;el.style.fontSize=f+'px'}};
+ new MutationObserver(fit).observe(el,{childList:true,characterData:true,subtree:true});new ResizeObserver(fit).observe(box);}
 </script>
 </body>
 </html>

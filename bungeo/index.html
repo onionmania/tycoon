@@ -141,6 +141,11 @@ setTimeout(function(){d.classList.add('out');setTimeout(function(){d.remove()},5
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 #hud .tm:not(.end){z-index:6;width:46px;height:44px;align-items:center;background:url(assets/hud_plank_sq.webp) center/100% 100% no-repeat;filter:drop-shadow(0 3px 2px #0007)}
 #hud .tm:not(.end) #tmBar{width:33px;height:38px;margin:0}
+#hud .day{min-width:70px}#hud .tm.end{width:56px;min-width:56px}
+#combo{width:70px;flex:none;padding:0;justify-content:center}
+#hud .money #goalL{font-size:10px;letter-spacing:-.3px}
+#earnL{width:max-content;margin:0 auto}
+#hud .money #earnL::before{width:1em;height:1em;margin-right:2px;vertical-align:-.12em}
 </style>
 <div id="hud">
   <div class="day" id="dayL">1일차</div>
@@ -1443,6 +1448,12 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 </script>
 <script>
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}
+</script>
+<script>
+// 상단 칸 폭은 고정, 번 돈만 자릿수가 늘면 글씨를 줄여요
+{const el=document.getElementById('earnL'),box=el.closest('.money');
+ const fit=()=>{el.style.fontSize='';const max=box.clientWidth-14;if(max<=0)return;let f=parseFloat(getComputedStyle(el).fontSize);while(f>9&&el.offsetWidth>max){f-=.5;el.style.fontSize=f+'px'}};
+ new MutationObserver(fit).observe(el,{childList:true,characterData:true,subtree:true});new ResizeObserver(fit).observe(box);}
 </script>
 </body>
 </html>
