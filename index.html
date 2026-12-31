@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1d2744">
-<title>골목타이쿤</title>
+<title>골목 타이쿤</title>
 <meta name="apple-mobile-web-app-title" content="골목타이쿤">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,45 +14,36 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#12182c;font-family:Jua,system-ui,sans-serif;color:#3a2414;overflow:hidden}
-#app{position:relative;max-width:480px;height:100%;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;background:linear-gradient(#0008,#000b),url(bungeo/assets/bg_street.jpg) center/cover}
-h1{margin:6px 0 4px;text-align:center;font-weight:normal;font-size:40px;color:#fff7e8;-webkit-text-stroke:2px #b8321e;text-shadow:0 4px 0 #7a1f12}
-.sub{text-align:center;color:#fff9;font-size:16px;margin:0 0 14px}
-.list{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0}
-a.game{flex:1;min-height:0;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;background:#fdf3dc;border-radius:26px;padding:14px 18px;box-shadow:0 7px 0 #b89a6a,0 12px 24px #0006;transition:transform .1s}
-a.game:active{transform:translateY(5px);box-shadow:0 2px 0 #b89a6a}
-a.game.ramen{background:#fff0dc}
-a.game .pic{width:34%;max-width:130px;flex:none;display:flex;align-items:center;justify-content:center;font-size:84px}
-a.game .pic img{width:100%;height:auto;max-height:100%;object-fit:contain}
-a.game .tx{flex:1}
-a.game b{display:block;font-weight:normal;font-size:30px;line-height:1.1}
-a.game small{display:block;font-size:15px;color:#8a6a48;margin-top:6px;line-height:1.35}
-a.game .tag{display:inline-block;margin-top:8px;font-size:13px;background:#d23c2c;color:#fff;border-radius:10px;padding:2px 9px}
-a.game .tag.new{background:#2e8b57}
-.game.soon{flex:1;min-height:0;display:flex;align-items:center;gap:14px;background:#cfc6b4;border-radius:26px;padding:14px 18px;box-shadow:0 7px 0 #8f846e;filter:grayscale(.8);opacity:.75}
-.game.soon .pic{width:34%;max-width:130px;flex:none;text-align:center;font-size:64px}.game.soon b{display:block;font-weight:normal;font-size:30px;line-height:1.1}.game.soon small{display:block;font-size:15px;color:#6a5a48;margin-top:6px;line-height:1.35}.game.soon .tag{display:inline-block;margin-top:8px;font-size:13px;background:#555;color:#fff;border-radius:10px;padding:2px 9px}
-@media (max-height:700px){h1{font-size:32px}.sub{margin-bottom:8px}.list{gap:12px}.list .game{padding:8px 14px}.list .game b{font-size:25px}.list .game small{font-size:13px;margin-top:3px}.list .game .tag{margin-top:4px}.list .game .pic{font-size:52px}}
-.foot{text-align:center;color:#fff6;font-size:13px;margin-top:12px}
+#app{position:relative;max-width:480px;height:100%;margin:0 auto;padding:max(26px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(#0005,#0000 30%,#0000 60%,#0006),url(bungeo/assets/bg_street.jpg) center/cover}
+h1{margin:0;text-align:center;font-weight:normal;font-size:46px;color:#fff7e8;-webkit-text-stroke:2px #b8321e;text-shadow:0 4px 0 #7a1f12,0 6px 14px #000a}
+.list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;margin:0 auto}
+.game{display:flex;align-items:center;gap:12px;height:66px;padding:6px 16px;text-decoration:none;color:inherit;background:#fdf3dcf2;border-radius:20px;box-shadow:0 5px 0 #b89a6a,0 8px 18px #0007;transition:transform .1s}
+a.game:active{transform:translateY(4px);box-shadow:0 1px 0 #b89a6a}
+.game .pic{width:54px;height:54px;flex:none;display:flex;align-items:center;justify-content:center;font-size:40px}
+.game .pic img{width:100%;height:100%;object-fit:contain}
+.game b{flex:1;font-weight:normal;font-size:24px;white-space:nowrap}
+.game.soon{background:#cfc6b4e6;box-shadow:0 5px 0 #8f846e,0 8px 18px #0007;color:#5d5345}
+.game.soon .pic{filter:grayscale(1);opacity:.7}
+.game.soon b small{font-size:15px}
 </style>
 </head>
 <body>
 <div id="app">
-  <h1>타이쿤 가게</h1>
-  <p class="sub">오늘은 어떤 가게를 열까요?</p>
+  <h1>골목 타이쿤</h1>
   <div class="list">
     <a class="game" href="bungeo/">
       <div class="pic"><img src="bungeo/assets/fish_gold.webp" alt="" onerror="this.parentNode.textContent='🐟'"></div>
-      <div class="tx"><b>붕어빵 타이쿤</b><small>구워서 뒤집고,<br>속재료를 넣어 팔아요</small><span class="tag">순위 게시판</span></div>
+      <b>붕어빵 타이쿤</b>
     </a>
     <a class="game ramen" href="ramen/">
       <div class="pic"><img src="ramen/assets/menu_ramen.png" alt="" onerror="this.parentNode.textContent='🍜'"></div>
-      <div class="tx"><b>라면 타이쿤</b><small>끓이고 썰고,<br>손님 취향대로 맞춰요</small><span class="tag new">새 게임</span></div>
+      <b>라면 타이쿤</b>
     </a>
     <div class="game soon" aria-disabled="true">
       <div class="pic">🍲</div>
-      <div class="tx"><b>국밥 타이쿤</b><small>뚝배기 한 그릇,<br>준비하고 있어요</small><span class="tag">제작중</span></div>
+      <b>국밥 타이쿤 <small>(제작중)</small></b>
     </div>
   </div>
-  <div class="foot">게임 기록은 따로 저장돼요</div>
 </div>
 <script>try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}</script>
 </body>
