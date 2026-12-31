@@ -581,7 +581,7 @@ $('pX').onclick=closePrep;
   const st=$('stage');
   st.addEventListener('pointerdown',e=>{if(!PR)return;down=true;done=false;sx=e.clientX;sy=e.clientY;st.setPointerCapture&&st.setPointerCapture(e.pointerId);
     const g=PG(PR.k).g;
-    if(g==='crack'){PR.n++;sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);if(PR.n>=T.crackN)setImg(eg.firstElementChild,'prep_egg_cracked');prepProg()}
+    if(g==='crack'){PR.n++;if(PR.n===1)sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);if(PR.n>=T.crackN)setImg(eg.firstElementChild,'prep_egg_cracked');prepProg()}
     else if(g==='chop'){const kn=$('knife');kn.style.left=(20+PR.n*20)+'%';kn.style.top='10%'}
   });
   st.addEventListener('pointermove',e=>{if(!PR||!down||done)return;const g=PG(PR.k).g,dx=e.clientX-sx,dy=e.clientY-sy;

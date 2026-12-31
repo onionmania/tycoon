@@ -6,8 +6,6 @@
 <meta name="theme-color" content="#1d2744">
 <title>골목타이쿤</title>
 <meta name="apple-mobile-web-app-title" content="골목타이쿤">
-<script>/* 라면 타이쿤이 완성되면 true로 바꿔요. false면 메인 선택 화면 없이 바로 붕어빵으로 가요. */
-var SHOW_RAMEN=false;if(!SHOW_RAMEN)location.replace("bungeo/");</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -30,6 +28,9 @@ a.game b{display:block;font-weight:normal;font-size:30px;line-height:1.1}
 a.game small{display:block;font-size:15px;color:#8a6a48;margin-top:6px;line-height:1.35}
 a.game .tag{display:inline-block;margin-top:8px;font-size:13px;background:#d23c2c;color:#fff;border-radius:10px;padding:2px 9px}
 a.game .tag.new{background:#2e8b57}
+.game.soon{flex:1;min-height:0;display:flex;align-items:center;gap:14px;background:#cfc6b4;border-radius:26px;padding:14px 18px;box-shadow:0 7px 0 #8f846e;filter:grayscale(.8);opacity:.75}
+.game.soon .pic{width:34%;max-width:130px;flex:none;text-align:center;font-size:64px}.game.soon b{display:block;font-weight:normal;font-size:30px;line-height:1.1}.game.soon small{display:block;font-size:15px;color:#6a5a48;margin-top:6px;line-height:1.35}.game.soon .tag{display:inline-block;margin-top:8px;font-size:13px;background:#555;color:#fff;border-radius:10px;padding:2px 9px}
+@media (max-height:700px){h1{font-size:32px}.sub{margin-bottom:8px}.list{gap:12px}.list .game{padding:8px 14px}.list .game b{font-size:25px}.list .game small{font-size:13px;margin-top:3px}.list .game .tag{margin-top:4px}.list .game .pic{font-size:52px}}
 .foot{text-align:center;color:#fff6;font-size:13px;margin-top:12px}
 </style>
 </head>
@@ -46,8 +47,12 @@ a.game .tag.new{background:#2e8b57}
       <div class="pic"><img src="ramen/assets/menu_ramen.png" alt="" onerror="this.parentNode.textContent='🍜'"></div>
       <div class="tx"><b>라면 타이쿤</b><small>끓이고 썰고,<br>손님 취향대로 맞춰요</small><span class="tag new">새 게임</span></div>
     </a>
+    <div class="game soon" aria-disabled="true">
+      <div class="pic">🍲</div>
+      <div class="tx"><b>국밥 타이쿤</b><small>뚝배기 한 그릇,<br>준비하고 있어요</small><span class="tag">제작중</span></div>
+    </div>
   </div>
-  <div class="foot">두 게임 기록은 따로 저장돼요</div>
+  <div class="foot">게임 기록은 따로 저장돼요</div>
 </div>
 <script>try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}catch(e){}</script>
 </body>
