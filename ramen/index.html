@@ -149,6 +149,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 svg.fold{width:100%;height:100%}
 .fold .flap{transform-origin:130px 105px;transition:transform .3s ease-in}
 .fold.done .flap{transform:scaleY(-1)}
+.fold .crimp{opacity:0;transition:opacity .15s .28s}.fold.done .crimp{opacity:1}
 .fold .go{animation:rdy .6s ease-in-out infinite alternate}
 .fold.done .go{display:none}
 @keyframes flyup{to{bottom:calc(100% - 92px);transform:translateX(var(--x)) scale(.5)}}
@@ -453,7 +454,7 @@ function diff(){
   };
 }
 
-['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw'].forEach(n=>{new Image().src='assets/'+n+'.png'});
+['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw','prep_mandu'].forEach(n=>{new Image().src='assets/'+n+'.png'});
 
 // ---------- 화면 만들기 ----------
 function buildTools(){
@@ -560,7 +561,7 @@ function openPrep(k,i){
   else if(t.g==='peel'){$('pSub').textContent='비닐을 옆으로 쓱 벗겨요';PR.need=1;st.innerHTML='<div class="cheese">'+IM('top_cheese')+'<div class="film" id="film">'+IM('prep_cheese')+'</div></div>'}
   else if(t.g==='crack'){$('pSub').textContent='톡톡! 두 번 두드려 깨요';PR.need=T.crackN;st.innerHTML='<div class="egg" id="egg">'+IM('prep_egg')+'</div>'}
   else if(t.g==='fold'){$('pSub').textContent='주황 점에서 점선을 따라 반달을 그려요';PR.need=1;PR.f=0;
-    st.innerHTML='<svg class="fold" id="fold" viewBox="0 0 260 180"><circle cx="130" cy="105" r="72" fill="#fbeecb" stroke="#c9a86a" stroke-width="4"/><ellipse cx="130" cy="78" rx="36" ry="19" fill="#c98f63"/><path d="M106 75h9M126 68h8M145 80h9M119 87h8" stroke="#6fae45" stroke-width="5" stroke-linecap="round"/><path class="flap" d="M58 105A72 72 0 0 0 202 105Z" fill="#fdf3d8" stroke="#c9a86a" stroke-width="4"/><path d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#7a4b22" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/><path id="trace" d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#f08a24" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" opacity="0"/><circle class="go" cx="42" cy="105" r="13" fill="#f08a24" stroke="#fff" stroke-width="4"/></svg>'}
+    st.innerHTML='<svg class="fold" id="fold" viewBox="0 0 260 180"><defs><clipPath id="mTop"><rect x="50" y="25" width="160" height="80.8"/></clipPath><clipPath id="mBot"><rect x="50" y="105" width="160" height="80"/></clipPath></defs><image href="assets/prep_mandu.png" x="56" y="31" width="148" height="148" clip-path="url(#mTop)"/><g class="flap"><image href="assets/prep_mandu.png" x="56" y="31" width="148" height="148" clip-path="url(#mBot)"/></g><path class="crimp" d="M65 103A65 65 0 0 1 195 103" fill="none" stroke="#c9a86a" stroke-width="7" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#7a4b22" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/><path id="trace" d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#f08a24" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" opacity="0"/><circle class="go" cx="42" cy="105" r="13" fill="#f08a24" stroke="#fff" stroke-width="4"/></svg>'}
   else {PR.need=T.tteokN;$('pSub').textContent='아래에서 위로 쓱! '+(PR.need>1?PR.need+'번 ':'')+'냄비에 넣어요';
     st.innerHTML='<div class="toss"><div class="tpot">'+IM('pot_s5')+'</div><div class="arrow">⬆</div><div class="hand" id="hand">'+IM('top_'+k)+'</div></div>'}
 }
