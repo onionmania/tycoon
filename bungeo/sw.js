@@ -1,8 +1,8 @@
 // 붕어빵 타이쿤 서비스 워커
 // 접속할 때마다 서버의 최신 파일을 먼저 받아 와요(GitHub에 올린 수정이 바로 적용).
 // 인터넷이 없으면 마지막으로 저장해 둔 파일로 실행해요.
-const CACHE = 'golmok-bungeo-v4';
-const CORE = ['./', 'index.html', '../tune.js', 'manifest.webmanifest', 'favicon.png', 'icon-192.png', 'icon-512.png',
+const CACHE = 'golmok-bungeo-v5';
+const CORE = ['./', 'index.html', '../tune.js', '../quicksound.js', 'manifest.webmanifest', 'favicon.png', 'icon-192.png', 'icon-512.png',
   'assets/fish_raw.webp', 'assets/fish_under.webp', 'assets/fish_good.webp', 'assets/fish_gold.webp', 'assets/fish_dark.webp', 'assets/fish_burnt.webp',
   'assets/tool_batter.webp', 'assets/fill_red.webp', 'assets/fill_cream.webp', 'assets/fill_sweet.webp', 'assets/fill_pizza.webp', 'assets/mold_empty.webp'];
 

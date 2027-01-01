@@ -326,6 +326,7 @@ svg.fold{width:100%;height:100%}
 </div>
 
 <script src="../tune.js"></script>
+<script src="../quicksound.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -334,7 +335,7 @@ const rnd=a=>a[Math.random()*a.length|0];
 
 // ---------- 소리 (간단한 합성음) ----------
 let AC=null;
-const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
+const ac=()=>{if(!AC){try{AC=QS.open()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC};
 function tone(f,d=.12,type='sine',v=.18,slide=0,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d=.15,v=.15,hp=800){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start()}
 // 첫 터치에서 소리를 미리 깨워 둬요 (처음 누를 때 소리가 늦는 문제)
@@ -371,9 +372,10 @@ function loadSfx(){
     Object.entries(BORROW).forEach(([k,f])=>{if(!mine.includes(k))get(k,'../bungeo/assets/sfx/'+f+'.mp3')});
   });
 }
-function play(b,vol=.9,repeat=false){const a=ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=repeat;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start();return s}
+function play(b,vol=.9,repeat=false){const a=ac(),s=a.createBufferSource(),g=a.createGain();s.buffer=b;s.loop=repeat;g.gain.value=vol;s.connect(g);g.connect(a.destination);s.start(0,repeat?0:QS.lead(b));return s}
 SFX.noodle=SFX.soup=SFX.drop=SFX.plop;
-const sfx=k=>{try{if(MUTE)return;loadSfx();const b=EXT[ALIAS[k]||k];if(b)play(b);else SFX[k]&&SFX[k]()}catch(e){}};
+const sfx=k=>{try{if(MUTE||(k==='tap'&&QS.dup()))return;loadSfx();const b=EXT[ALIAS[k]||k];if(b)play(b);else SFX[k]&&SFX[k]()}catch(e){}};
+QS.press(()=>sfx('tap'));
 // 냄비가 끓는 동안 나는 보글보글 소리 (냄비가 많을수록 자주)
 function bubbles(n,dt){
   try{

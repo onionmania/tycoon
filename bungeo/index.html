@@ -405,6 +405,7 @@ body.kbok #kbBox{display:block}
 </div>
 
 <script src="../tune.js"></script>
+<script src="../quicksound.js"></script>
 <script>
 {
 const FILL={
@@ -468,7 +469,7 @@ const EXT={};
 function actx(){
   try{
     if(!ac){
-      ac=new (window.AudioContext||window.webkitAudioContext)();
+      ac=QS.open();
       master=ac.createGain();master.gain.value=muted?0:.85;
       const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;
       master.connect(comp);comp.connect(ac.destination);
@@ -526,11 +527,12 @@ const SX={
 };
 const HEART=on=>'<img class="hs" src="assets/hud_heart'+(on?1:0)+'.webp" alt="">';
 function sfx(name,...a){
-  if(!actx())return;
+  if(!actx()||(name==='tap'&&!muted&&QS.dup()))return;
   let b=EXT[name],rt=1;if(!b&&name==='pour2'&&EXT.pour){b=EXT.pour;rt=1.25}
-  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='combo'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(Math.max(a[0]-1,0),7)]/12);s.connect(master);s.start(ac.currentTime+(name==='flip'?.17:0));return}
+  if(b){const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rt;if(name==='combo'&&a[0]!=null)s.playbackRate.value=Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(Math.max(a[0]-1,0),7)]/12);s.connect(master);s.start(0,QS.lead(b));return}
   try{SX[name]&&SX[name](...a)}catch(e){}
 }
+QS.press(()=>{if(!muted)sfx('tap')});
 function sizzle(n){
   if(!ac||!master)return;
   if(!sizz){const src=ac.createBufferSource(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();const ext=!!EXT.sizzle;src.buffer=ext?EXT.sizzle:noiseBuf;src.loop=true;if(ext){hp.type='allpass';lp.type='allpass'}else{hp.type='highpass';hp.frequency.value=3200;lp.type='lowpass';lp.frequency.value=9000}g.gain.value=0;src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(master);src.start();sizz=g;sizz._x=ext}
