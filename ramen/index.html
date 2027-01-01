@@ -59,7 +59,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 #counter{flex:1;margin:6px 0 0;background:linear-gradient(#6b4630,#4a2f1f);border-radius:18px 18px 0 0;padding:10px 8px 6px;box-shadow:inset 0 3px 0 #8a5d40;display:flex;flex-direction:column;min-height:0}
 #burners{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-height:0}
 .bn{position:relative;background:#2b2b30;border-radius:14px;box-shadow:inset 0 -4px 0 #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;overflow:hidden;min-height:0}
-.bn.lock{opacity:.35}
 .bn.lock:after{content:"🔒";position:absolute;font-size:26px}
 .bn.held{outline:4px solid #ffe066;outline-offset:-4px}
 .bn .fire{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:18px;opacity:.85}
@@ -178,8 +177,8 @@ svg.fold{width:100%;height:100%}
 #burners .bn[data-i="3"]{left:69.6%;top:17.5%;z-index:1}
 #burners .bn.held{outline:4px solid #ffe066;outline-offset:-2px}
 #burners .bn.lock .stk{opacity:.3}
-#burners .bn.lock:before{content:"";position:absolute;inset:0;background:#000a;border-radius:12px;z-index:3}
-#burners .bn.lock:after{z-index:4;left:50%;top:50%;transform:translate(-50%,-50%)}
+#burners .bn.lock:before{content:"";position:absolute;inset:0;background:#0007;border-radius:12px;z-index:3}
+#burners .bn.lock:after{z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);font-size:38px;line-height:1;filter:drop-shadow(0 2px 3px #000)}
 #burners .stk{position:absolute;inset:0;width:auto;aspect-ratio:auto;pointer-events:none}
 #burners .stk .fl{position:absolute;left:1%;width:98%;top:-13%;height:auto;z-index:1;animation:flk .18s infinite alternate;transform-origin:50% 74%}
 @keyframes flk{to{transform:scale(1.03,1.06)}}
@@ -193,10 +192,10 @@ svg.fold{width:100%;height:100%}
 #burners .stk .tops img.t-cheese{left:58%;top:0;z-index:2}
 #burners .stk .tops img.t-tteok{left:2%;top:46%;z-index:3}
 #burners .stk .tops img.t-mandu{left:57%;top:45%;z-index:3}
-#burners .stk .tops img.ch{width:27%;z-index:4;left:37%;top:-8%}
-#burners .stk .tops img.ch.c1{left:10%;top:46%}
-#burners .stk .tops img.ch.c2{left:64%;top:40%}
-#burners .stk .stm{left:38%;width:24%;top:-4%;bottom:auto;z-index:4}
+#burners .stk .tops img.ch{width:36%;z-index:4;left:34%;top:-8%}
+#burners .stk .tops img.ch.c1{left:4%;top:42%}
+#burners .stk .tops img.ch.c2{left:62%;top:42%}
+#burners .stk .stm{left:38%;width:24%;top:-17%;bottom:auto;z-index:4}
 #burners .stk .cl{right:4%;top:6%;width:28%;z-index:4}
 #burners .gauge{position:absolute;left:-2%;width:104%;height:19px;bottom:17%;margin:0;z-index:5;opacity:1;border:1.5px solid #000a;box-shadow:0 2px 0 #0006}
 #burners .bn.lock .gauge{display:none}
@@ -272,10 +271,8 @@ svg.fold{width:100%;height:100%}
 @media (max-height:720px){#fbin{width:36px;height:42px;right:1px;bottom:4px}#fbin span{font-size:8px;padding:0 2px}}
 #fbin.eat{animation:wob .12s 3 alternate}
 #burners .stk .kt{position:absolute;left:49%;top:-24%;width:54%;height:auto;z-index:5;display:none;transform-origin:20% 80%;animation:ktin .18s ease-out}
-#burners .stk .ws{position:absolute;left:54.5%;top:22%;width:4.5%;height:30%;z-index:4;display:none;border-radius:6px;background:linear-gradient(90deg,#9ccfe8,#e8f8ff,#9ccfe8);opacity:.9;animation:wsw .12s infinite alternate}
-#burners .bn.pouring .kt,#burners .bn.pouring .ws{display:block}
+#burners .bn.pouring .kt{display:block}
 @keyframes ktin{from{transform:rotate(30deg) translateY(-8px);opacity:0}to{transform:none;opacity:1}}
-@keyframes wsw{from{transform:scaleX(.8)}to{transform:scaleX(1.15)}}
 .gauge.ruined{background:#7a3b2e!important}
 .wal{font-family:Jua;font-size:17px;margin:6px 0}
 .news{margin:8px 0;line-height:1.4;font-size:14px}.news b{display:block;font-family:Jua;font-weight:400;font-size:16px}
@@ -484,7 +481,7 @@ $('tools').addEventListener('pointerdown',e=>{
   buildTools();
 });
 function buildBurners(){
-  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="kt" alt="" src="assets/fx_kettle.png"><i class="ws"></i><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b><span class="gt"></span></div></div>`).join('');
+  $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="kt" alt="" src="assets/fx_kettle.png"><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b><span class="gt"></span></div></div>`).join('');
   G.bel=[...$('burners').children];
   G.bel.forEach((el,i)=>el.addEventListener('pointerdown',()=>tapPot(i)));
 }
