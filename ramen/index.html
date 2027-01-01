@@ -168,13 +168,16 @@ svg.fold{width:100%;height:100%}
 @keyframes flyup{to{bottom:calc(100% - 92px);transform:translateX(var(--x)) scale(.5)}}
 
 /* 화구 한 대 (업소용 4구 레인지 그림) */
-#burners{position:relative;display:block;flex:0 0 auto;min-height:0;width:100%;max-width:100%;aspect-ratio:873/674;align-self:center;margin:auto 0;background:url(assets/range.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 5px #0008);gap:0;padding:0}
+#burners{position:relative;display:block;flex:0 0 auto;min-height:0;width:100%;max-width:100%;aspect-ratio:873/674;align-self:center;margin:auto 0;background:url(assets/range_base.png) center/100% 100% no-repeat;filter:drop-shadow(0 8px 5px #0008);gap:0;padding:0}
 #burners .bn{position:absolute;width:34%;height:40%;background:none;border-radius:12px;box-shadow:none;padding:0;overflow:visible;display:block;transform:translate(-50%,-50%)}
 /* 0·1번이 아래(2구로 시작), 2번은 왼쪽 위(3구), 3번은 오른쪽 위(4구). 아래 냄비가 앞에 보여요 */
 #burners .bn[data-i="0"]{left:28.3%;top:51.6%;width:39%;z-index:2}
 #burners .bn[data-i="1"]{left:71.6%;top:51.6%;width:39%;z-index:2}
 #burners .bn[data-i="2"]{left:30.9%;top:17.5%;z-index:1}
 #burners .bn[data-i="3"]{left:69.6%;top:17.5%;z-index:1}
+/* 불 손잡이: 왼쪽부터 왼쪽 위·왼쪽 아래·오른쪽 아래·오른쪽 위 화구. 불이 켜지면 불꽃 표시 쪽으로 돌아가요 */
+#burners .kn{position:absolute;width:11%;top:89.9%;transform:translate(-50%,-50%) rotate(0);transition:transform .38s cubic-bezier(.3,1.5,.5,1);pointer-events:none;z-index:0}
+#burners .kn.on{transform:translate(-50%,-50%) rotate(-70deg)}
 #burners .bn.held{outline:4px solid #ffe066;outline-offset:-2px}
 #burners .bn.lock .stk{opacity:.3}
 #burners .bn.lock:before{content:"";position:absolute;inset:0;background:#0007;border-radius:12px;z-index:3}
@@ -285,7 +288,7 @@ svg.fold{width:100%;height:100%}
 </style>
 </head>
 <body>
-<script src="../loader.js" data-pic="assets/menu_ramen.png" data-msg="물 올리는 중" data-load="assets/pot_empty.png assets/pot_water.png assets/pot_boil.png assets/pot_noodle.png assets/pot_soup.png assets/pot_done.png assets/pot_s1.png assets/pot_s5.png assets/pot_s8.png assets/tool_water.png assets/tool_noodle.png assets/tool_soup.png assets/tool_serve.png assets/range.png assets/table.png assets/logo.png assets/hud_plank.png assets/hud_plank_sq.png assets/bg_stall.jpg"></script>
+<script src="../loader.js" data-pic="assets/menu_ramen.png" data-msg="물 올리는 중" data-load="assets/pot_empty.png assets/pot_water.png assets/pot_boil.png assets/pot_noodle.png assets/pot_soup.png assets/pot_done.png assets/pot_s1.png assets/pot_s5.png assets/pot_s8.png assets/tool_water.png assets/tool_noodle.png assets/tool_soup.png assets/tool_serve.png assets/range_base.png assets/knob_0.png assets/knob_1.png assets/knob_2.png assets/knob_3.png assets/table.png assets/logo.png assets/hud_plank.png assets/hud_plank_sq.png assets/bg_stall.jpg"></script>
 <div id="app" class="bg0">
   <div id="hud">
     <div id="dayL">1일차</div>
@@ -482,7 +485,9 @@ $('tools').addEventListener('pointerdown',e=>{
 });
 function buildBurners(){
   $('burners').innerHTML=[0,1,2,3].map(i=>`<div class="bn" data-i="${i}"><div class="stk"><img class="fl" alt="" src="assets/fl_1.png" style="display:none"><img class="pt" alt="" src="assets/pot_empty.png"><div class="tops"></div><img class="kt" alt="" src="assets/fx_kettle.png"><img class="stm" alt="" src="assets/fx_steam.png"><img class="cl" alt="" src="assets/fx_cloth.png"></div><div class="gauge"><b></b><span class="gt"></span></div></div>`).join('');
-  G.bel=[...$('burners').children];
+  // 손잡이 자리(가로 %)와 이어진 화구 번호
+  $('burners').insertAdjacentHTML('beforeend',[[19,2],[34.2,0],[65.9,1],[81.2,3]].map(([x,b],n)=>`<img class="kn" data-b="${b}" alt="" src="assets/knob_${n}.png" style="left:${x}%">`).join(''));
+  G.bel=[...$('burners').querySelectorAll('.bn')];G.kn=[0,1,2,3].map(b=>$('burners').querySelector('.kn[data-b="'+b+'"]'));
   G.bel.forEach((el,i)=>el.addEventListener('pointerdown',()=>tapPot(i)));
 }
 function buildStreet(){
@@ -561,6 +566,7 @@ function drawPot(i){
   setImg(pt,p.over?(p.noodle?'pot_over':'pot_empty'):p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
     pouring?['pot_w1','pot_w2','pot_w3','pot_water'][Math.min(3,p.pour/T.pourSec*4|0)]:p.b>=1?'pot_boil':p.b>=.7?'pot_b2':p.b>=.35?'pot_b1':'pot_water');
   bu.style.display=(lock||p.st==='empty'||p.ruined||pouring)?'none':'block';   // 불은 늘 작은 파란 불꽃
+  G.kn[i].classList.toggle('on',bu.style.display==='block');
   el.querySelector('.tops').innerHTML=p.over&&!p.noodle?'':topsHtml(p.tops,p.tn)+[0,1,2].slice(0,p.spice).map(n=>IM('chili_cut','ch c'+n)).join('');
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=.7&&!p.over&&!p.ruined)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
