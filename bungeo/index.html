@@ -123,7 +123,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .chip{display:inline-block;width:var(--cw);height:calc(var(--cw)*.85);flex:none}.chip img{width:var(--cw);height:calc(var(--cw)*.85);object-fit:contain;display:block;filter:drop-shadow(0 1px 1px #0003)}
 .face{font-size:46px;line-height:1;filter:drop-shadow(0 4px 2px #0005);display:flex;justify-content:center}
 .face{display:grid;justify-items:center}.face img{grid-area:1/1;height:88px;width:auto;max-width:100%;object-fit:contain;opacity:0}.face img.on{opacity:1}
-.face{position:relative}.face img.fd{grid-area:auto;position:absolute;left:50%;bottom:var(--hand);height:auto;width:42px;transform:translateX(-50%) rotate(-8deg)}
+.face{position:relative}.face img.fd{grid-area:auto;position:absolute;left:50%;bottom:var(--hand);height:auto;width:42px;margin-left:var(--x4);transform:translateX(-50%) rotate(-8deg)}
 .pat{width:56%;height:7px;background:#0005;border-radius:5px;overflow:hidden;margin-top:4px}
 .pat i{display:block;height:100%;background:#6fd36f}
 .shake{animation:sh .35s}
@@ -426,7 +426,7 @@ function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;
   c.stage=st;
   if(c.ch.ok){
-    if(f.dataset.ch!==c.ch.k){f.dataset.ch=c.ch.k;const h=CUST.ready[c.ch.k];if(h)f.style.setProperty('--hand',h+'%');f.innerHTML=[1,2,3,4,5].map(n=>'<img alt="" src="'+CSRC(c.ch.k,n)+'">').join('')+(h?'<img class="fd" alt="" src="'+IMG.fish_gold+'">':'')}
+    if(f.dataset.ch!==c.ch.k){f.dataset.ch=c.ch.k;const h=CUST.place(f,c.ch.k,88);f.innerHTML=[1,2,3,4,5].map(n=>'<img alt="" src="'+CSRC(c.ch.k,n)+'">').join('')+(h?'<img class="fd" alt="" src="'+IMG.fish_gold+'">':'')}
     const L=f.children;for(let q=0;q<L.length;q++)L[q].classList.toggle('on',L[q].className.includes('fd')?st===3:q===st);
   }
   else f.textContent=EXP_EMO[st]||c.ch.e;
