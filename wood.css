@@ -21,3 +21,8 @@ html body #menuBtn{font-size:16px;min-height:44px;margin-top:10px}
 /* 이어하기 / 처음부터 다시: 좌우 폭을 똑같이 */
 html body .srow #startBtn,html body .srow #resetBtn{flex:1 1 0;min-width:0;white-space:nowrap}
 html body .srow:has(#resetBtn:not([hidden])) .big{font-size:18px;letter-spacing:-.3px}
+
+/* 게임이 끝난 직후 2초: 누르던 손에 메뉴가 눌리지 않게 잠가요 */
+#endCard button,#endCard input{transition:opacity .25s,filter .25s}
+#endCard.wait{pointer-events:none}
+#endCard.wait button,#endCard.wait input{opacity:.4;filter:grayscale(.7)}

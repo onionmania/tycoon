@@ -151,11 +151,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 @keyframes upw{from{transform:translateY(14px);opacity:.2}to{transform:translateY(-22px);opacity:.9}}
 .toss .hand{position:absolute;left:50%;bottom:4px;width:128px;margin-left:-64px}
 .toss .hand img,.toss .fly img{width:100%;pointer-events:none}
-.toss .fly{position:absolute;left:50%;bottom:4px;width:128px;margin-left:-64px;animation:flyup .32s ease-in forwards;pointer-events:none}
+.toss .fly{position:absolute;left:50%;bottom:4px;width:128px;margin-left:-64px;animation:flyup .2s ease-in forwards;pointer-events:none}
 svg.fold{width:100%;height:100%}
-.fold .flap{transform-origin:130px 105px;transition:transform .3s ease-in}
+.fold .flap{transform-origin:130px 105px;transition:transform .17s ease-in}
 .fold.done .flap{transform:scaleY(-1)}
-.fold .crimp{opacity:0;transition:opacity .15s .28s}.fold.done .crimp{opacity:1}
+.fold .crimp{opacity:0;transition:opacity .08s .14s}.fold.done .crimp{opacity:1}
+#burners .stk .tops .tk{position:absolute;width:44%;aspect-ratio:1.45;z-index:3}
+#burners .stk .tops .tk img{width:58%}
+.toss .tpot .in{position:absolute;left:32%;width:36%;top:37%;aspect-ratio:1.45}
+.toss .tpot .in img{position:absolute;width:58%}
+.toss .tkrow{position:absolute;left:4%;right:4%;bottom:10px;display:flex;justify-content:center;gap:3%}
+.toss .tk1{flex:0 1 112px;min-width:0;touch-action:none}.toss .tk1 img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 3px 2px #0004)}
 .fold .go{animation:rdy .6s ease-in-out infinite alternate}
 .fold.done .go{display:none}
 @keyframes flyup{to{bottom:calc(100% - 92px);transform:translateX(var(--x)) scale(.5)}}
@@ -376,13 +382,17 @@ function play(b,vol=.9,repeat=false){const a=ac(),s=a.createBufferSource(),g=a.c
 SFX.noodle=SFX.soup=SFX.drop=SFX.plop;
 const sfx=k=>{try{if(MUTE||(k==='tap'&&QS.dup()))return;loadSfx();const b=EXT[ALIAS[k]||k];if(b)play(b);else SFX[k]&&SFX[k]()}catch(e){}};
 QS.press(()=>sfx('tap'));
-// 냄비가 끓는 동안 나는 보글보글 소리 (냄비가 많을수록 자주)
+// 보글보글 소리. n은 가장 뜨거운 냄비의 온도(0~1)라서, 물을 부은 뒤 끓을 때까지 작게 시작해 점점 커져요
 function bubbles(n,dt){
   try{
     if(!AC)return;if(MUTE)n=0;
-    if(EXT.boil){if(n&&!loop_)loop_=play(EXT.boil,.35,true);if(!n&&loop_){loop_.stop();loop_=null}return}
-    if(!n)return;blipT-=dt;if(blipT>0)return;
-    blipT=(.08+Math.random()*.16)/Math.sqrt(n);const f=220+Math.random()*320;tone(f,.05,'sine',.035,f*.8);
+    if(EXT.boil){const t=AC.currentTime;
+      if(n>0&&!loop_){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=EXT.boil;s.loop=true;f.type='lowpass';f.frequency.value=500;g.gain.value=0;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();loop_={s,f,g}}
+      if(loop_&&n>0){loop_.g.gain.setTargetAtTime(.35*Math.pow(n,1.7),t,.15);loop_.f.frequency.setTargetAtTime(500+11500*n*n,t,.15)}
+      else if(loop_){loop_.g.gain.cancelScheduledValues(t);loop_.g.gain.setTargetAtTime(0,t,.05);loop_.s.stop(t+.3);loop_=null}
+      return}
+    if(n<.5)return;blipT-=dt;if(blipT>0)return;
+    blipT=.08+Math.random()*.16;const f=220+Math.random()*320;tone(f,.05,'sine',.035,f*.8);
   }catch(e){}
 }
 
@@ -402,6 +412,7 @@ const TOOLS=[
   {k:'water',e:'💧',n:'물'},{k:'noodle',e:'🍜',n:'면'},{k:'soup',e:'🧂',n:'스프'},{k:'egg',e:'🥚',n:'계란'},{k:'serve',e:'🥢',n:'담기'},
   {k:'pa',e:'🌿',n:'파'},{k:'spice',e:'🌶️',n:'고추'},{k:'cheese',e:'🧀',n:'치즈'},{k:'tteok',e:'🍡',n:'떡'},{k:'mandu',e:'🥟',n:'만두'}
 ];
+const LATE={egg:'계란은',cheese:'치즈는'};   // 면보다 먼저 넣을 수 없는 재료
 const PREF={k:'꼬들',n:'보통',p:'푹'};
 // 익힘 게이지: 0~1.5 (덜익음 <.55 · 꼬들 .55~.85 · 보통 .85~1.15 · 푹 1.15~1.4 · 퍼짐 1.4↑)
 const T=TUNE.load('r'),TUNED=T.tuned;if(TUNED)TUNE.badge();
@@ -413,9 +424,9 @@ const GMAX=T.spillAt-.05; // 게이지 오른쪽 끝
 const MIS=[
  {burn:2,tops:['pa','egg'],spice:0,prefs:['n'],goal:12000,note:'첫 장사! 물 → 면 → 스프 순서예요'},
  {burn:2,tops:['pa','egg'],spice:1,prefs:['n'],goal:16000,note:'🌶️ 매운 걸 찾는 손님이 와요'},
- {burn:3,tops:['pa','egg','cheese'],spice:1,prefs:['n','k'],goal:22000,note:'🧀 치즈 등장 (옆으로 벗겨요) · 꼬들 손님이 와요'},
- {burn:3,tops:['pa','egg','cheese'],spice:2,prefs:['n','k'],goal:26000,note:'🌶️🌶️ 더 매운 주문이 와요'},
- {burn:4,tops:['pa','egg','cheese','tteok'],spice:2,prefs:['n','k','p'],goal:32000,note:'🍡 떡 등장 · 푹 익힌 걸 좋아하는 손님도 와요'},
+ {burn:3,tops:['pa','egg','cheese'],spice:1,prefs:['n','p'],goal:22000,note:'🧀 치즈 등장 (옆으로 벗겨요) · 푹 익힌 걸 좋아하는 손님이 와요'},
+ {burn:3,tops:['pa','egg','cheese'],spice:2,prefs:['n','p'],goal:26000,note:'🌶️🌶️ 더 매운 주문이 와요'},
+ {burn:4,tops:['pa','egg','cheese','tteok'],spice:2,prefs:['n','k','p'],goal:32000,note:'🍡 떡 등장 · 꼬들꼬들한 걸 좋아하는 손님도 와요'},
  {burn:4,tops:['pa','egg','cheese','tteok'],spice:3,prefs:['n','k','p'],goal:36000,note:'🌶️🌶️🌶️ 아주 매운 주문도 와요'},
  {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:40000,note:'🥟 만두 등장 · 이제 토핑이 전부 나와요'},
  {burn:4,tops:['pa','egg','cheese','tteok','mandu'],spice:3,prefs:['n','k','p'],goal:44000,note:'점심 손님이 몰려와요'},
@@ -455,7 +466,7 @@ function diff(){
   };
 }
 
-['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw','prep_mandu'].forEach(n=>{new Image().src='assets/'+n+'.png'});
+['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw','prep_mandu','tteok_one'].forEach(n=>{new Image().src='assets/'+n+'.png'});
 
 // ---------- 화면 만들기 ----------
 function buildTools(){
@@ -485,13 +496,13 @@ function fly(t,el){const r=el.getBoundingClientRect(),a=$('app').getBoundingClie
 function say(i,t){const el=G.cel[i],s=document.createElement('div');s.className='say';s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),1600)}
 
 // ---------- 냄비 ----------
-const newPot=()=>({st:'empty',pour:0,ruined:false,b:0,noodle:false,d:0,soup:false,mixed:false,sT:0,spice:0,tops:[],over:false,overT:0,wipe:0,idle:0});
+const newPot=()=>({st:'empty',pour:0,ruined:false,b:0,noodle:false,d:0,soup:false,mixed:false,sT:0,spice:0,tops:[],tn:0,over:false,overT:0,wipe:0,idle:0});
 function tapPot(i){
   if(paused||i>=cfg().burn)return;
   const p=G.pots[i],el=G.bel[i];
   if(tool==='bin'){dump(i);return}
   if(p.ruined&&!p.over){G.held=G.held===i?null:i;sfx('tap');G.bel.forEach((e,k)=>e.classList.toggle('held',k===G.held));if(G.held!=null)hint('🗑️ 음식물 쓰레기통을 눌러서 버려요');return}
-  if(p.over){p.wipe++;if(p.wipe===1)sfx('wipe');if(p.wipe>=T.wipeN){p.over=false;p.wipe=0;p.overT=0;p.idle=0;if(p.noodle){p.ruined=true;hint('넘친 라면은 못 팔아요 · 음식물 통에 버려요',2600)}else hint('깨끗해졌어요!')}drawPot(i);return}
+  if(p.over){p.wipe++;if(p.wipe===1)sfx('wipe');if(p.wipe>=T.wipeN){p.over=false;p.wipe=0;p.overT=0;p.idle=0;if(p.noodle){p.ruined=true;hint('넘친 라면은 못 팔아요 · 음식물 통에 버려요',2600)}else{G.pots[i]=newPot();hint('깨끗해졌어요! 물을 다시 부어요')}}drawPot(i);return}
   if(!tool){if(p.noodle){tool='serve';buildTools()}else{hint('아래에서 재료를 먼저 골라요');return}}
   const TL=tool;
   if(TL==='serve'){
@@ -505,7 +516,7 @@ function tapPot(i){
   if(TL==='noodle'){if(p.noodle){hint('면은 이미 넣었어요');return}if(p.b<1){hint('아직 물이 안 끓었어요');sfx('no');bump(el);return}p.noodle=true;p.d=0;sfx('noodle');drawPot(i);return}
   if(TL==='soup'){if(p.soup){hint('스프는 이미 넣었어요');return}p.soup=true;p.mixed=false;p.sT=0;sfx('soup');drawPot(i);return}
   if(TL==='spice'){if(p.spice>=3){hint('더 매우면 못 먹어요!');return}openPrep('chili',i);return}
-  if(TOP[TL]){if(p.tops.includes(TL)){hint(TOP[TL].n+'은(는) 이미 넣었어요');return}openPrep(TL,i);return}
+  if(TOP[TL]){if(p.tops.includes(TL)){hint(TOP[TL].n+'은(는) 이미 넣었어요');return}if(!p.noodle&&LATE[TL]){hint(LATE[TL]+' 면을 넣은 다음에 넣어요');sfx('no');bump(el);return}openPrep(TL,i);return}
 }
 function dump(i){
   const p=G.pots[i];if(!p||i>=cfg().burn)return;
@@ -530,11 +541,16 @@ function orderHtml(tops,spice){
   const cols=a.length<=3?a.length:Math.ceil(a.length/2);
   return `<div class="ic${cols>3?' c4':''}" style="grid-template-columns:repeat(${cols},auto)">${a.map(x=>'<b>'+x+'</b>').join('')}</div>`;
 }
-function topsHtml(tops){
-  const L=['egg','pa','cheese','tteok','mandu'].filter(k=>tops.includes(k)),P=TOPPOS[L.length];
-  return L.map((k,j)=>{let h=IM(k==='egg'?'top_egg_raw':'top_'+k,'t-'+k);if(!P)return h;
+// 떡은 넣은 개수만큼 한 개씩 보여요
+const TKP=[[2,4,-8],[40,0,14],[20,40,-4],[56,42,10],[0,52,20],[34,22,-18]];
+const tkHtml=n=>TKP.slice(0,n).map(([x,y,r])=>`<img src="assets/tteok_one.png" alt="" style="left:${x}%;top:${y}%;transform:rotate(${r}deg)">`).join('');
+function topsHtml(tops,tn=0){
+  const L=['egg','pa','cheese','tteok','mandu'].filter(k=>tops.includes(k)||(k==='tteok'&&tn>0)),P=TOPPOS[L.length];
+  return L.map((k,j)=>{if(k==='tteok'){const [x,y]=P?[P[j][0]-22,P[j][1]]:[1,46];return `<span class="tk" style="left:${x}%;top:${y}%">${tkHtml(tn||T.tteokN)}</span>`}
+    let h=IM(k==='egg'?'top_egg_raw':'top_'+k,'t-'+k);if(!P)return h;
     const w=(k==='egg'?52:42)+(L.length===1?6:0);return h.replace('<img','<img style="width:'+w+'%;left:'+(P[j][0]-w/2)+'%;top:'+P[j][1]+'%"')}).join('');
 }
+function addTteok(i,p){if(!G||G.pots[i]!==p||p.st==='empty'||p.ruined||p.tn>=T.tteokN)return;p.tn++;if(p.tn>=T.tteokN&&!p.tops.includes('tteok'))p.tops.push('tteok');sfx('drop');drawPot(i)}
 function addTop(k,i){const p=G.pots[i];if(!p||p.st==='empty'||p.ruined||p.tops.includes(k))return;p.tops.push(k);sfx(k==='tteok'||k==='mandu'?'drop':'plop');drawPot(i)}
 function holdClear(){if(G&&G.held!=null){G.held=null;G.bel.forEach(e=>e.classList.remove('held'))}}
 function drawPot(i){
@@ -542,16 +558,16 @@ function drawPot(i){
   el.classList.toggle('lock',lock);el.classList.toggle('over',p.over);
   const pt=el.querySelector('.pt'),bu=el.querySelector('.fl');
   const pouring=!lock&&p.st!=='empty'&&p.pour<T.pourSec;el.classList.toggle('pouring',pouring);el.classList.toggle('ruined',p.ruined);
-  setImg(pt,p.over?'pot_over':p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
+  setImg(pt,p.over?(p.noodle?'pot_over':'pot_empty'):p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
     pouring?['pot_w1','pot_w2','pot_w3','pot_water'][Math.min(3,p.pour/T.pourSec*4|0)]:p.b>=1?'pot_boil':p.b>=.7?'pot_b2':p.b>=.35?'pot_b1':'pot_water');
   bu.style.display=(lock||p.st==='empty'||p.ruined||pouring)?'none':'block';   // 불은 늘 작은 파란 불꽃
-  el.querySelector('.tops').innerHTML=topsHtml(p.tops)+[0,1,2].slice(0,p.spice).map(n=>IM('fx_chili','ch c'+n)).join('');
+  el.querySelector('.tops').innerHTML=p.over&&!p.noodle?'':topsHtml(p.tops,p.tn)+[0,1,2].slice(0,p.spice).map(n=>IM('fx_chili','ch c'+n)).join('');
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=.7&&!p.over&&!p.ruined)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
   const g=el.querySelector('.gauge'),m=g.querySelector('b');
   let gc='gauge on',L='';
   if(lock){gc='gauge'}
-  else if(p.over){gc+=' over';L='넘침! 톡톡 '+(T.wipeN-p.wipe)}
+  else if(p.over){gc+=' over';L=(p.noodle?'넘침':'탔어요')+'! 톡톡 '+(T.wipeN-p.wipe)}
   else if(p.st==='empty'){gc+=' empty';L='빈 냄비'}
   else if(p.ruined){gc+=' ruined';L='망쳤어요 · 버려요'}
   else if(pouring){gc+=' empty';L='물 붓는 중'}
@@ -577,10 +593,11 @@ function openPrep(k,i){
   else if(t.g==='crack'){$('pSub').textContent='톡톡! 두 번 두드려 깨요';PR.need=T.crackN;st.innerHTML='<div class="egg" id="egg">'+IM('prep_egg')+'</div>'}
   else if(t.g==='fold'){$('pSub').textContent='주황 점에서 점선을 따라 반달을 그려요';PR.need=1;PR.f=0;
     st.innerHTML='<svg class="fold" id="fold" viewBox="0 0 260 180"><defs><clipPath id="mTop"><rect x="50" y="25" width="160" height="80.8"/></clipPath><clipPath id="mBot"><rect x="50" y="105" width="160" height="80"/></clipPath></defs><image href="assets/prep_mandu.png" x="56" y="31" width="148" height="148" clip-path="url(#mTop)"/><g class="flap"><image href="assets/prep_mandu.png" x="56" y="31" width="148" height="148" clip-path="url(#mBot)"/></g><path class="crimp" d="M65 103A65 65 0 0 1 195 103" fill="none" stroke="#c9a86a" stroke-width="7" stroke-dasharray="3 9" stroke-linecap="round"/><path d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#7a4b22" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round"/><path id="trace" d="M42 105A88 88 0 0 1 218 105" fill="none" stroke="#f08a24" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" opacity="0"/><circle class="go" cx="42" cy="105" r="13" fill="#f08a24" stroke="#fff" stroke-width="4"/></svg>'}
-  else {PR.need=T.tteokN;$('pSub').textContent='아래에서 위로 쓱! '+(PR.need>1?PR.need+'번 ':'')+'냄비에 넣어요';
-    st.innerHTML='<div class="toss"><div class="tpot">'+IM('pot_s5')+'</div><div class="arrow">⬆</div><div class="hand" id="hand">'+IM('top_'+k)+'</div></div>'}
+  else {const p=G.pots[i];PR.need=T.tteokN;PR.n=p.tn;$('pbar').firstElementChild.style.width=PR.n/PR.need*100+'%';$('pSub').textContent='위로 쓱! 한 번에 하나씩 냄비에 넣어요';
+    st.innerHTML='<div class="toss"><div class="tpot">'+IM(potImg(i))+'<div class="in">'+tkHtml(p.tn)+'</div></div><div class="tkrow">'+('<div class="tk1">'+IM('tteok_one')+'</div>').repeat(PR.need-p.tn)+'</div></div>'}
 }
-function prepProg(){$('pbar').firstElementChild.style.width=Math.min(100,PR.n/PR.need*100)+'%';if(PR.n>=PR.need){const {k,i}=PR;setTimeout(()=>{if(!PR||PR.i!==i||PR.k!==k)return;closePrep();if(k==='chili')addChili(i);else addTop(k,i);hint(PG(k).n+' 넣었어요!')},220)}}
+const potImg=i=>G.bel[i].querySelector('.pt').dataset.s||'pot_s5';   // 손질 판에도 지금 그 냄비를 보여줘요
+function prepProg(ms=220){$('pbar').firstElementChild.style.width=Math.min(100,PR.n/PR.need*100)+'%';if(PR.n>=PR.need){const {k,i}=PR;setTimeout(()=>{if(!PR||PR.i!==i||PR.k!==k)return;closePrep();if(k==='chili')addChili(i);else addTop(k,i);hint(PG(k).n+' 넣었어요!')},ms)}}
 function closePrep(){$('prep').hidden=true;PR=null}
 $('pX').onclick=closePrep;
 {
@@ -588,6 +605,7 @@ $('pX').onclick=closePrep;
   const st=$('stage');
   st.addEventListener('pointerdown',e=>{if(!PR)return;down=true;done=false;sx=e.clientX;sy=e.clientY;st.setPointerCapture&&st.setPointerCapture(e.pointerId);
     const g=PG(PR.k).g;
+    if(g==='up'){let m=1e9;PR.el=null;st.querySelectorAll('.tk1:not(.go)').forEach(x=>{const r=x.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);if(d<m){m=d;PR.el=x}})}
     if(g==='crack'){PR.n++;if(PR.n===1)sfx('crack');const eg=$('egg');eg.classList.add('hit');setTimeout(()=>eg&&eg.classList.remove('hit'),100);if(PR.n>=T.crackN)setImg(eg.firstElementChild,'prep_egg_cracked');prepProg()}
     else if(g==='chop'){const kn=$('knife');kn.style.left=(20+PR.n*20)+'%';kn.style.top='10%'}
   });
@@ -599,12 +617,14 @@ $('pX').onclick=closePrep;
       if(y>-35&&d>40&&d<150){const q=1-Math.atan2(Math.max(0,y),x)/Math.PI;
         if(q>PR.f&&q-PR.f<.4){PR.f=q;const tr=$('trace');tr.setAttribute('opacity','1');tr.setAttribute('stroke-dasharray',(q*100)+' 100')}}
       if(PR.f>.85){done=true;PR.n=1;sfx('plop');const me=PR,sv=$('fold');sv.classList.add('done');
-        setTimeout(()=>{if(PR!==me)return;const box=$('stage');box.innerHTML='<div class="toss"><div class="tpot">'+IM('pot_s5')+'</div><div class="fly" style="--x:0px">'+IM('top_mandu')+'</div></div>';
-          setTimeout(()=>{if(PR===me)prepProg()},300)},420)}}
-    if(g==='up'&&PR.n<PR.need){const h=$('hand');h.style.transform='translateY('+Math.max(-90,Math.min(0,dy))+'px)';
-      if(dy<-55){done=true;PR.n++;sfx('plop');h.style.transform='';
-        const fl=document.createElement('div');fl.className='fly';fl.style.setProperty('--x',((PR.n-1)%3-1)*34+'px');fl.innerHTML=IM('top_'+PR.k);h.parentNode.appendChild(fl);
-        prepProg()}}
+        setTimeout(()=>{if(PR!==me)return;const box=$('stage');box.innerHTML='<div class="toss"><div class="tpot">'+IM(potImg(me.i))+'</div><div class="fly" style="--x:0px">'+IM('top_mandu')+'</div></div>';
+          setTimeout(()=>{if(PR===me)prepProg(40)},190)},210)}}
+    if(g==='up'&&PR.el&&PR.n<PR.need){const h=PR.el;h.style.transform='translateY('+Math.max(-60,Math.min(0,dy))+'px)';
+      if(dy<-40){done=true;PR.n++;PR.el=null;h.classList.add('go');
+        const me=PR,i=PR.i,p=G.pots[i],nb=st.querySelector('.tpot .in'),a=h.getBoundingClientRect(),b=nb.getBoundingClientRect(),y0=Math.max(-60,Math.min(0,dy));
+        h.style.transition='transform .2s ease-in';h.style.transform='translate('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2+y0)+'px) scale(.55)';
+        setTimeout(()=>{h.style.visibility='hidden';addTteok(i,p);if(PR!==me)return;nb.innerHTML=tkHtml(p.tn);$('pbar').firstElementChild.style.width=p.tn/me.need*100+'%';
+          if(p.tn>=me.need)setTimeout(()=>{if(PR===me){closePrep();hint('떡 넣었어요!')}},260)},200)}}
     if(g==='peel'){const f=$('film'),a=Math.abs(dx);f.style.transform='translateX('+dx+'px) rotate('+(dx/20)+'deg)';f.style.opacity=Math.max(.15,1-a/160);
       if(!done&&a>25&&!PR.s){PR.s=1;sfx('peel')}
       if(a>110){done=true;PR.n=1;f.style.display='none';prepProg()}}
@@ -612,7 +632,7 @@ $('pX').onclick=closePrep;
   const up=()=>{if(!PR){down=false;return}down=false;const g=PG(PR.k).g;
     if(g==='fold'&&PR.n<1){PR.f=0;const tr=$('trace');if(tr){tr.setAttribute('opacity','0');tr.setAttribute('stroke-dasharray','0 100')}}
     if(g==='chop'){const kn=$('knife');if(kn)kn.style.top='10%'}
-    if(g==='up'){const h=$('hand');if(h)h.style.transform=''}
+    if(g==='up'&&PR.el){PR.el.style.transform='';PR.el=null}
     if(g==='peel'&&!done){const f=$('film');if(f){f.style.transform='';f.style.opacity=1}PR.s=0}};
   st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
 }
@@ -636,8 +656,8 @@ function spawn(){
 function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;c.st=st;
   if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.webp" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
-    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?st===3:k===st));return}}
-  f.textContent=st===4?'😠':st===3?'😋':EMO[c.ch];
+    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?(st===3||st===5):k===(st===5?2:st)));return}}
+  f.textContent=st===4?'😠':st===5?'😕':st===3?'😋':EMO[c.ch];
 }
 function tapCust(i){
   if(paused)return;const c=G.cust[i];if(!c||c.leaving)return;
@@ -665,7 +685,7 @@ function tapCust(i){
   fly('+'+won(pay)+(perfect&&G.combo>1?' '+G.combo+'콤보':''),G.cel[i]);sfx(EXT.serve?'serve':'coin');
   say(i,perfect?rnd(['최고예요!','딱 좋아요!','맛있다!','또 올게요!']):why[0]||'고마워요');
   G.pots[G.held]=newPot();drawPot(G.held);holdClear();if(tool==='serve'){tool=null;buildTools()}
-  leave(i,3);
+  leave(i,perfect?3:5);   // 완벽하지 않으면 시무룩한 얼굴로 받아요
 }
 function leave(i,face){const c=G.cust[i];c.leaving=true;setFace(i,face);setTimeout(()=>{G.cust[i]=null;G.cel[i].classList.add('off')},(face===4?T.angrySec:T.leaveSec)*1000)}
 
@@ -673,7 +693,7 @@ function leave(i,face){const c=G.cust[i];c.leaving=true;setFace(i,face);setTimeo
 function loop(now){
   raf=requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;if(paused){bubbles(0,0);return}
-  bubbles(G.pots.filter((p,i)=>i<cfg().burn&&p.st!=='empty'&&p.pour>=T.pourSec&&p.b>=.7&&!p.over&&!p.ruined).length,dt);
+  bubbles(G.pots.reduce((m,p,i)=>i<cfg().burn&&p.st!=='empty'&&p.pour>=T.pourSec&&!p.over&&!p.ruined?Math.max(m,p.b):m,0),dt);
   G.t-=dt;G.el+=dt;
   if(G.endless){const L=1+Math.floor(G.el/T.levelSec);if(L!==G.lv){const was=cfg();G.lv=L;const now2=cfg();buildTools();
     const nw=now2.tops.filter(k=>!was.tops.includes(k)).map(k=>TOP[k].e+' '+TOP[k].n);
@@ -684,7 +704,7 @@ function loop(now){
   for(let i=0;i<4;i++){const p=G.pots[i];if(i>=c.burn||p.st==='empty'||p.ruined)continue;
     if(p.pour<T.pourSec){p.pour+=dt;drawPot(i);continue}
     if(p.b<1){p.b+=dt/D.boil;if(p.b>=1){p.b=1;sfx('boil')}}
-    else if(!p.noodle){p.idle+=dt;if(p.idle>T.idleSpill&&!p.over){p.over=true;sfx('over');hint('냄비가 넘쳤어요! 톡톡 닦아요')}}
+    else if(!p.noodle){p.idle+=dt;if(p.idle>T.idleSpill&&!p.over){p.over=true;sfx('over');hint('물이 다 졸아서 탔어요! 톡톡 닦아요')}}
     if(p.noodle&&p.b>=1){p.d+=dt/D.cook;if(p.d>T.spillAt&&!p.over&&!p.ovDone){p.over=true;sfx('over');hint('너무 오래 끓여서 넘쳤어요!')}}
     else if(p.noodle){p.d+=dt/D.cook*T.coldRate}
     if(p.soup&&!p.mixed){p.sT+=dt;if(p.sT>T.mixSec)p.mixed=true}
@@ -731,7 +751,7 @@ function endDay(){
    <button class="big" id="nextBtn">${fin?'처음 화면으로':'가게 정비하러 가기 ▶'}</button>${fin?'':'<button class="big sub" id="homeBtn">처음 화면으로</button>'}`;
   $('ovEnd').hidden=false;
   if(fin)lbBind('day',G.post.score,G.post.sub,G.post.combo);
-  lock($('nextBtn'),1200);
+  lockEnd();
   $('nextBtn').onclick=()=>{sfx('tap');if(fin){SAVE.day=1;save();toStart()}else shopStage(ok)};
   if(!fin)$('homeBtn').onclick=()=>{sfx('tap');toStart()};
 }
@@ -744,6 +764,7 @@ function endGame(){
    <button class="big" id="nextBtn">다시 하기</button><button class="big sub" id="homeBtn">처음 화면으로</button>`;
   $('ovEnd').hidden=false;
   lbBind('endless',G.earned,Math.floor(t/60)+'분 '+t%60+'초',G.bestCombo);
+  lockEnd();
   $('nextBtn').onclick=()=>{sfx('tap');begin('endless')};
   $('homeBtn').onclick=()=>{sfx('tap');toStart()};
 }
@@ -760,6 +781,7 @@ function showStart(){
 // ---- 가게 정비: 하루가 끝난 뒤에 화구를 늘려요 (2구에서 4구까지) ----
 // 결과창이 뜨자마자 누르던 손에 눌리지 않게 잠깐 잠가요
 function lock(el,ms){el.style.pointerEvents='none';setTimeout(()=>el.style.pointerEvents='',ms)}
+function lockEnd(){const c=$('endCard');c.classList.add('wait');setTimeout(()=>c.classList.remove('wait'),2000)}
 function shopStage(ok){
   $('endCard').innerHTML=`<h2>가게 정비</h2>
    <p class="wal">💰 지갑 <b id="walN"></b></p>

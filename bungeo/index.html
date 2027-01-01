@@ -881,6 +881,7 @@ function loop(now){
   if(G.t<=0)endDay();
 }
 
+function lockEnd(){const c=$('endCard');c.classList.add('wait');setTimeout(()=>c.classList.remove('wait'),2000)}
 function endDay(){
   paused=true;
   const ok=G.earned>=G.goal,dn=S.day;sfx(ok?'dayWin':'dayLose');
@@ -901,7 +902,7 @@ function endDay(){
     <div><small>탄 붕어빵</small><b>${G.burnt}개</b></div>
    </div>
    <button class="big" id="nextBtn">${ok&&dn>=10?'엔딩 보기 ▶':'가게 정비하러 가기 ▶'}</button>`;
-  lock($('nextBtn'),1400);
+  lockEnd();
   $('nextBtn').onclick=()=>{sfx('tap');if(ok&&dn>=10)ending();else shopStage(ok)};
   $('ovEnd').hidden=false;
 }
@@ -1045,7 +1046,7 @@ function gameOver(){
    <button class="big sub" id="homeBtn">처음 화면으로</button>`;
   lbBind('endless',G.earned,Math.floor(t/60)+'분 '+t%60+'초'+(S.kbu?'⌨':''),G.bestCombo);
   loadShot().catch(()=>{});
-  lock($('endCard'),1400);
+  lockEnd();
   $('shareBtn').onclick=()=>shareResult({earned:G.earned,rec,best:rec?G.earned:best,stats:[['버틴 시간',Math.floor(t/60)+'분 '+t%60+'초'],['속도','Lv.'+S.day],['받은 손님 수',G.served+'명'],['황금 붕어빵 판매',G.goldSold+'개'],['최고 콤보',String(G.bestCombo)],['콤보 추가 수익',won(G.comboBonus)]]});
   $('nextBtn').onclick=()=>{$('ovEnd').hidden=true;begin()};
   $('homeBtn').onclick=()=>{$('ovEnd').hidden=true;toStart()};
