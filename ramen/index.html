@@ -40,6 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d130e;font-family:Ju
 .cust .face{width:104px;height:120px;position:relative;display:flex;align-items:flex-end;justify-content:center;font-size:64px}
 .cust .face img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:120px;display:none}
 .cust .face img.on{display:block}
+.cust .face.nw img.bw{width:47px;bottom:var(--hand)}
 .cust .face img.bw{height:auto;width:60px;bottom:14px;z-index:2;filter:drop-shadow(0 2px 2px #0005)}
 .cust .bub{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max-content;background:#fff;border-radius:16px;padding:5px 8px 6px;min-width:84px;box-shadow:0 3px 0 #0003;text-align:center;font-size:13px;line-height:1.15;z-index:2}
 .cust .bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
@@ -191,9 +192,9 @@ svg.fold{width:100%;height:100%}
 #burners .stk .tops img.t-cheese{left:58%;top:0;z-index:2}
 #burners .stk .tops img.t-tteok{left:2%;top:46%;z-index:3}
 #burners .stk .tops img.t-mandu{left:57%;top:45%;z-index:3}
-#burners .stk .tops img.ch{width:19%;z-index:4;left:41%;top:-6%}
-#burners .stk .tops img.ch.c1{left:22%;top:50%}
-#burners .stk .tops img.ch.c2{left:60%;top:30%}
+#burners .stk .tops img.ch{width:27%;z-index:4;left:37%;top:-8%}
+#burners .stk .tops img.ch.c1{left:10%;top:46%}
+#burners .stk .tops img.ch.c2{left:64%;top:40%}
 #burners .stk .stm{left:38%;width:24%;top:-4%;bottom:auto;z-index:4}
 #burners .stk .cl{right:4%;top:6%;width:28%;z-index:4}
 #burners .gauge{position:absolute;left:-2%;width:104%;height:19px;bottom:17%;margin:0;z-index:5;opacity:1;border:1.5px solid #000a;box-shadow:0 2px 0 #0006}
@@ -333,6 +334,7 @@ svg.fold{width:100%;height:100%}
 
 <script src="../tune.js"></script>
 <script src="../quicksound.js"></script>
+<script src="../customers.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -466,7 +468,7 @@ function diff(){
   };
 }
 
-['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw','prep_mandu','tteok_one'].forEach(n=>{new Image().src='assets/'+n+'.png'});
+['pot_w1','pot_w2','pot_w3','pot_b1','pot_b2','pot_water','pot_boil','fx_kettle','pot_s1','pot_s2','pot_s3','pot_s4','pot_s5','pot_s6','pot_s7','pot_s8','fwbin_1','top_egg_raw','prep_mandu','tteok_one','chili_cut'].forEach(n=>{new Image().src='assets/'+n+'.png'});
 
 // ---------- 화면 만들기 ----------
 function buildTools(){
@@ -561,7 +563,7 @@ function drawPot(i){
   setImg(pt,p.over?(p.noodle?'pot_over':'pot_empty'):p.st==='empty'?'pot_empty':p.noodle?(p.ruined?'pot_s8':!p.soup?'pot_s1':!p.mixed?'pot_s2':'pot_'+{raw:'s3',k:'s4',n:'s5',p:'s6',mush:'s7'}[zone(p.d)]):
     pouring?['pot_w1','pot_w2','pot_w3','pot_water'][Math.min(3,p.pour/T.pourSec*4|0)]:p.b>=1?'pot_boil':p.b>=.7?'pot_b2':p.b>=.35?'pot_b1':'pot_water');
   bu.style.display=(lock||p.st==='empty'||p.ruined||pouring)?'none':'block';   // 불은 늘 작은 파란 불꽃
-  el.querySelector('.tops').innerHTML=p.over&&!p.noodle?'':topsHtml(p.tops,p.tn)+[0,1,2].slice(0,p.spice).map(n=>IM('fx_chili','ch c'+n)).join('');
+  el.querySelector('.tops').innerHTML=p.over&&!p.noodle?'':topsHtml(p.tops,p.tn)+[0,1,2].slice(0,p.spice).map(n=>IM('chili_cut','ch c'+n)).join('');
   el.querySelector('.stm').style.display=(!lock&&p.st!=='empty'&&p.b>=.7&&!p.over&&!p.ruined)?'block':'none';
   el.querySelector('.cl').style.display=p.over?'block':'none';
   const g=el.querySelector('.gauge'),m=g.querySelector('b');
@@ -655,8 +657,9 @@ function spawn(){
 }
 function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;c.st=st;
-  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;f.innerHTML=[1,2,3,4,5].map(n=>`<img alt="" src="${AP}cust_${CH[c.ch]}_${n}.webp" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
-    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?(st===3||st===5):k===(st===5?2:st)));return}}
+  if(AP){if(f.dataset.ch!==String(c.ch)){f.dataset.ch=c.ch;const k=CH[c.ch],h=CUST.ready[k];f.classList.toggle('nw',!!h);if(h)f.style.setProperty('--hand',h+'%');
+      f.innerHTML=(h?[1,2,3,4,6,5].map(n=>CUST.src(k,n)):[1,2,3,4,5].map(n=>AP+'cust_'+k+'_'+n+'.webp')).map(u=>`<img alt="" src="${u}" onerror="this.parentNode.dataset.err=1">`).join('')+'<img class="bw" alt="" src="assets/bowl.png">'}
+    if(!f.dataset.err){[...f.children].forEach((im,k)=>im.classList.toggle('on',im.classList.contains('bw')?(st===3||st===5):k===(st===5&&!f.classList.contains('nw')?2:st)));return}}
   f.textContent=st===4?'😠':st===5?'😕':st===3?'😋':EMO[c.ch];
 }
 function tapCust(i){

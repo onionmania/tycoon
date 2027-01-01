@@ -123,6 +123,7 @@ html,body{margin:0;height:100%;background:#151a2c;font-family:"Gowun Dodum",-app
 .chip{display:inline-block;width:var(--cw);height:calc(var(--cw)*.85);flex:none}.chip img{width:var(--cw);height:calc(var(--cw)*.85);object-fit:contain;display:block;filter:drop-shadow(0 1px 1px #0003)}
 .face{font-size:46px;line-height:1;filter:drop-shadow(0 4px 2px #0005);display:flex;justify-content:center}
 .face{display:grid;justify-items:center}.face img{grid-area:1/1;height:88px;width:auto;max-width:100%;object-fit:contain;opacity:0}.face img.on{opacity:1}
+.face{position:relative}.face img.fd{grid-area:auto;position:absolute;left:50%;bottom:var(--hand);height:auto;width:42px;transform:translateX(-50%) rotate(-8deg)}
 .pat{width:56%;height:7px;background:#0005;border-radius:5px;overflow:hidden;margin-top:4px}
 .pat i{display:block;height:100%;background:#6fd36f}
 .shake{animation:sh .35s}
@@ -406,6 +407,7 @@ body.kbok #kbBox{display:block}
 
 <script src="../tune.js"></script>
 <script src="../quicksound.js"></script>
+<script src="../customers.js"></script>
 <script>
 {
 const FILL={
@@ -417,14 +419,15 @@ const FILL={
 const KEYS=Object.keys(FILL);
 // 손님 5단계 표정: 0 도착 · 1 기다림 · 2 떠나기 직전 · 3 만족 · 4 화남  (그림: assets/cust_{이름}_{1~5}.png, 없으면 이모지)
 const CH=[{k:'boy',e:'🧒'},{k:'girl',e:'👧'},{k:'student',e:'🧑‍🎓'},{k:'office',e:'👨'},{k:'grandma',e:'👵'},{k:'rider',e:'👷'},{k:'santa',e:'🧑‍🎄'},{k:'mschool',e:'👧'},{k:'police',e:'👮'},{k:'courier',e:'📦'},{k:'nurse',e:'🧑‍⚕️'},{k:'grandpa',e:'👴'},{k:'tourist',e:'🧳'},{k:'dogmom',e:'🐶'},{k:'soldier',e:'🧑‍✈️'}];
+const CSRC=(k,i)=>CUST.ready[k]?CUST.src(k,i===5?6:i):'assets/cust_'+k+'_'+i+'.webp';   // 새 손님은 빈손이라 붕어빵을 얹어요
 const EXP_EMO=[null,null,'😟','😋','😠'];
-CH.forEach(c=>{let n=0;c.imgs=[];for(let i=1;i<=5;i++){const im=new Image();im.decoding='async';im.onload=()=>{if(++n===5)c.ok=true;try{im.decode&&im.decode().catch(()=>{})}catch(e){}};im.src='assets/cust_'+c.k+'_'+i+'.webp';c.imgs.push(im)}});
+CH.forEach(c=>{let n=0;c.imgs=[];for(let i=1;i<=5;i++){const im=new Image();im.decoding='async';im.onload=()=>{if(++n===5)c.ok=true;try{im.decode&&im.decode().catch(()=>{})}catch(e){}};im.src=CSRC(c.k,i);c.imgs.push(im)}});
 function setFace(i,st){
   const c=G.cust[i],f=G.cel[i].querySelector('.face');if(!c)return;
   c.stage=st;
   if(c.ch.ok){
-    if(f.dataset.ch!==c.ch.k){f.dataset.ch=c.ch.k;f.innerHTML=[1,2,3,4,5].map(n=>'<img alt="" src="assets/cust_'+c.ch.k+'_'+n+'.webp">').join('')}
-    const L=f.children;for(let q=0;q<L.length;q++)L[q].classList.toggle('on',q===st);
+    if(f.dataset.ch!==c.ch.k){f.dataset.ch=c.ch.k;const h=CUST.ready[c.ch.k];if(h)f.style.setProperty('--hand',h+'%');f.innerHTML=[1,2,3,4,5].map(n=>'<img alt="" src="'+CSRC(c.ch.k,n)+'">').join('')+(h?'<img class="fd" alt="" src="'+IMG.fish_gold+'">':'')}
+    const L=f.children;for(let q=0;q<L.length;q++)L[q].classList.toggle('on',L[q].className.includes('fd')?st===3:q===st);
   }
   else f.textContent=EXP_EMO[st]||c.ch.e;
 }
