@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>국밥 토렴 시험판</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#3a2418;color:#fff3dc;font-family:Jua,system-ui,sans-serif}
+#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:8px 10px 10px;gap:6px}
+h1{font-size:18px;font-weight:700;text-align:center}
+.opt{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.opt button{font:inherit;border:0;border-radius:9px;padding:6px 10px;background:#6b4a34;color:#fff3dc}
+.opt button.on{background:#f08a24;font-weight:700}
+#score{text-align:center;font-size:15px}
+#pot{position:relative;flex:1 1 0;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:none;color:inherit;font:inherit}
+#pot svg{height:calc(100% - 22px);max-width:80%}
+#pot span{font-size:14px}
+#bowls{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bowl{position:relative;touch-action:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:34px}
+.bowl svg{width:100%;display:block;overflow:visible}
+.rim{fill:none;stroke-width:7;transition:stroke .4s}
+.broth,.ladle,.steam{opacity:0;transition:opacity .25s}
+.full .broth{opacity:1}
+.h2 .steam{opacity:.45}.h3 .steam{opacity:.95}
+.ladle.pour{animation:pour .35s}
+.ladle.drain{animation:drain .35s}
+@keyframes pour{0%{opacity:1;transform:translateY(-26px) rotate(0)}100%{opacity:1;transform:translateY(-8px) rotate(-55deg)}}
+@keyframes drain{0%{opacity:1;transform:translateY(-6px) rotate(-55deg)}100%{opacity:1;transform:translateY(-30px) rotate(0)}}
+.dots{display:flex;gap:4px;height:10px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#0006}
+.dots i.on{background:#ffb347}
+.temp{font-size:14px;height:18px}
+.say{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;background:#000b;border-radius:10px;padding:3px 8px;animation:up 1.1s forwards;pointer-events:none;z-index:2}
+@keyframes up{0%{opacity:0;margin-top:10px}15%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-14px}}
+#help{font-size:13px;line-height:1.5;text-align:center;background:#0004;border-radius:10px;padding:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>🍲 토렴 시험판</h1>
+  <div class="opt">토렴 횟수 <span id="oN"></span></div>
+  <div class="opt">한 칸 식는 시간 <span id="oC"></span></div>
+  <div id="score"></div>
+  <button id="pot" aria-label="가마솥">
+    <svg viewBox="0 0 200 130"><ellipse cx="100" cy="120" rx="70" ry="8" fill="#0005"/><path d="M22 40Q30 118 100 120Q170 118 178 40Z" fill="#2b2622"/><ellipse cx="100" cy="40" rx="84" ry="22" fill="#4a423c"/><ellipse cx="100" cy="40" rx="72" ry="16" fill="#1a1613"/><ellipse id="soup" cx="100" cy="41" rx="68" ry="14" fill="#efe6cf"/></svg>
+    <span id="potL"></span>
+  </button>
+  <div id="bowls"></div>
+  <div id="help"><b>⬇ 아래로</b> 국물 붓기 · <b>⬆ 위로</b> 국물 따라내기<br>토렴을 채운 뒤 <b>국물을 담고 톡</b> 누르면 손님에게 나가요</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let need=3,coolS=15,stock=10,hot=0,total=0;
+const COL=['#5aa9ff','#ffd24a','#ff9a2e','#ff4a3d'];
+let AC=null;const BUF={};
+function audio(){
+  if(AC){if(AC.state!=='running')AC.resume();return}
+  AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:0});
+  ['water','soup','serve'].forEach(n=>fetch('../ramen/assets/sfx/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>BUF[n]=b).catch(()=>{}));
+}
+function play(n,dur){if(!AC||!BUF[n])return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[n];g.gain.value=.7;s.connect(g).connect(AC.destination);const d=BUF[n].getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.02)i++;s.start(0,i/BUF[n].sampleRate,dur)}
+
+const SVG=`<svg viewBox="0 0 120 96">
+<ellipse cx="60" cy="90" rx="42" ry="5" fill="#0005"/>
+<path d="M8 38Q14 88 60 90Q106 88 112 38Z" fill="#26201d"/>
+<ellipse cx="60" cy="38" rx="52" ry="19" fill="#17120f"/>
+<ellipse cx="60" cy="42" rx="40" ry="12" fill="#fbf7ec"/>
+<g fill="#b98a6a" stroke="#7d5540" stroke-width="1.5"><ellipse cx="45" cy="39" rx="13" ry="6" transform="rotate(-14 45 39)"/><ellipse cx="70" cy="37" rx="13" ry="6" transform="rotate(12 70 37)"/><ellipse cx="60" cy="45" rx="13" ry="6"/></g>
+<g class="broth"><ellipse cx="60" cy="40" rx="47" ry="16" fill="#efe3c4" opacity=".9"/><g fill="#b98a6a" opacity=".75"><ellipse cx="46" cy="39" rx="11" ry="4"/><ellipse cx="72" cy="38" rx="11" ry="4"/></g><g fill="#5f9e3c"><circle cx="55" cy="33" r="3"/><circle cx="66" cy="45" r="3"/><circle cx="39" cy="45" r="2.5"/><circle cx="80" cy="43" r="2.5"/></g></g>
+<ellipse class="rim" cx="60" cy="38" rx="52" ry="19"/>
+<g class="steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M42 16q-8-9 0-17"/><path d="M60 14q8-10 0-20"/><path d="M78 16q-8-9 0-17"/></g>
+<g class="ladle" style="transform-origin:78px 10px"><path d="M78 12L112-22" stroke="#b9bfc6" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M56 8a22 14 0 0 0 44 0Z" fill="#d7dce1"/><ellipse cx="78" cy="8" rx="22" ry="6" fill="#efe3c4"/></g>
+</svg>`;
+
+const B=[0,1,2].map(()=>{
+  const el=document.createElement('div');el.className='bowl';
+  el.innerHTML=SVG+'<div class="dots"></div><div class="temp"></div>';
+  $('bowls').appendChild(el);
+  const b={el,full:false,heat:0,t:0};
+  let sy=0,sx=0,on=false;
+  el.addEventListener('pointerdown',e=>{audio();on=true;sx=e.clientX;sy=e.clientY;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!on)return;const dy=e.clientY-sy;if(Math.abs(dy)>28){on=false;dy>0?pour(b):drain(b)}});
+  el.addEventListener('pointerup',()=>{if(on){on=false;serve(b)}});
+  el.addEventListener('pointercancel',()=>on=false);
+  return b;
+});
+function say(b,t){b.el.querySelectorAll('.say').forEach(x=>x.remove());const s=document.createElement('div');s.className='say';s.textContent=t;b.el.appendChild(s);setTimeout(()=>s.remove(),1100)}
+function anim(b,c){const l=b.el.querySelector('.ladle');l.classList.remove('pour','drain');void l.getBoundingClientRect();l.classList.add(c)}
+function pour(b){
+  if(b.full)return say(b,'국물이 이미 있어요');
+  if(stock<=0)return say(b,'가마솥이 비었어요!');
+  b.full=true;anim(b,'pour');play('water',.45);draw(b);
+}
+function drain(b){
+  if(!b.full)return say(b,'먼저 국물을 부어요');
+  b.full=false;if(b.heat<need)b.heat++;b.t=0;anim(b,'drain');play('soup',.35);
+  if(navigator.vibrate)navigator.vibrate(15);
+  if(b.heat===need)say(b,'뜨끈! 🔥 이제 담아요');
+  draw(b);
+}
+function serve(b){
+  if(!b.full)return say(b,'⬇ 국물을 담아 주세요');
+  total++;stock--;play('serve');
+  const lv=level(b);
+  if(lv===3){hot++;say(b,'👍 뜨끈해요!')}else say(b,lv===2?'🙂 조금 미지근해요':'😕 차가워요');
+  b.full=false;b.heat=0;b.t=0;draw(b);drawTop();
+}
+// 토렴 횟수가 2·4회여도 색은 4단계(찬 → 뜨끈)
+const level=b=>b.heat>=need?3:b.heat<=0?0:Math.max(1,Math.min(2,Math.round(b.heat/need*3)));
+function draw(b){
+  const lv=level(b);
+  b.el.className='bowl h'+lv+(b.full?' full':'');
+  b.el.querySelector('.rim').style.stroke=COL[lv];
+  b.el.querySelector('.dots').innerHTML=Array.from({length:need},(_,i)=>'<i class="'+(i<b.heat?'on':'')+'"></i>').join('');
+  b.el.querySelector('.temp').textContent=['차가움','미지근','따끈','뜨끈 🔥'][lv];
+}
+function drawTop(){
+  $('score').textContent='뜨끈한 국밥 '+hot+' / 나간 국밥 '+total;
+  $('potL').textContent=stock>0?'가마솥 국물 '+stock+'그릇':'국물이 떨어졌어요 — 눌러서 채우기';
+  const s=$('soup');s.setAttribute('ry',stock?5+stock*.9:0);s.setAttribute('rx',stock?44+stock*2.4:0);
+}
+$('pot').onclick=()=>{audio();if(stock<10){stock=10;play('water');drawTop()}};
+function opts(id,list,get,set,unit){
+  const box=$(id);
+  list.forEach(v=>{const x=document.createElement('button');x.textContent=v+unit;x.className=get()===v?'on':'';x.onclick=()=>{set(v);box.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));B.forEach(b=>{b.heat=0;b.t=0;b.full=false;draw(b)})};box.appendChild(x);box.append(' ')});
+}
+opts('oN',[2,3,4],()=>need,v=>need=v,'번');
+opts('oC',[8,15,25],()=>coolS,v=>coolS=v,'초');
+let last=performance.now();
+setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-last)/1000);last=now;if(document.hidden)return;
+  B.forEach(b=>{if(b.heat>0){b.t+=dt;if(b.t>=coolS){b.t=0;b.heat--;draw(b)}}})},200);
+B.forEach(draw);drawTop();
+</script>
+</body>
+</html>
