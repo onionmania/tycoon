@@ -1270,13 +1270,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!paused
 
 // ---- 화면 크기에 맞춰 키우기 (태블릿 세로 등) ----
 const PCMOUSE=()=>matchMedia('(pointer:fine)').matches&&matchMedia('(hover:hover)').matches;
+const COLS=n=>n<=4?2:3; // 틀 칸 수는 화면 크기와 상관없이 고정 (9개면 항상 3×3)
 function layoutGrill(){
-  const mc=PCMOUSE()?3:6; // 컴퓨터는 키보드 배치와 같게 항상 3칸씩
   if(!G)return;const g=$('grill'),n=G.molds.length,gap=8;
   const st=$('street'),sl=$('stall');st.style.flex='none';st.style.height='';const need=122+parseFloat(getComputedStyle(st).paddingBottom);st.style.minHeight=need+'px';st.style.height=need+'px';sl.style.flex='1';g.style.flex='1';g.style.height='';g.style.margin='0 2px';
   const FH=g.clientHeight,FW=g.clientWidth,px=Math.round(FW*.085),py0=Math.round(FH*.08);
   const W=FW-2*px,H=FH-2*py0;let best=null;
-  for(let c=1;c<=Math.min(n,mc);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw,r}}
+  for(let c=COLS(n);c===COLS(n);c++){const r=Math.ceil(n/c),cw=(W-gap*(c-1))/c,ch=(H-gap*(r-1))/r,mw=Math.min(cw,ch*320/268);if(!best||mw>best.mw+.5)best={c,mw,r}}
   const mw=Math.max(40,Math.floor(best.mw)),mh=mw*268/320,content=best.r*mh+gap*(best.r-1);
   let fh=Math.min(FH,Math.round(content/.82)),mw2=mw,mh2=mh,best2=best,content2=content,px2=px;
   g.style.flex='none';g.style.height=fh+'px';g.style.margin='0 2px';sl.style.flex='none';st.style.height='';st.style.flex='1';
@@ -1284,7 +1284,7 @@ function layoutGrill(){
   const gap0=st.offsetHeight-57-parseFloat(getComputedStyle(st).paddingBottom)-147,extra=Math.max(0,Math.floor(gap0/2));
   if(extra>0&&window.GRILL_GROW!==false){
     const fhN=Math.min(FH,fh+extra),pxN=Math.round(FW*.065),WN=FW-2*pxN,HN=Math.round(fhN*.82);let bN=null;
-    for(let c=1;c<=Math.min(n,mc);c++){const r=Math.ceil(n/c),cw=(WN-gap*(c-1))/c,ch=(HN-gap*(r-1))/r,m=Math.min(cw,ch*320/268);if(!bN||m>bN.mw+.5)bN={c,mw:m,r}}
+    for(let c=COLS(n);c===COLS(n);c++){const r=Math.ceil(n/c),cw=(WN-gap*(c-1))/c,ch=(HN-gap*(r-1))/r,m=Math.min(cw,ch*320/268);if(!bN||m>bN.mw+.5)bN={c,mw:m,r}}
     const mwN=Math.max(40,Math.floor(bN.mw)),mhN=mwN*268/320,cN=bN.r*mhN+gap*(bN.r-1);
     if(mwN>mw){best2=bN;mw2=mwN;mh2=mhN;content2=cN;px2=pxN;fh=Math.min(fhN,Math.round(cN/.82));g.style.height=fh+'px'}
   }
@@ -1293,7 +1293,8 @@ function layoutGrill(){
   if(typeof kbLabels==='function')kbLabels();
 }
 function fit(){
-  const app=$('app'),vw=innerWidth,vh=innerHeight,k=Math.min(2,Math.max(1,Math.min(vw/480,vh/844))),w=Math.min(vw/k,720);
+  const app=$('app'),vw=innerWidth,vh=innerHeight,k=vh<780?Math.max(.55,vh/780):Math.min(2,Math.max(1,Math.min(vw/480,vh/844))), // 짧은 화면(앱 속 브라우저)은 통째로 줄여요
+    w=Math.min(vw/k,720);
   app.style.width=w+'px';app.style.height=(vh/k)+'px';app.style.left=((vw-w*k)/2)+'px';app.style.transform=k===1?'none':'scale('+k+')';
   layoutGrill();
 }
